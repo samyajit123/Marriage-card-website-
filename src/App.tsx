@@ -548,10 +548,10 @@ export default function App() {
   }, [phase]);
 
   const handleStartFlyThrough = useCallback(() => {
+    setPhase('flying');
     unlockSoundEffects();
     playDoorCreakSound();
     startMusic();
-    setPhase('flying');
   }, [startMusic]);
 
   const handleArrived = useCallback(() => {
