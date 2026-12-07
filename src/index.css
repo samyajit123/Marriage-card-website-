@@ -698,6 +698,76 @@
   font-variant-caps: small-caps;
 }
 
+/* Serene 28s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
+@keyframes mandala-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-mandala-spin {
+  animation: mandala-slow-spin 28s linear infinite;
+}
+
+/* Soft warm golden sun-aura pulse behind the Ganesha crest */
+.ganesha-sun-aura {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 224, 134, 0.72) 0%,
+    rgba(232, 174, 72, 0.34) 44%,
+    rgba(198, 146, 58, 0.08) 72%,
+    rgba(198, 146, 58, 0) 100%
+  );
+}
+
+/* Subtle continuous 7s cinematic camera breath on the Golden-Hour Temple courtyard */
+@keyframes temple-camera-breath {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
+
+.animate-temple-breath {
+  animation: temple-camera-breath 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Subtle passing metallic-gold light sheen sweeping across POOJA & PRASAD every 3.5s */
+@keyframes temple-gold-sheen {
+  0%, 58% {
+    background-position: 115% 0;
+  }
+  100% {
+    background-position: -35% 0;
+  }
+}
+
+.temple-gold-sheen-text {
+  background-image: linear-gradient(
+    110deg,
+    #2C1810 0%,
+    #2C1810 38%,
+    #8F5B1B 46%,
+    #E6C068 50%,
+    #8F5B1B 54%,
+    #2C1810 62%,
+    #2C1810 100%
+  );
+  background-size: 260% 100%;
+  background-position: 115% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 10px rgba(245, 239, 228, 0.92));
+  animation: temple-gold-sheen 3.5s ease-in-out infinite;
+}
+
 /* Tight, strictly localized amber-orange glow over the small sacred Agni flame only */
 .agni-fire-glow {
   background: radial-gradient(
@@ -1116,7 +1186,10 @@
   .animate-firefly-3,
   .animate-firefly-4,
   .animate-firefly-5,
-  .animate-firefly-6 {
+  .animate-firefly-6,
+  .animate-mandala-spin,
+  .animate-temple-breath,
+  .temple-gold-sheen-text {
     animation: none;
   }
 }

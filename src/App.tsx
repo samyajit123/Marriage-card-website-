@@ -270,8 +270,8 @@ export default function App() {
       setPatrikaPage(0);
       setActiveCeremonyId('24-dec');
 
-      // FRAME 1 — Temple Save-the-Date Hero: Hold 3.0s
-      if (!(await wait(3000))) return;
+      // FRAME 1 — Temple Save-the-Date Hero: 2.1s staggered entrance reveal + 4.5s admire hold
+      if (!(await wait(6600))) return;
 
       // FRAME 2A — Garlands & P & P Wreath: Scroll (1.0s) -> Hold 2.5s
       if (!(await smoothScrollToFrame(frame2ARef, 1000))) return;

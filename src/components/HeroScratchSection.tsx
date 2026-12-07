@@ -1,12 +1,7 @@
-import { Check, MapPin, Plus } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Ref } from 'react';
 import { useEffect, useState } from 'react';
-import {
-  COUPLE_DETAILS,
-  downloadWeddingCalendarEvent,
-  WEDDING_IMAGES,
-} from '../data/weddingData';
+import { WEDDING_IMAGES } from '../data/weddingData';
 import { ResilientImage } from './ResilientImage';
 
 const REEL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -76,7 +71,6 @@ export function HeroScratchSection({
   countdownFrameRef,
 }: HeroScratchSectionProps = {}) {
   const prefersReducedMotion = useReducedMotion();
-  const [calendarSaved, setCalendarSaved] = useState(false);
   const [countdown, setCountdown] = useState(getCountdownParts);
 
   useEffect(() => {
@@ -85,11 +79,6 @@ export function HeroScratchSection({
     }, 1000);
     return () => window.clearInterval(interval);
   }, []);
-
-  const handleAddToCalendar = () => {
-    downloadWeddingCalendarEvent();
-    setCalendarSaved(true);
-  };
 
   return (
     <>
@@ -189,32 +178,6 @@ export function HeroScratchSection({
               </span>
             </div>
           ))}
-        </div>
-
-        {/* Action Buttons: + ADD TO CALENDAR (Gold Outline) & GET DIRECTIONS (Solid Burnt Saffron) */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
-          <button
-            type="button"
-            onClick={handleAddToCalendar}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-[#F8EEDB]/80 text-[#2D1810] border border-[#C6923A] px-5 py-2.5 font-royal text-[10.5px] leading-[16px] tracking-[0.18em] font-semibold uppercase transition-colors duration-200 hover:bg-[#EBD6B3] hover:border-[#A87424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6923A] cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {calendarSaved ? (
-              <Check className="w-4 h-4 text-[#B84A1C]" aria-hidden="true" />
-            ) : (
-              <Plus className="w-4 h-4 text-[#B84A1C]" aria-hidden="true" />
-            )}
-            <span>{calendarSaved ? 'SAVED FOR 27 DEC' : 'ADD TO CALENDAR'}</span>
-          </button>
-
-          <a
-            href={COUPLE_DETAILS.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-[#B84A1C] text-[#FBF4E7] border border-[#C6923A] px-6 py-2.5 font-royal text-[10.5px] leading-[16px] tracking-[0.18em] font-semibold uppercase shadow-sm transition-colors duration-200 hover:bg-[#9A3B14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6923A] whitespace-nowrap shrink-0"
-          >
-            <MapPin className="w-3.5 h-3.5 text-[#F4D590]" aria-hidden="true" />
-            <span>GET DIRECTIONS</span>
-          </a>
         </div>
       </section>
     </>
