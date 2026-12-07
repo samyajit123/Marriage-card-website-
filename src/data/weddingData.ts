@@ -67,7 +67,7 @@ export const STORY_MOMENTS = [
   {
     id: 'laughter-by-water',
     image: WEDDING_IMAGES.momentLaughterWater,
-    imageClassName: 'object-cover object-top',
+    imageClassName: 'object-cover object-[center_18%]',
     alt: 'Prashad and Pooja laughing warmly at each other beside the water in ivory and emerald attire',
     caption: 'Laughter by the Water',
     detail: 'Every glance, a quiet promise',
@@ -75,7 +75,7 @@ export const STORY_MOMENTS = [
   {
     id: 'heritage-steps',
     image: WEDDING_IMAGES.momentHeritageSteps,
-    imageClassName: 'object-cover object-[45%_55%] scale-[1.06]',
+    imageClassName: 'object-cover object-[center_18%]',
     alt: 'Prashad and Pooja seated together on grey granite steps holding hands and smiling',
     caption: 'On Heritage Steps',
     detail: 'Hand in hand, step by step',
@@ -83,14 +83,14 @@ export const STORY_MOMENTS = [
   {
     id: 'bound-by-grace',
     image: WEDDING_IMAGES.momentBoundByGrace,
-    imageClassName: 'object-cover object-center',
+    imageClassName: 'object-cover object-[center_18%]',
     alt: 'Prashad and Pooja standing full-length by the water holding hands in traditional ivory attire',
     caption: 'Bound by Grace',
     detail: 'Rooted in tradition, stepping into forever',
   },
 ] as const;
 
-export type CeremonyId = '24-dec' | '25-dec' | '27-dec';
+export type CeremonyId = 'haldi' | 'bale' | 'muhurtham';
 
 export interface CeremonyAttire {
   kicker: string;
@@ -110,134 +110,66 @@ export interface CeremonyAttire {
 
 export interface ItineraryDay {
   id: CeremonyId;
-  tabLabel: string;
-  dateFull: string;
-  dateLine: string;
   title: string;
   plaqueTitle: string;
+  kannadaHeader: string;
+  dateLine?: string;
   subtitle: string;
-  time: string;
-  lagna?: string;
-  venueKicker?: string;
-  venue?: string;
-  showDirections?: boolean;
+  timeLagna?: string;
+  venueName: string;
+  venueAddress?: string;
   emblem: 'haldi' | 'bale' | 'muhurtham';
-  attire: CeremonyAttire;
 }
 
 export const ITINERARY_DAYS: ItineraryDay[] = [
   {
-    id: '24-dec',
-    tabLabel: '24 DEC',
-    dateFull: 'Thursday, 24 December 2026',
-    dateLine: 'THURSDAY  |  24TH  |  DECEMBER',
+    id: 'haldi',
     title: 'HALDI',
-    plaqueTitle: 'Haldi',
+    plaqueTitle: 'HALDI',
+    kannadaHeader: '|| ಅರಿಶಿನ ಶಾಸ್ತ್ರ ||',
     subtitle: 'Turmeric, Marigold & Joyful Blessings',
-    time: 'Morning Festivities',
+    venueName: 'Gundagi Function Hall, Sindagi',
     emblem: 'haldi',
-    attire: {
-      kicker: 'HALDI DRESS CODE',
-      headline: 'Yellow, Mustard & Ivory',
-      paletteName: 'Turmeric Yellow, Mustard & Warm Ivory',
-      swatches: [
-        { name: 'Turmeric', hex: '#E3AD2B' },
-        { name: 'Mustard', hex: '#C2821B' },
-        { name: 'Warm Ivory', hex: '#FAF6EE' },
-      ],
-      forHer: {
-        title: 'Yellow or Ivory Traditional Wear',
-        detail: 'Breezy cotton-silk saree, kurta set, or floral lehenga in mustard & ivory',
-      },
-      forHim: {
-        title: 'Mustard or Ivory Kurta',
-        detail: 'Light cotton or linen traditional kurta paired with ivory pyjama',
-      },
-      note: 'Sunlit, breathable traditional wear welcomed for an intimate morning of turmeric blessings.',
-    },
   },
   {
-    id: '25-dec',
-    tabLabel: '25 DEC',
-    dateFull: 'Friday, 25 December 2026',
-    dateLine: 'FRIDAY  |  25TH  |  DECEMBER',
+    id: 'bale',
     title: 'BALE SASTRA',
-    plaqueTitle: 'Bale Sastra',
+    plaqueTitle: 'BALE SASTRA',
+    kannadaHeader: '|| ಬಳೆ ಶಾಸ್ತ್ರ ||',
     subtitle: 'The Sacred Green Bangle Ceremony',
-    time: 'Auspicious Morning Ritual',
+    venueName: 'Gundagi Function Hall, Sindagi',
     emblem: 'bale',
-    attire: {
-      kicker: 'BALE SASTRA DRESS CODE',
-      headline: 'Emerald Green & Gold',
-      paletteName: 'Emerald Green, Antique Gold & Soft Ivory',
-      swatches: [
-        { name: 'Emerald', hex: '#154D3B' },
-        { name: 'Antique Gold', hex: '#C8A24A' },
-        { name: 'Warm Ivory', hex: '#FAF6EE' },
-      ],
-      forHer: {
-        title: 'Emerald Green & Gold Silk Saree',
-        detail: 'Traditional silk or Ilkal handloom saree paired with auspicious green glass bangles',
-      },
-      forHim: {
-        title: 'Traditional Silk Kurta',
-        detail: 'Emerald green or warm ivory traditional kurta with antique gold zari detailing',
-      },
-      note: 'Celebrating prosperity and sacred blessings in emerald green and gold heritage weaves.',
-    },
   },
   {
-    id: '27-dec',
-    tabLabel: '27 DEC',
-    dateFull: 'Sunday, 27 December 2026',
-    dateLine: 'SUNDAY  |  27TH  |  DECEMBER',
+    id: 'muhurtham',
     title: 'MUHURTHAM',
-    plaqueTitle: 'Muhurtham',
-    subtitle: '12:15 PM  •  Abhijit Lagna',
-    time: '12:15 PM',
-    lagna: 'Abhijit Lagna',
-    venueKicker: 'VENUE',
-    venue: 'Gundagi Function Hall, Moratagi Road, Sindagi, Vijayapura',
-    showDirections: true,
+    plaqueTitle: 'MUHURTHAM',
+    kannadaHeader: '|| ಶುಭ ಮುಹೂರ್ತ ||',
+    dateLine: 'Sunday, 27th December 2026',
+    subtitle: '12:15 PM • Abhijit Lagna',
+    timeLagna: '12:15 PM • Abhijit Lagna',
+    venueName: 'Gundagi Function Hall',
+    venueAddress: 'Mortagi Road, Sindagi, Vijayapura - 586128',
     emblem: 'muhurtham',
-    attire: {
-      kicker: 'MUHURTHAM DRESS CODE',
-      headline: 'Heritage Silks & Veshti',
-      paletteName: 'Kanjeevaram Silk, Warm Ivory & Antique Gold',
-      swatches: [
-        { name: 'Forest Green', hex: '#1F3A2E' },
-        { name: 'Warm Ivory', hex: '#FAF6EE' },
-        { name: 'Antique Gold', hex: '#C8A24A' },
-      ],
-      forHer: {
-        title: 'Kanjeevaram Silk Saree',
-        detail: 'Rich Kanjeevaram or Mysore silk in ivory, emerald, or royal temple-gold borders',
-      },
-      forHim: {
-        title: 'Traditional Veshti or Silk Kurta',
-        detail: 'Ivory silk veshti (panche) & angavastram or festive silk kurta with zari trim',
-      },
-      note: 'Classic South Indian heritage attire welcomed for the sacred Abhijit Lagna Muhurtham.',
-    },
   },
 ];
 
 export function downloadWeddingCalendarEvent(): void {
-  // 27 Dec 2026 12:15 PM IST = 06:45 AM UTC
+  // Sunday, 27 December 2026 at 12:15 PM IST = 06:45 AM UTC
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Pooja and Prasad Wedding//Invitation//EN',
+    'PRODID:-//Pooja and Prashad Wedding//Invitation//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:pooja-prasad-muhurtham-20261227@shubhavivah.in',
+    'UID:pooja-prashad-muhurtham-20261227@shubhavivah.in',
     'DTSTAMP:20261206T080000Z',
     'DTSTART:20261227T064500Z',
     'DTEND:20261227T094500Z',
-    'SUMMARY:Pooja & Prasad — Wedding Muhurtham',
-    'DESCRIPTION:Shubha Vivah of Pooja (M.Sc.) & Prasad (B.E.). Muhurtham at 12:15 PM IST (Abhijit Lagna). Attire: Deep Forest Green, Warm Ivory & Antique Gold. Directions: https://maps.app.goo.gl/t6GfrNst8Tk5ZQ7SA?g_st=aw',
-    'LOCATION:Gundagi Function Hall, Moratagi Road, Sindagi, Vijayapura - 586128',
+    'SUMMARY:Pooja & Prashad — Wedding Muhurtham',
+    'DESCRIPTION:Shubha Vivah of Pooja (M.Sc.) & Prashad (B.E.). Sunday, 27 December 2026 at 12:15 PM IST (Abhijit Lagna). Directions: https://maps.app.goo.gl/t6GfrNst8Tk5ZQ7SA?g_st=aw',
+    'LOCATION:Gundagi Function Hall, Mortagi Road, Sindagi, Vijayapura - 586128',
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -246,7 +178,7 @@ export function downloadWeddingCalendarEvent(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Pooja-Prasad-Wedding-27Dec2026.ics';
+  link.download = 'Pooja-Prashad-Wedding-27Dec2026.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

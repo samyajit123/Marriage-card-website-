@@ -97,12 +97,12 @@ export function HeroScratchSection({
 
   return (
     <>
-      {/* FRAME 4A — Dedicated Full-Card Frame: Save the Date + Watercolor Couple Portrait Arch */}
+      {/* FRAME 4A — Dedicated Full-Card Frame: Save the Date + Uncropped Watercolor Couple Portrait */}
       <section
         ref={mergedPortraitRef}
         id="invitation-portrait-top"
         aria-label="Save the Date watercolor portrait of Pooja and Prashad"
-        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] px-6 paper-texture-parchment flex flex-col items-center justify-center gap-5 sm:gap-6 border-b border-[#C6923A]/25 snap-start ${
+        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] px-5 paper-texture-parchment flex flex-col items-center justify-center gap-5 sm:gap-6 border-b border-[#C6923A]/25 snap-start ${
           !isPortraitVisible ? 'section-anim-paused' : ''
         }`}
       >
@@ -147,32 +147,29 @@ export function HeroScratchSection({
           </h2>
         </header>
 
-        {/* Centerpiece: Watercolor Couple Portrait with Slow Ken Burns Zoom & Traveling Gold Arch Glint */}
-        <div className="relative z-10 w-full flex flex-col items-center shrink-0">
-          <div className="relative w-full max-w-[min(306px,calc(var(--frame-h)*0.43))] rounded-t-full border border-[#C6923A] bg-[#F3E2C7]/75 p-2 shadow-[0_12px_34px_rgba(92,38,14,0.15)] overflow-hidden">
-            {/* Traveling gold light glint gliding along the double-gold arch border */}
+        {/* Centerpiece: Flush Edge-to-Edge Uncropped Watercolor Couple Portrait */}
+        <div className="relative z-10 w-full flex justify-center shrink-0">
+          <div className="relative inline-block w-fit max-w-full mx-auto p-0 overflow-hidden rounded-[14px] border-[1.5px] border-[#C6923A] shadow-[0_10px_28px_rgba(74,40,17,0.14)]">
+            <ResilientImage
+              src={WEDDING_IMAGES.heroWatercolorPortrait}
+              alt="Watercolor portrait of Pooja and Prashad framed by soft golden bokeh"
+              fallbackLabel="Pooja & Prashad"
+              className={`w-auto h-auto max-w-full max-h-[54vh] block object-contain gpu-layer ${
+                prefersReducedMotion ? '' : 'animate-ken-burns'
+              }`}
+            />
+            {/* Delicate inner hairline gold/ivory trim directly over the photo edge */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[12.5px] ring-1 ring-inset ring-[#F3E2C7]/60"
+            />
+            {/* Subtle traveling gold glint sweeping softly along the rim */}
             {!prefersReducedMotion && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-12 z-20 w-[75%] h-[180%] arch-gold-glint"
+                className="pointer-events-none absolute -inset-12 z-20 w-[75%] h-[180%] arch-gold-glint opacity-45"
               />
             )}
-
-            <div className="relative z-10 w-full h-[min(395px,calc(var(--frame-h)*0.55))] rounded-t-full border border-[#C6923A]/85 overflow-hidden bg-[#F3E2C7]">
-              <ResilientImage
-                src={WEDDING_IMAGES.heroWatercolorPortrait}
-                alt="Watercolor portrait of Pooja and Prashad framed by soft golden bokeh"
-                fallbackLabel="Pooja & Prashad"
-                className={`object-cover object-top w-full h-full gpu-layer ${
-                  prefersReducedMotion ? '' : 'animate-ken-burns'
-                }`}
-              />
-              {/* Subtle inner warm shadow blending watercolor paper into parchment */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-t-full shadow-[inset_0_0_24px_rgba(139,90,43,0.14)]"
-              />
-            </div>
           </div>
         </div>
       </section>
@@ -198,15 +195,6 @@ export function HeroScratchSection({
             <h3 className="font-royal text-[19px] sm:text-[22px] leading-[1.3] tracking-[0.12em] font-semibold uppercase text-[#2D1810] tabular-nums">
               SUNDAY, 27 DECEMBER 2026
             </h3>
-
-            {/* Auspicious Time & Lagna Badge with Warm Golden Aura Pulse */}
-            <p
-              className={`inline-flex items-center justify-center rounded-full border border-[#C6923A]/65 bg-[#F8EEDB]/85 px-4 py-1.5 font-display italic text-[19px] sm:text-[22px] leading-snug font-medium text-[#B84A1C] tabular-nums ${
-                prefersReducedMotion ? '' : 'animate-lagna-aura'
-              }`}
-            >
-              12:15 PM &nbsp;•&nbsp; Abhijit Lagna
-            </p>
 
             <p className="mt-1 font-display text-[16px] sm:text-[17.5px] leading-[1.5] font-medium text-[#5A3B24] max-w-sm text-balance">
               Gundagi Function Hall, Moratagi Road, Sindagi, Vijayapura – 586128

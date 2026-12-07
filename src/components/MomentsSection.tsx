@@ -72,13 +72,13 @@ export function MomentsSection({
         ref={merged1Ref}
         id="moments"
         aria-labelledby="moments-heading"
-        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] px-6 paper-texture-parchment flex flex-col items-center justify-center gap-4 sm:gap-5 border-b border-[#C6923A]/25 snap-start ${
+        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] px-5 paper-texture-parchment flex flex-col items-center justify-center gap-4 border-b border-[#C6923A]/25 snap-start ${
           !isVisible1 ? 'section-anim-paused' : ''
         }`}
       >
         <GalleryFloatingPetals disabled={prefersReducedMotion} />
 
-        <header className="relative z-10 flex flex-col items-center text-center gap-1 max-w-md shrink-0">
+        <header className="relative z-10 flex flex-col items-center text-center gap-0.5 max-w-md shrink-0">
           <span className="font-royal text-[10px] leading-[14px] tracking-[0.26em] font-semibold uppercase text-[#A06B1F]">
             OUR STORY
           </span>
@@ -88,7 +88,7 @@ export function MomentsSection({
           >
             MOMENTS TOGETHER
           </h2>
-          <p className="font-script text-[25px] sm:text-[28px] leading-[1.25] text-[#B84A1C]">
+          <p className="font-script text-[25px] sm:text-[28px] leading-[1.2] text-[#B84A1C]">
             Two journeys gracefully woven into one
           </p>
         </header>
@@ -102,19 +102,22 @@ export function MomentsSection({
             duration: prefersReducedMotion ? 0.25 : 0.72,
             ease: REVEAL_EASE,
           }}
-          className="relative z-10 flex flex-col items-center text-center gap-3 shrink-0"
+          className="relative z-10 w-full flex flex-col items-center text-center gap-3 shrink-0"
         >
-          <div className="h-[calc(var(--frame-h)*0.50)] aspect-[3/4] max-w-[82%] rounded-t-full border border-[#C6923A] bg-[#F3E2C7]/80 p-[7px] shadow-[0_12px_28px_rgba(92,38,14,0.13)]">
-            <div className="relative w-full h-full rounded-t-full overflow-hidden border border-[#C6923A]/80 bg-[#EBD6B3]">
-              <ResilientImage
-                src={photo1.image}
-                alt={photo1.alt}
-                fallbackLabel={photo1.caption}
-                className={`w-full h-full gpu-layer ${photo1.imageClassName} ${
-                  prefersReducedMotion ? '' : 'animate-ken-burns'
-                }`}
-              />
-            </div>
+          {/* Flush Edge-to-Edge Uncropped Gold Frame (max-h-[45vh] so header & caption breathe) */}
+          <div className="relative inline-block w-fit max-w-full mx-auto p-0 overflow-hidden rounded-[14px] border-[1.5px] border-[#C6923A] shadow-[0_10px_28px_rgba(74,40,17,0.14)]">
+            <ResilientImage
+              src={photo1.image}
+              alt={photo1.alt}
+              fallbackLabel={photo1.caption}
+              className={`w-auto h-auto max-w-full max-h-[45vh] block object-contain gpu-layer ${
+                prefersReducedMotion ? '' : 'animate-ken-burns'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[12.5px] ring-1 ring-inset ring-[#F3E2C7]/60"
+            />
           </div>
 
           <figcaption className="flex flex-col items-center gap-0.5 px-2">
@@ -153,7 +156,7 @@ export function MomentsSection({
         ref={merged2Ref}
         id="moments-photo-2"
         aria-label={photo2.caption}
-        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] px-6 paper-texture-parchment flex flex-col items-center justify-center border-b border-[#C6923A]/25 snap-start ${
+        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] px-5 paper-texture-parchment flex flex-col items-center justify-center border-b border-[#C6923A]/25 snap-start ${
           !isVisible2 ? 'section-anim-paused' : ''
         }`}
       >
@@ -168,19 +171,22 @@ export function MomentsSection({
             duration: prefersReducedMotion ? 0.25 : 0.72,
             ease: REVEAL_EASE,
           }}
-          className="relative z-10 flex flex-col items-center text-center gap-4 shrink-0"
+          className="relative z-10 w-full flex flex-col items-center text-center gap-4 shrink-0"
         >
-          <div className="h-[calc(var(--frame-h)*0.58)] aspect-[3/4] max-w-[84%] rounded-t-full border border-[#C6923A] bg-[#F3E2C7]/80 p-[7px] shadow-[0_12px_28px_rgba(92,38,14,0.13)]">
-            <div className="relative w-full h-full rounded-t-full overflow-hidden border border-[#C6923A]/80 bg-[#EBD6B3]">
-              <ResilientImage
-                src={photo2.image}
-                alt={photo2.alt}
-                fallbackLabel={photo2.caption}
-                className={`w-full h-full gpu-layer ${photo2.imageClassName} ${
-                  prefersReducedMotion ? '' : 'animate-ken-burns'
-                }`}
-              />
-            </div>
+          {/* Flush Edge-to-Edge Uncropped Gold Frame */}
+          <div className="relative inline-block w-fit max-w-full mx-auto p-0 overflow-hidden rounded-[14px] border-[1.5px] border-[#C6923A] shadow-[0_10px_28px_rgba(74,40,17,0.14)]">
+            <ResilientImage
+              src={photo2.image}
+              alt={photo2.alt}
+              fallbackLabel={photo2.caption}
+              className={`w-auto h-auto max-w-full max-h-[54vh] block object-contain gpu-layer ${
+                prefersReducedMotion ? '' : 'animate-ken-burns'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[12.5px] ring-1 ring-inset ring-[#F3E2C7]/60"
+            />
           </div>
 
           <figcaption className="flex flex-col items-center gap-1 px-2">
@@ -219,7 +225,7 @@ export function MomentsSection({
         ref={merged3Ref}
         id="moments-photo-3"
         aria-label={photo3.caption}
-        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] px-6 paper-texture-parchment flex flex-col items-center justify-center gap-5 border-b border-[#C6923A]/35 snap-start ${
+        className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] px-5 paper-texture-parchment flex flex-col items-center justify-center gap-4 sm:gap-5 border-b border-[#C6923A]/35 snap-start ${
           !isVisible3 ? 'section-anim-paused' : ''
         }`}
       >
@@ -234,19 +240,22 @@ export function MomentsSection({
             duration: prefersReducedMotion ? 0.25 : 0.72,
             ease: REVEAL_EASE,
           }}
-          className="relative z-10 flex flex-col items-center text-center gap-4 shrink-0"
+          className="relative z-10 w-full flex flex-col items-center text-center gap-4 shrink-0"
         >
-          <div className="h-[calc(var(--frame-h)*0.56)] aspect-[3/4] max-w-[84%] rounded-t-full border border-[#C6923A] bg-[#F3E2C7]/80 p-[7px] shadow-[0_12px_28px_rgba(92,38,14,0.13)]">
-            <div className="relative w-full h-full rounded-t-full overflow-hidden border border-[#C6923A]/80 bg-[#EBD6B3]">
-              <ResilientImage
-                src={photo3.image}
-                alt={photo3.alt}
-                fallbackLabel={photo3.caption}
-                className={`w-full h-full gpu-layer ${photo3.imageClassName} ${
-                  prefersReducedMotion ? '' : 'animate-ken-burns'
-                }`}
-              />
-            </div>
+          {/* Flush Edge-to-Edge Uncropped Gold Frame */}
+          <div className="relative inline-block w-fit max-w-full mx-auto p-0 overflow-hidden rounded-[14px] border-[1.5px] border-[#C6923A] shadow-[0_10px_28px_rgba(74,40,17,0.14)]">
+            <ResilientImage
+              src={photo3.image}
+              alt={photo3.alt}
+              fallbackLabel={photo3.caption}
+              className={`w-auto h-auto max-w-full max-h-[54vh] block object-contain gpu-layer ${
+                prefersReducedMotion ? '' : 'animate-ken-burns'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[12.5px] ring-1 ring-inset ring-[#F3E2C7]/60"
+            />
           </div>
 
           <figcaption className="flex flex-col items-center gap-1 px-2">

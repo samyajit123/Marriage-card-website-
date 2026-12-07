@@ -1696,13 +1696,13 @@
   animation: patrika-dust-float var(--dust-dur, 7.5s) ease-in-out var(--dust-delay, 0s) infinite;
 }
 
-/* Section 4A & 6A-6C: Slow romantic Ken Burns zoom (1.0 -> 1.05 over 7s) */
+/* Section 4A & 6A-6C: Slow romantic Ken Burns zoom (1.0 -> 1.025 over 7s) */
 @keyframes ken-burns-romantic {
   0% {
     transform: scale3d(1, 1, 1);
   }
   100% {
-    transform: scale3d(1.05, 1.05, 1);
+    transform: scale3d(1.025, 1.025, 1);
   }
 }
 

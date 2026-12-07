@@ -208,7 +208,7 @@ export function WatercolorMonogramSection({
           transition={{ delay: 0.16 + step * 3.0, duration: dur, ease: LUXURY_EASE }}
           className="font-royal text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#8C5C1C] font-semibold tabular-nums gpu-layer"
         >
-          24TH – 27TH DECEMBER 2026 &nbsp;•&nbsp; SINDAGI
+          27TH DECEMBER 2026 &nbsp;•&nbsp; SINDAGI
         </motion.p>
       </div>
     </section>

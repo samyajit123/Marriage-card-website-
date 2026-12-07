@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type Ref, useEffect, useRef, useState } from 'react';
 import {
-  CeremonyId,
+  type CeremonyId,
   ITINERARY_DAYS,
   WEDDING_IMAGES,
 } from '../data/weddingData';
@@ -12,9 +12,7 @@ import { FallingPetalsCanvas } from './FallingPetalsCanvas';
 interface ItinerarySectionProps {
   activeCeremonyId: CeremonyId;
   onSelectCeremony: (id: CeremonyId) => void;
-  onOpenAttire?: (id: CeremonyId) => void;
-  tourControlled?: boolean;
-  frameRef?: React.Ref<HTMLElement>;
+  frameRef?: Ref<HTMLElement>;
 }
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -31,7 +29,7 @@ const HALDI_MARIGOLD_PETALS = [
   { id: 8, left: '72%', size: 8.5, dur: '9.4s', delay: '-0.9s', dx: '-16px' },
 ] as const;
 
-// Soft emerald-gold sparkles gently twinkling around the Bale Sastra crest
+// Soft golden sparkles gently twinkling around the Bale Sastra crest
 const BALE_CREST_SPARKLES = [
   { id: 1, left: '-4%', top: '18%', size: 7, dur: '2.8s', delay: '-0.4s' },
   { id: 2, left: '8%', top: '-4%', size: 5.5, dur: '3.4s', delay: '-1.6s' },
@@ -72,15 +70,15 @@ interface CeremonyCutouts {
 function OrnateGoldDivider({ tone }: { tone: 'haldi' | 'bale' | 'muhurtham' }) {
   const strokeColor =
     tone === 'muhurtham'
-      ? '#EED07D'
+      ? '#F5D78E'
       : tone === 'bale'
-      ? '#C59A36'
-      : '#C88D22';
+      ? '#B98E2C'
+      : '#B9781A';
 
   return (
     <svg
       viewBox="0 0 240 20"
-      className="w-44 sm:w-52 h-5 shrink-0"
+      className="w-40 sm:w-48 h-4 shrink-0"
       aria-hidden="true"
     >
       <defs>
@@ -108,7 +106,7 @@ function OrnateGoldDivider({ tone }: { tone: 'haldi' | 'bale' | 'muhurtham' }) {
         stroke={`url(#royal-div-${tone})`}
         strokeWidth="1.1"
       />
-      {/* Central ornate filigree flourish matching the video divider */}
+      {/* Central ornate gold diamond flourish */}
       <path
         d="M120 3 C124 7 128 7 132 10 C128 13 124 13 120 17 C116 13 112 13 108 10 C112 7 116 7 120 3 Z"
         fill="none"
@@ -133,74 +131,75 @@ function OrnateGoldDivider({ tone }: { tone: 'haldi' | 'bale' | 'muhurtham' }) {
 function RoyalScallopedPlaque({
   title,
   variant,
+  revealed,
   prefersReducedMotion,
 }: {
   title: string;
   variant: 'haldi' | 'bale' | 'muhurtham';
+  revealed: boolean;
   prefersReducedMotion: boolean | null;
 }) {
   const fillStart =
     variant === 'bale'
       ? '#1B614B'
       : variant === 'muhurtham'
-      ? '#D7AD46'
+      ? '#E5BE5C'
       : '#F6CB3E';
   const fillMid =
     variant === 'bale'
       ? '#154D3B'
       : variant === 'muhurtham'
-      ? '#BD8E2B'
+      ? '#CFA03B'
       : '#EAB526';
   const fillEnd =
     variant === 'bale'
       ? '#0D382B'
       : variant === 'muhurtham'
-      ? '#9A6F1C'
+      ? '#B38022'
       : '#D89B16';
 
   const scrollColor =
     variant === 'bale'
       ? '#154D3B'
       : variant === 'muhurtham'
-      ? '#DFB858'
-      : '#E5A81A';
+      ? '#E6C269'
+      : '#C88918';
   const rimStroke =
     variant === 'bale'
-      ? '#E5C673'
+      ? '#E8C977'
       : variant === 'muhurtham'
-      ? '#FFF1C2'
+      ? '#FFF2C8'
       : '#FFF6D4';
 
-  const wipeInitial = prefersReducedMotion
-    ? { opacity: 0 }
-    : {
-        opacity: 0,
-        clipPath: 'inset(0 100% 0 0)',
-      };
-
-  const wipeAnimate = {
-    opacity: 1,
-    clipPath: 'inset(0 0% 0 0)',
-  };
+  const titleClassName =
+    variant === 'bale'
+      ? 'relative z-10 font-royal font-bold uppercase text-[16px] sm:text-[18px] leading-none tracking-[0.16em] pl-[0.16em] text-[#FFF4D2] drop-shadow-[0_1px_3px_rgba(0,0,0,0.28)]'
+      : 'relative z-10 font-royal font-bold uppercase text-[17px] sm:text-[19px] leading-none tracking-[0.2em] pl-[0.2em] text-[#3B1E08] drop-shadow-[0_1px_0_rgba(255,245,210,0.45)]';
 
   return (
     <motion.div
       initial={
         prefersReducedMotion
-          ? { opacity: 0 }
-          : { opacity: 0, scale: 0.88 }
+          ? { opacity: 1 }
+          : { opacity: 0, scale: 0.92, y: 10 }
       }
-      animate={{ opacity: 1, scale: 1 }}
+      animate={
+        revealed
+          ? { opacity: 1, scale: 1, y: 0 }
+          : prefersReducedMotion
+          ? { opacity: 1 }
+          : { opacity: 0, scale: 0.92, y: 10 }
+      }
       transition={{
-        duration: prefersReducedMotion ? 0.25 : 0.65,
-        delay: prefersReducedMotion ? 0 : 0.14,
+        duration: prefersReducedMotion ? 0.2 : 0.65,
+        delay: prefersReducedMotion ? 0 : 0.1,
         ease: LUXURY_EASE,
       }}
-      className="relative inline-flex items-center justify-center w-[246px] sm:w-[274px] h-[94px] sm:h-[104px] select-none gpu-layer"
+      className="relative inline-flex items-center justify-center w-[238px] sm:w-[262px] h-[84px] sm:h-[92px] select-none gpu-layer"
     >
       <svg
         viewBox="0 0 280 112"
-        className="absolute inset-0 w-full h-full drop-shadow-[0_6px_18px_rgba(0,0,0,0.22)]"
+        className="absolute inset-0 w-full h-full drop-shadow-[0_6px_18px_rgba(0,0,0,0.26)]"
         aria-hidden="true"
       >
         <defs>
@@ -217,7 +216,7 @@ function RoyalScallopedPlaque({
           </linearGradient>
         </defs>
 
-        {/* Top baroque scrollwork crown flourish matching video plaques */}
+        {/* Top baroque scrollwork crown flourish */}
         <path
           d="M140 8 C134 15 122 18 110 15 C101 13 96 19 102 22 C110 25 124 22 140 22 C156 22 170 25 178 22 C184 19 179 13 170 15 C158 18 146 15 140 8 Z"
           fill="none"
@@ -263,23 +262,15 @@ function RoyalScallopedPlaque({
         <path d="M254 56 L260 51 L266 56 L260 61 Z" fill={rimStroke} opacity="0.92" />
       </svg>
 
-      {/* Crisp white cursive script sweeping in left-to-right with blur-to-sharp dissolve */}
-      <motion.span
-        initial={wipeInitial}
-        animate={wipeAnimate}
-        transition={{
-          duration: prefersReducedMotion ? 0.2 : 0.68,
-          delay: prefersReducedMotion ? 0 : 0.28,
-          ease: LUXURY_EASE,
-        }}
-        className="relative z-10 font-script text-[36px] sm:text-[40px] leading-none text-[#FFFFFF] drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)] pt-1 px-4"
-      >
-        {title}
-      </motion.span>
+      {/* Crisp uppercase serif inside the ornate banner plaque */}
+      <h2 className={titleClassName}>{title}</h2>
 
-      {/* Soft emerald-gold sparkles twinkling around the Bale Sastra crest */}
+      {/* Soft golden sparkles twinkling around the Bale Sastra plaque */}
       {variant === 'bale' && !prefersReducedMotion && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-visible"
+        >
           {BALE_CREST_SPARKLES.map((sp) => {
             const style = {
               left: sp.left,
@@ -312,18 +303,26 @@ function GlidingBirdSilhouette({ className }: { className: string }) {
 export function ItinerarySection({
   activeCeremonyId,
   onSelectCeremony,
-  tourControlled = false,
   frameRef,
 }: ItinerarySectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const { ref: mergedFrameRef, isVisible } = useInViewVisible<HTMLElement>(
     frameRef,
-    0.2,
+    0.12,
     false
   );
+  const [hasEntered, setHasEntered] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
-  const [swipeResetCount, setSwipeResetCount] = useState(0);
+  const suppressNextClickRef = useRef(false);
+
+  useEffect(() => {
+    if (isVisible) {
+      setHasEntered(true);
+    }
+  }, [isVisible]);
+
+  const revealed = hasEntered || isVisible || Boolean(prefersReducedMotion);
 
   const [cutouts, setCutouts] = useState<CeremonyCutouts>({
     haldiArch: WEDDING_IMAGES.haldiArch,
@@ -394,21 +393,10 @@ export function ItinerarySection({
   const activeDay = ITINERARY_DAYS[activeIndex] ?? ITINERARY_DAYS[0];
   const ceremonyKey = activeDay.emblem;
 
-  // Automatic continuous loop ONLY when visible in viewport and not stepped by the master guided tour.
-  useEffect(() => {
-    if (tourControlled || !isVisible) return;
-
-    const timer = window.setTimeout(() => {
-      const nextIndex = (activeIndex + 1) % ITINERARY_DAYS.length;
-      onSelectCeremony(ITINERARY_DAYS[nextIndex].id);
-    }, 6000);
-
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, swipeResetCount, onSelectCeremony, tourControlled, isVisible]);
-
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
     touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    suppressNextClickRef.current = false;
   };
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
@@ -419,28 +407,27 @@ export function ItinerarySection({
     const dy = Math.abs(touchStartYRef.current - endY);
 
     if (Math.abs(dx) > 40 && Math.abs(dx) > dy * 1.15) {
+      suppressNextClickRef.current = true;
       const nextIndex =
         dx > 0
           ? (activeIndex + 1) % ITINERARY_DAYS.length
           : (activeIndex - 1 + ITINERARY_DAYS.length) % ITINERARY_DAYS.length;
       onSelectCeremony(ITINERARY_DAYS[nextIndex].id);
-      setSwipeResetCount((c) => c + 1);
+    } else if (dy > 14) {
+      // Ignore synthetic click if user was vertically scrolling the page
+      suppressNextClickRef.current = true;
     }
     touchStartXRef.current = null;
     touchStartYRef.current = null;
   };
 
-  // GPU-composited horizontal wipe tuned to settle cleanly within the 6s slide cycle
-  const wipeInitial = prefersReducedMotion
-    ? { opacity: 0 }
-    : {
-        opacity: 0,
-        clipPath: 'inset(0 100% 0 0)',
-      };
-
-  const wipeAnimate = {
-    opacity: 1,
-    clipPath: 'inset(0 0% 0 0)',
+  const handleCardClick = () => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    const nextIndex = (activeIndex + 1) % ITINERARY_DAYS.length;
+    onSelectCeremony(ITINERARY_DAYS[nextIndex].id);
   };
 
   const stageBgClass =
@@ -450,52 +437,56 @@ export function ItinerarySection({
       ? 'ceremony-bg-bale'
       : 'ceremony-bg-muhurtham';
 
+  const revealInitial = prefersReducedMotion
+    ? { opacity: 1, y: 0 }
+    : { opacity: 0, y: 12 };
+
+  const revealTarget = revealed
+    ? { opacity: 1, y: 0 }
+    : revealInitial;
+
   return (
     <section
       ref={mergedFrameRef}
       id="itinerary"
-      aria-label="Wedding ceremony scenes"
-      aria-roledescription="carousel"
+      aria-label="Wedding ceremonies: Haldi, Bale Sastra, and Muhurtham. Tap to cycle ceremonies."
+      onClick={handleCardClick}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`relative w-full h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 pb-[env(safe-area-inset-bottom)] p-0 my-0 overflow-hidden select-none snap-start ${
+      className={`relative w-full h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 pb-[env(safe-area-inset-bottom)] p-0 my-0 overflow-hidden cursor-pointer select-none snap-start ${
         !isVisible ? 'section-anim-paused' : ''
       }`}
     >
-      {/* FULL-BLEED 4-LAYER THEATRICAL CEREMONY STAGE */}
-      <div
-        id={`panel-${activeDay.id}`}
-        className="relative w-full h-full focus:outline-none"
-      >
+      {/* FULL-BLEED 4-LAYER THEATRICAL CEREMONY STAGE WITH 0.7s SMOOTH CROSS-DISSOLVE */}
+      <div className="relative w-full h-full focus:outline-none">
         <AnimatePresence initial={false}>
           <motion.article
             key={activeDay.id}
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 1.025 }
+                : { opacity: 0, scale: 1.02 }
             }
             animate={{ opacity: 1, scale: 1 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.98 }
+                : { opacity: 0, scale: 0.985 }
             }
             transition={{
-              duration: prefersReducedMotion ? 0.25 : 0.9,
+              duration: prefersReducedMotion ? 0.25 : 0.7,
               ease: LUXURY_EASE,
             }}
             className={`absolute inset-0 w-full h-full overflow-hidden ${stageBgClass}`}
           >
             {/* ================================================================
-                LAYER 1 (BACKGROUND — FULL-BLEED DAMASK / SKY / SHIMMER / MIST)
+                LAYER 1 (BACKGROUND — DAMASK / MORNING SKY / ROYAL NIGHT SKY)
             ================================================================ */}
             {ceremonyKey === 'haldi' && (
               <div
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 aria-hidden="true"
               >
-                {/* Gentle sunlit golden dust shimmer — active ONLY when section is visible */}
                 <FallingPetalsCanvas
                   active={isVisible}
                   petalCount={0}
@@ -531,15 +522,23 @@ export function ItinerarySection({
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 aria-hidden="true"
               >
-                {/* Real slow-drifting translucent white clouds floating across the blue sky */}
+                {/* Gently drifting translucent white clouds across the serene morning sky */}
                 <div className="absolute top-[16%] -left-[18%] w-[92%] h-[22%] morning-cloud-puff animate-cloud-drift-slow opacity-90" />
                 <div className="absolute top-[30%] -right-[16%] w-[86%] h-[19%] morning-cloud-puff animate-cloud-drift-alt opacity-85" />
                 <div className="absolute top-[48%] -left-[10%] w-[78%] h-[16%] morning-cloud-puff animate-cloud-drift-slow opacity-60" />
 
-                {/* 3 delicate bird silhouettes gliding continuously past the arch opening */}
+                {/* 3 delicate bird silhouettes gliding past the arch opening */}
                 <GlidingBirdSilhouette className="absolute top-[25%] left-[10%] w-7 h-3 animate-bird-glide-1" />
                 <GlidingBirdSilhouette className="absolute top-[31%] left-[18%] w-5 h-2.5 animate-bird-glide-2" />
                 <GlidingBirdSilhouette className="absolute top-[21%] left-[6%] w-4 h-2 animate-bird-glide-3" />
+
+                {/* Soft golden sparkles drifting gently in the morning sky */}
+                <FallingPetalsCanvas
+                  active={isVisible}
+                  petalCount={0}
+                  sparkleCount={20}
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+                />
               </div>
             )}
 
@@ -548,6 +547,15 @@ export function ItinerarySection({
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 aria-hidden="true"
               >
+                {/* Subtle warm golden ambient glow softly radiating behind the Muhurtham arch */}
+                <div
+                  className="absolute inset-0 opacity-75"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 68% 48% at 50% 48%, rgba(244, 210, 122, 0.22) 0%, rgba(212, 168, 68, 0.08) 42%, transparent 74%)',
+                  }}
+                />
+
                 {/* Twinkling stars across the deep royal-blue night sky */}
                 {!prefersReducedMotion &&
                   MUHURTHAM_NIGHT_STARS.map((star) => {
@@ -572,7 +580,7 @@ export function ItinerarySection({
                 <div className="absolute top-[34%] -left-[18%] w-[136%] h-[34%] midnight-mist-band animate-mist-drift" />
                 <div className="absolute bottom-[18%] -left-[12%] w-[124%] h-[28%] midnight-mist-band animate-mist-drift opacity-80" />
 
-                {/* Glowing golden firefly bokeh sparkles — active ONLY when section is visible */}
+                {/* Glowing golden firefly bokeh sparkles */}
                 <FallingPetalsCanvas
                   active={isVisible}
                   petalCount={0}
@@ -582,22 +590,26 @@ export function ItinerarySection({
               </div>
             )}
 
-            {/* CENTERED ARCHITECTURAL ARCH STAGE (100% edge-to-edge full-screen inside card) */}
+            {/* CENTERED ARCHITECTURAL ARCH STAGE */}
             <div className="relative w-full h-full mx-auto overflow-hidden">
               {/* ================================================================
-                  LAYER 2 (MIDGROUND ORNAMENTS — DROPPING GARLANDS & LANTERNS)
+                  LAYER 2 (MIDGROUND ORNAMENTS — SWAYING GARLANDS & 5 BRASS LANTERNS)
               ================================================================ */}
               {ceremonyKey === 'haldi' && (
                 <motion.div
                   initial={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { y: -48, opacity: 0 }
+                    prefersReducedMotion ? { opacity: 1, y: 0 } : { y: -36, opacity: 0 }
                   }
-                  animate={{ y: 0, opacity: 1 }}
+                  animate={
+                    revealed
+                      ? { y: 0, opacity: 1 }
+                      : prefersReducedMotion
+                      ? { opacity: 1, y: 0 }
+                      : { y: -36, opacity: 0 }
+                  }
                   transition={{
-                    duration: prefersReducedMotion ? 0.25 : 0.85,
-                    delay: prefersReducedMotion ? 0 : 0.1,
+                    duration: prefersReducedMotion ? 0.2 : 0.8,
+                    delay: prefersReducedMotion ? 0 : 0.08,
                     ease: LUXURY_EASE,
                   }}
                   aria-hidden="true"
@@ -614,21 +626,25 @@ export function ItinerarySection({
               {ceremonyKey === 'muhurtham' && (
                 <motion.div
                   initial={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { y: -42, opacity: 0 }
+                    prefersReducedMotion ? { opacity: 1, y: 0 } : { y: -32, opacity: 0 }
                   }
-                  animate={{ y: 0, opacity: 1 }}
+                  animate={
+                    revealed
+                      ? { y: 0, opacity: 1 }
+                      : prefersReducedMotion
+                      ? { opacity: 1, y: 0 }
+                      : { y: -32, opacity: 0 }
+                  }
                   transition={{
-                    duration: prefersReducedMotion ? 0.25 : 0.85,
-                    delay: prefersReducedMotion ? 0 : 0.1,
+                    duration: prefersReducedMotion ? 0.2 : 0.8,
+                    delay: prefersReducedMotion ? 0 : 0.08,
                     ease: LUXURY_EASE,
                   }}
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[10.5%] left-1/2 -translate-x-1/2 w-[82%] z-10 overflow-visible"
                 >
                   <div className="relative w-full animate-lantern-sway">
-                    {/* 5 warm flickering candlelight glow halos behind each hanging lantern */}
+                    {/* 5 warm flickering candlelight glow halos behind each hanging brass lantern */}
                     <span className="absolute top-[41%] left-[12%] w-16 h-16 rounded-full lantern-glow-halo animate-candle-flicker" />
                     <span className="absolute top-[52%] left-[29%] w-[70px] h-[70px] rounded-full lantern-glow-halo animate-candle-flicker-alt" />
                     <span className="absolute top-[59%] left-[43%] w-20 h-20 rounded-full lantern-glow-halo animate-candle-flicker" />
@@ -645,19 +661,9 @@ export function ItinerarySection({
               )}
 
               {/* ================================================================
-                  LAYER 3 (FOREGROUND CARVED ARCH + INDEPENDENTLY SWAYING FOLIAGE)
+                  LAYER 3 (FOREGROUND CARVED ARCH + SWAYING FOLIAGE)
               ================================================================ */}
-              <motion.div
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : { scale: 1.035, opacity: 0 }
-                }
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0.25 : 0.85,
-                  ease: LUXURY_EASE,
-                }}
+              <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
               >
@@ -674,20 +680,23 @@ export function ItinerarySection({
                     ceremonyKey === 'haldi' ? 'scale-[1.06]' : 'scale-[1.01]'
                   }`}
                 />
-              </motion.div>
+              </div>
 
-              {/* Independently rising & breeze-swaying tropical banana leaves + blossoms */}
               {ceremonyKey === 'bale' && (
                 <motion.div
                   initial={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { y: 40, opacity: 0 }
+                    prefersReducedMotion ? { opacity: 1, y: 0 } : { y: 32, opacity: 0 }
                   }
-                  animate={{ y: 0, opacity: 1 }}
+                  animate={
+                    revealed
+                      ? { y: 0, opacity: 1 }
+                      : prefersReducedMotion
+                      ? { opacity: 1, y: 0 }
+                      : { y: 32, opacity: 0 }
+                  }
                   transition={{
-                    duration: prefersReducedMotion ? 0.25 : 0.85,
-                    delay: prefersReducedMotion ? 0 : 0.12,
+                    duration: prefersReducedMotion ? 0.2 : 0.8,
+                    delay: prefersReducedMotion ? 0 : 0.1,
                     ease: LUXURY_EASE,
                   }}
                   aria-hidden="true"
@@ -704,14 +713,18 @@ export function ItinerarySection({
               {ceremonyKey === 'muhurtham' && (
                 <motion.div
                   initial={
-                    prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { y: 40, opacity: 0 }
+                    prefersReducedMotion ? { opacity: 1, y: 0 } : { y: 32, opacity: 0 }
                   }
-                  animate={{ y: 0, opacity: 1 }}
+                  animate={
+                    revealed
+                      ? { y: 0, opacity: 1 }
+                      : prefersReducedMotion
+                      ? { opacity: 1, y: 0 }
+                      : { y: 32, opacity: 0 }
+                  }
                   transition={{
-                    duration: prefersReducedMotion ? 0.25 : 0.85,
-                    delay: prefersReducedMotion ? 0 : 0.12,
+                    duration: prefersReducedMotion ? 0.2 : 0.8,
+                    delay: prefersReducedMotion ? 0 : 0.1,
                     ease: LUXURY_EASE,
                   }}
                   aria-hidden="true"
@@ -726,115 +739,181 @@ export function ItinerarySection({
               )}
 
               {/* ================================================================
-                  LAYER 4 (TITLE PLAQUE + HORIZONTAL WIPE & BLUR-TO-SHARP TYPOGRAPHY)
+                  LAYER 4 (ORNATE BANNER PLAQUE + CEREMONY DETAILS)
               ================================================================ */}
               <div
-                className={`relative z-30 w-full h-full flex flex-col items-center justify-center text-center pt-[26%] pb-[19%] ${
+                className={`relative z-30 w-full h-full flex flex-col items-center justify-center text-center pt-[27%] pb-[18%] ${
                   ceremonyKey === 'haldi'
-                    ? 'px-[16%] sm:px-[15%]'
-                    : 'px-[13%] sm:px-[14%]'
+                    ? 'px-[15%] sm:px-[14%]'
+                    : 'px-[12%] sm:px-[13%]'
                 }`}
               >
-                <div className="w-full max-w-[320px] flex flex-col items-center gap-3 sm:gap-3.5">
-                  {/* Ornate Scalloped Cartouche Plaque with White Cursive Script */}
+                <div className="w-full max-w-[320px] flex flex-col items-center gap-2.5 sm:gap-3">
+                  {/* Ornate Scalloped Banner Plaque */}
                   <RoyalScallopedPlaque
                     title={activeDay.plaqueTitle}
                     variant={ceremonyKey}
+                    revealed={revealed}
                     prefersReducedMotion={prefersReducedMotion}
                   />
 
-                  {/* Date Line — Horizontal Wipe + Blur-to-Sharp Dissolve */}
+                  {/* Auspicious Kannada Header */}
                   <motion.p
-                    initial={wipeInitial}
-                    animate={wipeAnimate}
+                    lang="kn"
+                    initial={revealInitial}
+                    animate={revealTarget}
                     transition={{
-                      duration: prefersReducedMotion ? 0.2 : 0.65,
-                      delay: prefersReducedMotion ? 0 : 0.34,
+                      duration: prefersReducedMotion ? 0.2 : 0.55,
+                      delay: prefersReducedMotion ? 0 : 0.22,
                       ease: LUXURY_EASE,
                     }}
-                    className={`font-headline leading-[22px] font-semibold uppercase tabular-nums ${
+                    className={`font-kannada text-[13.5px] sm:text-[15px] leading-snug tracking-[0.06em] font-medium gpu-layer ${
                       ceremonyKey === 'muhurtham'
-                        ? 'text-[14px] sm:text-[15.5px] tracking-[0.16em] whitespace-pre text-[#FAF6EE]'
+                        ? 'text-[#F5D78E]'
                         : ceremonyKey === 'bale'
-                        ? 'text-[14px] sm:text-[15.5px] tracking-[0.16em] whitespace-pre text-[#0E3542]'
-                        : 'text-[11.5px] sm:text-[13.5px] tracking-[0.09em] sm:tracking-[0.12em] whitespace-nowrap text-[#7A2218]'
+                        ? 'text-[#154D3B]'
+                        : 'text-[#8C3A14]'
                     }`}
                   >
-                    {ceremonyKey === 'haldi'
-                      ? 'THURSDAY | 24TH | DECEMBER'
-                      : activeDay.dateLine}
+                    {activeDay.kannadaHeader}
                   </motion.p>
 
-                  {/* Ornate Gold Filigree Divider */}
+                  {/* Muhurtham ONLY: Date & Time/Lagna Pill (NO dates on Haldi or Bale Sastra) */}
+                  {ceremonyKey === 'muhurtham' ? (
+                    <>
+                      <motion.p
+                        initial={revealInitial}
+                        animate={revealTarget}
+                        transition={{
+                          duration: prefersReducedMotion ? 0.2 : 0.58,
+                          delay: prefersReducedMotion ? 0 : 0.3,
+                          ease: LUXURY_EASE,
+                        }}
+                        className="font-royal text-[15px] sm:text-[17px] leading-snug tracking-[0.06em] font-semibold text-[#FFFFFF] whitespace-nowrap tabular-nums drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)] gpu-layer"
+                      >
+                        {activeDay.dateLine}
+                      </motion.p>
+
+                      <motion.div
+                        initial={revealInitial}
+                        animate={revealTarget}
+                        transition={{
+                          duration: prefersReducedMotion ? 0.2 : 0.58,
+                          delay: prefersReducedMotion ? 0 : 0.38,
+                          ease: LUXURY_EASE,
+                        }}
+                        className="inline-flex items-center justify-center rounded-full border border-[#F5D78E]/60 bg-[#0E2148]/65 px-4 py-1.5 shadow-[0_0_18px_rgba(245,215,142,0.18)] gpu-layer"
+                      >
+                        <span className="font-display text-[15px] sm:text-[16.5px] leading-none tracking-[0.06em] font-semibold text-[#F5D78E] tabular-nums whitespace-nowrap">
+                          12:15 PM &nbsp;•&nbsp; Abhijit Lagna
+                        </span>
+                      </motion.div>
+                    </>
+                  ) : (
+                    /* Haldi & Bale Sastra: Poetic Ceremony Subtitle (zero dates) */
+                    <motion.p
+                      initial={revealInitial}
+                      animate={revealTarget}
+                      transition={{
+                        duration: prefersReducedMotion ? 0.2 : 0.58,
+                        delay: prefersReducedMotion ? 0 : 0.3,
+                        ease: LUXURY_EASE,
+                      }}
+                      className={`font-display italic text-[19px] sm:text-[21.5px] leading-[1.35] font-semibold text-balance max-w-[245px] sm:max-w-[270px] gpu-layer ${
+                        ceremonyKey === 'bale' ? 'text-[#0F3B34]' : 'text-[#7A2218]'
+                      }`}
+                    >
+                      {activeDay.subtitle}
+                    </motion.p>
+                  )}
+
+                  {/* Ornamental Gold Diamond Divider */}
                   <motion.div
-                    initial={wipeInitial}
-                    animate={wipeAnimate}
+                    initial={revealInitial}
+                    animate={revealTarget}
                     transition={{
-                      duration: prefersReducedMotion ? 0.2 : 0.58,
+                      duration: prefersReducedMotion ? 0.2 : 0.52,
                       delay: prefersReducedMotion ? 0 : 0.44,
                       ease: LUXURY_EASE,
                     }}
+                    className="my-0.5 gpu-layer"
                   >
                     <OrnateGoldDivider tone={ceremonyKey} />
                   </motion.div>
 
-                  {/* Ceremony Subtitle / Muhurtham Time */}
-                  <motion.p
-                    initial={wipeInitial}
-                    animate={wipeAnimate}
+                  {/* Venue Block */}
+                  <motion.div
+                    initial={revealInitial}
+                    animate={revealTarget}
                     transition={{
-                      duration: prefersReducedMotion ? 0.2 : 0.65,
-                      delay: prefersReducedMotion ? 0 : 0.52,
+                      duration: prefersReducedMotion ? 0.2 : 0.6,
+                      delay: prefersReducedMotion ? 0 : 0.5,
                       ease: LUXURY_EASE,
                     }}
-                    className={
-                      ceremonyKey === 'muhurtham'
-                        ? 'font-headline text-[19px] sm:text-[22px] leading-[26px] tracking-[0.07em] font-semibold text-[#F4D682] tabular-nums'
-                        : ceremonyKey === 'bale'
-                        ? 'font-headline italic text-[20px] sm:text-[23px] leading-[27px] font-semibold text-[#0F3B34] text-balance'
-                        : 'font-headline italic text-[18.5px] sm:text-[21px] leading-[25px] font-semibold text-[#7A2218] text-balance max-w-[225px] sm:max-w-[260px]'
-                    }
+                    className="flex flex-col items-center gap-0.5 gpu-layer"
                   >
-                    {activeDay.subtitle}
-                  </motion.p>
-
-                  {/* Venue Block */}
-                  {(activeDay.venueKicker || activeDay.venue) && (
-                    <motion.div
-                      initial={wipeInitial}
-                      animate={wipeAnimate}
-                      transition={{
-                        duration: prefersReducedMotion ? 0.2 : 0.65,
-                        delay: prefersReducedMotion ? 0 : 0.62,
-                        ease: LUXURY_EASE,
-                      }}
-                      className="flex flex-col items-center gap-1 pt-0.5"
+                    <p
+                      className={`font-royal text-[13.5px] sm:text-[15px] leading-snug tracking-[0.08em] font-semibold text-balance ${
+                        ceremonyKey === 'muhurtham'
+                          ? 'text-[#F3E2C7] drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                          : ceremonyKey === 'bale'
+                          ? 'text-[#0E3542] max-w-[250px]'
+                          : 'text-[#6A2412] max-w-[235px]'
+                      }`}
                     >
-                      {activeDay.venueKicker && (
-                        <span className="font-headline text-[13px] leading-[18px] tracking-[0.22em] font-semibold uppercase text-[#EED07D]">
-                          {activeDay.venueKicker}
-                        </span>
-                      )}
-                      {activeDay.venue && (
-                        <p
-                          className={`font-headline font-semibold text-balance ${
-                            ceremonyKey === 'muhurtham'
-                              ? 'text-[15.5px] sm:text-[17px] leading-[23px] text-[#FAF6EE] max-w-[270px]'
-                              : ceremonyKey === 'bale'
-                              ? 'text-[15.5px] sm:text-[17px] leading-[23px] text-[#0E3542] max-w-[260px]'
-                              : 'text-[13.5px] sm:text-[15px] leading-[20px] text-[#7A2218] max-w-[215px] sm:max-w-[245px]'
-                          }`}
-                        >
-                          {activeDay.venue}
-                        </p>
-                      )}
-                    </motion.div>
-                  )}
+                      {activeDay.venueName}
+                    </p>
+                    {activeDay.venueAddress && (
+                      <p className="font-display text-[14px] sm:text-[15.5px] leading-[1.4] font-medium text-[#F3E2C7]/95 max-w-[260px] text-balance drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
+                        {activeDay.venueAddress}
+                      </p>
+                    )}
+                  </motion.div>
                 </div>
               </div>
             </div>
           </motion.article>
         </AnimatePresence>
+
+        {/* Subtle Interactive Antique-Gold Ceremony Dots & Tap Hint safely above bottom safe-area */}
+        <div
+          className="absolute inset-x-0 bottom-[calc(0.95rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-1.5 pointer-events-none"
+        >
+          <div
+            role="tablist"
+            aria-label="Select ceremony arch"
+            className="pointer-events-auto flex items-center gap-2"
+          >
+            {ITINERARY_DAYS.map((day) => {
+              const isActive = day.id === activeDay.id;
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`View ${day.title} ceremony`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectCeremony(day.id);
+                  }}
+                  className="p-1.5 -m-1 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D78E] rounded-full"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'w-5 bg-[#F5D78E] shadow-[0_1px_4px_rgba(24,12,4,0.55)]'
+                        : 'w-1.5 bg-[#F5D78E]/40 hover:bg-[#F5D78E]/75 shadow-[0_1px_3px_rgba(24,12,4,0.45)]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <span className="font-royal text-[8.5px] leading-none tracking-[0.22em] pl-[0.22em] uppercase text-[#F5D78E]/75 drop-shadow-[0_1px_4px_rgba(16,8,3,0.8)]">
+            TAP TO VIEW ALL CEREMONIES
+          </span>
+        </div>
       </div>
     </section>
   );

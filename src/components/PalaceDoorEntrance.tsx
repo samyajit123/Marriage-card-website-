@@ -905,7 +905,7 @@ export function PalaceDoorEntrance({
         {/* Centered Archway Typography & Ganesha Mandala Choreography (open cream parchment zone safely below arch cusp & above elephants) */}
         <div
           aria-hidden={!isArrived}
-          className={`absolute inset-x-0 top-[40%] bottom-[23.5%] pt-3 z-20 mx-auto flex flex-col items-center justify-center text-center px-3 overflow-visible ${
+          className={`absolute inset-x-0 top-[39%] bottom-[22%] pt-2 z-20 mx-auto flex flex-col items-center justify-center text-center px-3 overflow-visible ${
             phase === 'closed' ? 'opacity-0 invisible pointer-events-none' : ''
           }`}
         >
@@ -970,10 +970,10 @@ export function PalaceDoorEntrance({
             WEDDING INVITATION
           </motion.p>
 
-          {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal with passing metallic-gold shimmer */}
+          {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal with clean vertical separation */}
           <h1
             aria-label="Pooja and Prashad"
-            className="flex flex-col items-center justify-center overflow-visible"
+            className="mt-1 flex flex-col items-center justify-center gap-1.5 overflow-visible"
           >
             <motion.span
               initial={
@@ -993,7 +993,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.25 : 0.54,
                 ease: LUXURY_EASE,
               }}
-              className={`block pt-3 pb-1 px-3 -mt-3 overflow-visible font-script text-[35px] sm:text-[39px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+              className={`block pt-1 pb-1 px-3 overflow-visible font-script text-[33px] sm:text-[37px] leading-[1.12] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
                 prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
               }`}
             >
@@ -1018,7 +1018,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.2 : 0.34,
                 ease: LUXURY_EASE,
               }}
-              className={`block px-3 -my-4 overflow-visible font-script text-[21px] sm:text-[23px] leading-[1.2] gpu-layer ${
+              className={`block px-3 my-0.5 overflow-visible font-script text-[20px] sm:text-[22px] leading-none gpu-layer ${
                 prefersReducedMotion ? 'text-[#A86524]' : 'temple-gold-ampersand-text'
               }`}
             >
@@ -1043,7 +1043,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.25 : 0.56,
                 ease: LUXURY_EASE,
               }}
-              className={`block pt-3 pb-1 px-3 -mt-3.5 -mb-2.5 overflow-visible font-script text-[35px] sm:text-[39px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+              className={`block pt-1 pb-0.5 px-3 overflow-visible font-script text-[33px] sm:text-[37px] leading-[1.12] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
                 prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
               }`}
             >
@@ -1093,7 +1093,7 @@ export function PalaceDoorEntrance({
             }}
             className="max-w-[66%] mx-auto text-center font-display font-semibold text-[8.5px] sm:text-[9px] leading-snug tracking-[0.14em] text-[#5C3A1E] uppercase whitespace-nowrap tabular-nums gpu-layer"
           >
-            24TH – 27TH DECEMBER 2026
+            27TH DECEMBER 2026
             <span aria-hidden="true" className="mx-1 text-[#9A6826]">
               •
             </span>
@@ -1314,11 +1314,13 @@ export function PalaceDoorEntrance({
               src={hollowPalaceUrl ?? WEDDING_IMAGES.palaceFacade}
               alt="Ornate hand-painted Indian palace entrance with peacock-feather arch and pink lotus side panels"
               referrerPolicy="no-referrer"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10 gpu-layer"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
             />
 
-            {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (perspective: 1400px) */}
+            {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (3D perspective active only once tapped) */}
             <div className="absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-20 overflow-visible">
               <div
                 role="button"
@@ -1331,57 +1333,63 @@ export function PalaceDoorEntrance({
                   }
                 }}
                 aria-label="Tap the palace doors to open Pooja and Prashad's wedding invitation"
-                className="relative w-full h-full flex [perspective:1400px] [transform-style:preserve-3d] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-t-[16%]"
+                className={`relative w-full h-full flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-t-[16%] ${
+                  phase === 'flying'
+                    ? '[perspective:1400px] [transform-style:preserve-3d]'
+                    : ''
+                }`}
               >
-                {/* Left Carved Wooden Door Leaf (1.1s smooth cubic-bezier swing) */}
+                {/* Left Carved Wooden Door Leaf (flat 2D on initial paint; 3D rotateY activates only on tap) */}
                 <motion.div
-                  initial={{ rotateY: 0 }}
-                  animate={{
-                    rotateY:
-                      phase === 'flying'
-                        ? prefersReducedMotion
-                          ? -20
-                          : -112
-                        : 0,
-                  }}
+                  initial={false}
+                  animate={
+                    phase === 'flying'
+                      ? { rotateY: prefersReducedMotion ? -20 : -112 }
+                      : {}
+                  }
                   transition={{
                     duration: prefersReducedMotion ? 0.3 : 1.1,
                     ease: LUXURY_EASE,
                   }}
-                  className="relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
+                  className={`relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] ${
+                    phase === 'flying' ? 'gpu-layer [transform-style:preserve-3d]' : ''
+                  }`}
                 >
                   <img
                     src={WEDDING_IMAGES.carvedDoors}
                     alt="Left carved teakwood palace door"
                     referrerPolicy="no-referrer"
-                    decoding="async"
-                    className="absolute top-0 left-0 w-[200%] max-w-none h-full object-cover gpu-layer"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    className="w-full h-full object-cover object-[24%_center] block"
                   />
                 </motion.div>
 
-                {/* Right Carved Wooden Door Leaf (1.1s smooth cubic-bezier swing) */}
+                {/* Right Carved Wooden Door Leaf (flat 2D on initial paint; 3D rotateY activates only on tap) */}
                 <motion.div
-                  initial={{ rotateY: 0 }}
-                  animate={{
-                    rotateY:
-                      phase === 'flying'
-                        ? prefersReducedMotion
-                          ? 20
-                          : 112
-                        : 0,
-                  }}
+                  initial={false}
+                  animate={
+                    phase === 'flying'
+                      ? { rotateY: prefersReducedMotion ? 20 : 112 }
+                      : {}
+                  }
                   transition={{
                     duration: prefersReducedMotion ? 0.3 : 1.1,
                     ease: LUXURY_EASE,
                   }}
-                  className="relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
+                  className={`relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] ${
+                    phase === 'flying' ? 'gpu-layer [transform-style:preserve-3d]' : ''
+                  }`}
                 >
                   <img
                     src={WEDDING_IMAGES.carvedDoors}
                     alt="Right carved teakwood palace door"
                     referrerPolicy="no-referrer"
-                    decoding="async"
-                    className="absolute top-0 right-0 w-[200%] max-w-none h-full object-cover gpu-layer"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    className="w-full h-full object-cover object-[76%_center] block"
                   />
                 </motion.div>
 

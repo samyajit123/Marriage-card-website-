@@ -7,11 +7,13 @@ import {
   EntrancePhase,
   PalaceDoorEntrance,
 } from './components/PalaceDoorEntrance';
+import { RoyalPreloader } from './components/RoyalPreloader';
 import { RsvpSection } from './components/RsvpSection';
 import { TraditionalPatrikaSection } from './components/TraditionalPatrikaSection';
 import { WatercolorMonogramSection } from './components/WatercolorMonogramSection';
-import { CeremonyId } from './data/weddingData';
+import { type CeremonyId } from './data/weddingData';
 import { useYouTubeMusic } from './hooks/useYouTubeMusic';
+import { preloadInvitationAssets } from './utils/preloadAssets';
 import {
   playDoorCreakSound,
   playPaperTurnSound,
@@ -60,8 +62,10 @@ function getExactContainerOffsetTop(
 }
 
 export default function App() {
+  const [isPreloading, setIsPreloading] = useState(true);
+  const [preloadProgress, setPreloadProgress] = useState(8);
   const [phase, setPhase] = useState<EntrancePhase>('closed');
-  const [activeCeremonyId, setActiveCeremonyId] = useState<CeremonyId>('24-dec');
+  const [activeCeremonyId, setActiveCeremonyId] = useState<CeremonyId>('haldi');
   const [patrikaPage, setPatrikaPage] = useState(0);
   const [tourActive, setTourActive] = useState(false);
   const [scrolledPastEntrance, setScrolledPastEntrance] = useState(false);
@@ -85,9 +89,25 @@ export default function App() {
     WEDDING_MUSIC_VIDEO_ID
   );
 
-  // Preload real recorded heavy wooden door opening audio immediately on page mount
+  // Preload wooden door audio, web fonts, and GPU-decode every invitation image before revealing the doors
   useEffect(() => {
     preloadDoorSound();
+
+    const { promise, cancel } = preloadInvitationAssets({
+      minDisplayMs: 1200,
+      maxTimeoutMs: 5000,
+      onProgress: (pct) => {
+        setPreloadProgress((prev) => Math.max(prev, pct));
+      },
+    });
+
+    void promise.then(() => {
+      setIsPreloading(false);
+    });
+
+    return () => {
+      cancel();
+    };
   }, []);
 
   // Lock page & internal scroll container at top during closed door & 3D pillar fly-through
@@ -118,29 +138,58 @@ export default function App() {
     return () => container.removeEventListener('scroll', handleScroll);
   }, [phase]);
 
-  // Master Choreographed Auto-Scroll & Slideshow Timeline across all 11 dedicated frames.
-  // Keeps scroll-snap-type: none and scroll-behavior: auto while running so requestAnimationFrame
-  // scrolls smoothly at 60fps inside the centered card container, re-enabling snap-proximity after.
+  // Refs so the auto-resume engine always reads latest state without restarting the effect
+  const patrikaPageRef = useRef(0);
+  const activeCeremonyRef = useRef<CeremonyId>('haldi');
+  const pauseTourForInteractionRef = useRef<(() => void) | null>(null);
+
+  const handlePatrikaPageChange = useCallback((nextPage: number) => {
+    patrikaPageRef.current = nextPage;
+    setPatrikaPage(nextPage);
+    pauseTourForInteractionRef.current?.();
+  }, []);
+
+  const handleCeremonySelect = useCallback((nextCeremony: CeremonyId) => {
+    activeCeremonyRef.current = nextCeremony;
+    setActiveCeremonyId(nextCeremony);
+    pauseTourForInteractionRef.current?.();
+  }, []);
+
+  // Master Choreographed Auto-Scroll & Slideshow Timeline across all 10 dedicated frames,
+  // with instant pause on user interaction and automatic 5-second inactivity resume from
+  // whichever 100svh section the guest is currently viewing (staying stopped on the final card).
   useEffect(() => {
     if (phase !== 'arrived') return;
     const container = scrollContainerRef.current;
     if (!container) return;
 
-    let cancelled = false;
+    const frameRefs = [
+      frame1Ref, // 0: Royal Palace Archway Hero
+      frame2Ref, // 1: Parents' Invitation
+      frame3Ref, // 2: Wedding Patrika 3D Flipbook
+      frame4ARef, // 3: Watercolor Couple Portrait
+      frame4BRef, // 4: Muhurtham Plaque & Jackpot Countdown
+      frame5Ref, // 5: Blue Muhurtham Arch
+      frame6ARef, // 6: Moments Together Photo 1
+      frame6BRef, // 7: Moments Together Photo 2
+      frame6CRef, // 8: Moments Together Photo 3
+      frame7Ref, // 9: Family Contact & Blessings Finale (stop here)
+    ];
+
+    const FINAL_FRAME_INDEX = frameRefs.length - 1;
+    const INACTIVITY_RESUME_MS = 5000;
+
+    let disposed = false;
+    let runId = 0;
     let rafId = 0;
     let activeTimeoutId = 0;
+    let inactivityTimerId = 0;
+    let isAutoRunning = false;
+    let isProgrammaticScroll = false;
     let resolvePendingWait: ((ok: boolean) => void) | null = null;
     let resolvePendingScroll: ((ok: boolean) => void) | null = null;
 
-    setTourActive(true);
-    container.classList.add('tour-scrolling');
-    container.classList.remove('scroll-snap-frames');
-
-    const cancelTour = () => {
-      if (cancelled) return;
-      cancelled = true;
-      setTourActive(false);
-
+    const clearActiveMotion = () => {
       if (activeTimeoutId) {
         window.clearTimeout(activeTimeoutId);
         activeTimeoutId = 0;
@@ -149,6 +198,7 @@ export default function App() {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      isProgrammaticScroll = false;
       if (resolvePendingWait) {
         const fn = resolvePendingWait;
         resolvePendingWait = null;
@@ -159,59 +209,49 @@ export default function App() {
         resolvePendingScroll = null;
         fn(false);
       }
-
-      removeOverrideGuards();
     };
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === 'ArrowDown' ||
-        e.key === 'ArrowUp' ||
-        e.key === 'ArrowLeft' ||
-        e.key === 'ArrowRight' ||
-        e.key === 'PageDown' ||
-        e.key === 'PageUp' ||
-        e.key === 'Home' ||
-        e.key === 'End' ||
-        e.key === ' '
-      ) {
-        cancelTour();
+    const clearInactivityTimer = () => {
+      if (inactivityTimerId) {
+        window.clearTimeout(inactivityTimerId);
+        inactivityTimerId = 0;
       }
     };
 
-    const removeOverrideGuards = () => {
-      window.removeEventListener('wheel', cancelTour);
-      window.removeEventListener('touchstart', cancelTour);
-      window.removeEventListener('touchmove', cancelTour);
-      window.removeEventListener('pointerdown', cancelTour);
-      window.removeEventListener('keydown', onKeyDown);
+    const setTourScrollingState = (active: boolean) => {
+      isAutoRunning = active;
+      setTourActive(active);
+      if (active) {
+        container.classList.add('tour-scrolling');
+        container.classList.remove('scroll-snap-frames');
+      } else {
+        container.classList.remove('tour-scrolling');
+        container.classList.add('scroll-snap-frames');
+      }
     };
 
-    window.addEventListener('wheel', cancelTour, { passive: true });
-    window.addEventListener('touchstart', cancelTour, { passive: true });
-    window.addEventListener('touchmove', cancelTour, { passive: true });
-    window.addEventListener('pointerdown', cancelTour, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-
-    const wait = (ms: number): Promise<boolean> => {
-      if (cancelled) return Promise.resolve(false);
+    const wait = (ms: number, expectedRunId: number): Promise<boolean> => {
+      if (disposed || runId !== expectedRunId) return Promise.resolve(false);
       return new Promise((resolve) => {
         resolvePendingWait = resolve;
         activeTimeoutId = window.setTimeout(() => {
           activeTimeoutId = 0;
           resolvePendingWait = null;
-          resolve(!cancelled);
+          resolve(!disposed && runId === expectedRunId);
         }, ms);
       });
     };
 
     const smoothScrollToFrame = (
       ref: React.RefObject<HTMLElement | null>,
+      expectedRunId: number,
       durationMs = 1000
     ): Promise<boolean> => {
       // Compute startScrollTop and targetOffsetTop ONCE before entering requestAnimationFrame (zero layout thrashing)
       const targetY = getExactContainerOffsetTop(ref.current, container);
-      if (cancelled || targetY === null) return Promise.resolve(!cancelled);
+      if (disposed || runId !== expectedRunId || targetY === null) {
+        return Promise.resolve(!disposed && runId === expectedRunId);
+      }
 
       const startY = container.scrollTop;
       const distance = targetY - startY;
@@ -225,17 +265,21 @@ export default function App() {
       ).matches;
 
       if (prefersReducedMotion) {
+        isProgrammaticScroll = true;
         container.scrollTop = targetY;
+        isProgrammaticScroll = false;
         return Promise.resolve(true);
       }
 
       return new Promise((resolve) => {
         resolvePendingScroll = resolve;
+        isProgrammaticScroll = true;
         const startTime = performance.now();
 
         const step = (now: number) => {
-          if (cancelled) {
+          if (disposed || runId !== expectedRunId) {
             rafId = 0;
+            isProgrammaticScroll = false;
             if (resolvePendingScroll) {
               const fn = resolvePendingScroll;
               resolvePendingScroll = null;
@@ -252,6 +296,7 @@ export default function App() {
             rafId = window.requestAnimationFrame(step);
           } else {
             rafId = 0;
+            isProgrammaticScroll = false;
             if (resolvePendingScroll) {
               const fn = resolvePendingScroll;
               resolvePendingScroll = null;
@@ -264,78 +309,237 @@ export default function App() {
       });
     };
 
-    const runGuidedTour = async () => {
-      // Reset interactive states cleanly at tour start
-      setPatrikaPage(0);
-      setActiveCeremonyId('24-dec');
-
-      // FRAME 1 — Royal Palace Archway Hero: 3.5s calligraphy & archway choreography + 4.5s admire hold
-      if (!(await wait(8000))) return;
-
-      // FRAME 2 — Unified Garlands, || ಓಂ ಗಣೇಶಾಯ ನಮಃ || & Parents' Invitation: Scroll (1.1s) -> Hold 4.5s
-      if (!(await smoothScrollToFrame(frame2Ref, 1100))) return;
-      if (!(await wait(4500))) return;
-
-      // FRAME 3 — The Wedding Patrika 3D Flipbook: Scroll (1.0s) -> Page 1 (3s) -> Page 2 + SFX (3s) -> Page 3 + SFX (3s)
-      if (!(await smoothScrollToFrame(frame3Ref, 1000))) return;
-      if (!(await wait(3000))) return;
-
-      if (cancelled) return;
-      playPaperTurnSound();
-      setPatrikaPage(1);
-      if (!(await wait(3000))) return;
-
-      if (cancelled) return;
-      playPaperTurnSound();
-      setPatrikaPage(2);
-      if (!(await wait(3000))) return;
-
-      // FRAME 4A — Watercolor Couple Portrait: Scroll (1.0s) -> Hold 2.5s
-      if (!(await smoothScrollToFrame(frame4ARef, 1000))) return;
-      if (!(await wait(2500))) return;
-
-      // FRAME 4B — Muhurtham & Jackpot Countdown: Scroll (1.0s) -> Hold 3.5s
-      if (!(await smoothScrollToFrame(frame4BRef, 1000))) return;
-      if (!(await wait(3500))) return;
-
-      // FRAME 5 — Full-Screen 3 Ceremony Arches: Scroll (1.0s) -> Haldi (3s) -> Bale Sastra (0.9s + 3s) -> Muhurtham (0.9s + 3s)
-      setActiveCeremonyId('24-dec');
-      if (!(await smoothScrollToFrame(frame5Ref, 1000))) return;
-      if (!(await wait(3000))) return;
-
-      if (cancelled) return;
-      setActiveCeremonyId('25-dec');
-      if (!(await wait(3900))) return;
-
-      if (cancelled) return;
-      setActiveCeremonyId('27-dec');
-      if (!(await wait(3900))) return;
-
-      // FRAME 6A — Moments Together Photo 1 ("Laughter by the Water"): Scroll (1.0s) -> Hold 2.8s
-      if (!(await smoothScrollToFrame(frame6ARef, 1000))) return;
-      if (!(await wait(2800))) return;
-
-      // FRAME 6B — Moments Together Photo 2 ("On Heritage Steps"): Scroll (1.0s) -> Hold 2.8s
-      if (!(await smoothScrollToFrame(frame6BRef, 1000))) return;
-      if (!(await wait(2800))) return;
-
-      // FRAME 6C — Moments Together Photo 3 ("Bound by Grace"): Scroll (1.0s) -> Hold 2.8s
-      if (!(await smoothScrollToFrame(frame6CRef, 1000))) return;
-      if (!(await wait(2800))) return;
-
-      // FRAME 7 — Blessings & Swaying Temple Footer Finale: Scroll (1.0s)
-      if (!(await smoothScrollToFrame(frame7Ref, 1000))) return;
-
-      if (!cancelled) {
-        setTourActive(false);
-        removeOverrideGuards();
+    const getHoldDurationForFrame = (
+      index: number,
+      isInitialHeroStart: boolean
+    ): number => {
+      switch (index) {
+        case 0:
+          return isInitialHeroStart ? 8000 : 4500;
+        case 1:
+          return 4500;
+        case 2:
+          return 3000;
+        case 3:
+          return 2500;
+        case 4:
+          return 3500;
+        case 5:
+          return 3800;
+        case 6:
+        case 7:
+        case 8:
+          return 2800;
+        default:
+          return 0;
       }
     };
 
-    void runGuidedTour();
+    const CEREMONY_ORDER: CeremonyId[] = ['haldi', 'bale', 'muhurtham'];
+    const CEREMONY_HOLD_MS = 3800;
+
+    const runPatrikaSequence = async (
+      expectedRunId: number,
+      resetToCover: boolean
+    ): Promise<boolean> => {
+      if (resetToCover) {
+        patrikaPageRef.current = 0;
+        setPatrikaPage(0);
+      }
+
+      // Hold on the currently displayed Patrika page
+      if (!(await wait(3000, expectedRunId))) return false;
+
+      // Flip cleanly through any remaining pages (Page 1 -> Page 2 -> Page 3) with paper-turn SFX
+      while (patrikaPageRef.current < 2) {
+        if (disposed || runId !== expectedRunId) return false;
+        const nextPage = patrikaPageRef.current + 1;
+        playPaperTurnSound();
+        patrikaPageRef.current = nextPage;
+        setPatrikaPage(nextPage);
+        if (!(await wait(3000, expectedRunId))) return false;
+      }
+
+      return true;
+    };
+
+    const runCeremonySequence = async (
+      expectedRunId: number,
+      resetToFirst: boolean
+    ): Promise<boolean> => {
+      if (resetToFirst) {
+        activeCeremonyRef.current = 'haldi';
+        setActiveCeremonyId('haldi');
+      }
+
+      const startPos = Math.max(
+        0,
+        CEREMONY_ORDER.indexOf(activeCeremonyRef.current)
+      );
+
+      // Hold on the current ceremony arch for 3.8s
+      if (!(await wait(CEREMONY_HOLD_MS, expectedRunId))) return false;
+
+      // Smoothly cross-dissolve (0.9s) through remaining ceremonies (Haldi -> Bale Sastra -> Muhurtham)
+      for (let i = startPos + 1; i < CEREMONY_ORDER.length; i++) {
+        if (disposed || runId !== expectedRunId) return false;
+        const nextId = CEREMONY_ORDER[i];
+        activeCeremonyRef.current = nextId;
+        setActiveCeremonyId(nextId);
+        if (!(await wait(CEREMONY_HOLD_MS, expectedRunId))) return false;
+      }
+
+      return true;
+    };
+
+    const runGuidedTourFrom = async (
+      startIndex: number,
+      isInitialStart: boolean
+    ) => {
+      if (disposed) return;
+
+      // Never restart the tour if the guest is already on the final Family Contact & Blessings screen
+      if (startIndex >= FINAL_FRAME_INDEX) {
+        setTourScrollingState(false);
+        return;
+      }
+
+      const myRunId = ++runId;
+      clearActiveMotion();
+      clearInactivityTimer();
+      setTourScrollingState(true);
+
+      if (isInitialStart) {
+        patrikaPageRef.current = 0;
+        setPatrikaPage(0);
+        activeCeremonyRef.current = 'haldi';
+        setActiveCeremonyId('haldi');
+      }
+
+      // 1. Hold on the current section for its normal pause (or complete Patrika / Ceremony slides)
+      if (startIndex === 2) {
+        if (!(await runPatrikaSequence(myRunId, isInitialStart))) return;
+      } else if (startIndex === 5) {
+        if (!(await runCeremonySequence(myRunId, isInitialStart))) return;
+      } else {
+        const holdMs = getHoldDurationForFrame(startIndex, isInitialStart);
+        if (holdMs > 0 && !(await wait(holdMs, myRunId))) return;
+      }
+
+      // 2. Smoothly scroll forward from currentIndex + 1 through the rest of the invitation
+      for (let idx = startIndex + 1; idx <= FINAL_FRAME_INDEX; idx++) {
+        if (disposed || runId !== myRunId) return;
+
+        // Prepare Section 5 cleanly on Haldi just before scrolling into view
+        if (idx === 5) {
+          activeCeremonyRef.current = 'haldi';
+          setActiveCeremonyId('haldi');
+        }
+
+        const scrollDuration = idx === 1 ? 1100 : 1000;
+        if (!(await smoothScrollToFrame(frameRefs[idx], myRunId, scrollDuration))) {
+          return;
+        }
+
+        // Stop cleanly at the final Family Contact & Blessings frame
+        if (idx === FINAL_FRAME_INDEX) {
+          break;
+        }
+
+        if (idx === 2) {
+          if (!(await runPatrikaSequence(myRunId, true))) return;
+        } else if (idx === 5) {
+          if (!(await runCeremonySequence(myRunId, false))) return;
+        } else {
+          const holdMs = getHoldDurationForFrame(idx, false);
+          if (holdMs > 0 && !(await wait(holdMs, myRunId))) return;
+        }
+      }
+
+      if (!disposed && runId === myRunId) {
+        setTourScrollingState(false);
+      }
+    };
+
+    const scheduleInactivityResume = () => {
+      if (disposed) return;
+      clearInactivityTimer();
+
+      inactivityTimerId = window.setTimeout(() => {
+        inactivityTimerId = 0;
+        if (disposed || isAutoRunning) return;
+
+        const frameHeight = container.clientHeight || window.innerHeight || 1;
+        const currentIndex = Math.max(
+          0,
+          Math.min(FINAL_FRAME_INDEX, Math.round(container.scrollTop / frameHeight))
+        );
+
+        // If already on the final Family Contact & Blessings section, stay stopped
+        if (currentIndex >= FINAL_FRAME_INDEX) {
+          setTourScrollingState(false);
+          return;
+        }
+
+        void runGuidedTourFrom(currentIndex, false);
+      }, INACTIVITY_RESUME_MS);
+    };
+
+    const pauseAndScheduleResume = () => {
+      if (disposed) return;
+      if (isAutoRunning) {
+        runId++;
+        clearActiveMotion();
+        setTourScrollingState(false);
+      }
+      scheduleInactivityResume();
+    };
+
+    pauseTourForInteractionRef.current = pauseAndScheduleResume;
+
+    const onManualScroll = () => {
+      if (disposed || isProgrammaticScroll || isAutoRunning) return;
+      scheduleInactivityResume();
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'PageDown' ||
+        e.key === 'PageUp' ||
+        e.key === 'Home' ||
+        e.key === 'End' ||
+        e.key === ' '
+      ) {
+        pauseAndScheduleResume();
+      }
+    };
+
+    window.addEventListener('wheel', pauseAndScheduleResume, { passive: true });
+    window.addEventListener('touchstart', pauseAndScheduleResume, { passive: true });
+    window.addEventListener('touchmove', pauseAndScheduleResume, { passive: true });
+    window.addEventListener('pointerdown', pauseAndScheduleResume, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    container.addEventListener('scroll', onManualScroll, { passive: true });
+
+    // Launch initial guided tour from Section 1
+    void runGuidedTourFrom(0, true);
 
     return () => {
-      cancelTour();
+      disposed = true;
+      runId++;
+      pauseTourForInteractionRef.current = null;
+      clearActiveMotion();
+      clearInactivityTimer();
+      window.removeEventListener('wheel', pauseAndScheduleResume);
+      window.removeEventListener('touchstart', pauseAndScheduleResume);
+      window.removeEventListener('touchmove', pauseAndScheduleResume);
+      window.removeEventListener('pointerdown', pauseAndScheduleResume);
+      window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('scroll', onManualScroll);
     };
   }, [phase]);
 
@@ -383,6 +587,9 @@ export default function App() {
 
       {/* Centered Vertical Royal Card Viewport (exact 9:18 vertical aspect ratio on desktop & full-bleed on mobile) */}
       <div className="relative z-10 w-full max-w-[430px] h-[100svh] sm:h-[850px] sm:max-h-[92vh] mx-auto my-auto overflow-hidden sm:rounded-[28px] sm:border sm:border-[#D4AF37]/45 sm:shadow-[0_25px_80px_rgba(0,0,0,0.65)] bg-surface paper-texture-ivory">
+        {/* Royal Parchment Preloader Curtain (z-50) above the actively rasterizing invitation app */}
+        <RoyalPreloader visible={isPreloading} progress={preloadProgress} />
+
         {/* Ambient 60fps rose petals & golden sparkles clipped cleanly inside the royal card on lower sections */}
         {phase === 'arrived' && scrolledPastEntrance && (
           <FallingPetalsCanvas
@@ -393,10 +600,10 @@ export default function App() {
           />
         )}
 
-        {/* Dedicated Internal Scroll Container (scroll-snap disabled during active auto-tour for 60fps smoothness) */}
+        {/* Dedicated Internal Scroll Container (mounted visible at z-0 underneath z-50 preloader so mobile browsers rasterize layers immediately) */}
         <div
           ref={scrollContainerRef}
-          className={`w-full h-full overflow-x-hidden flex flex-col scrollbar-none card-scroll-viewport ${
+          className={`relative z-0 w-full h-full overflow-x-hidden flex flex-col scrollbar-none card-scroll-viewport ${
             phase !== 'arrived' ? 'overflow-y-hidden' : 'overflow-y-auto'
           } ${
             tourActive
@@ -419,7 +626,7 @@ export default function App() {
               <WatercolorMonogramSection frameRef={frame2Ref} />
               <TraditionalPatrikaSection
                 currentPage={patrikaPage}
-                onPageChange={setPatrikaPage}
+                onPageChange={handlePatrikaPageChange}
                 frameRef={frame3Ref}
               />
               <HeroScratchSection
@@ -428,8 +635,7 @@ export default function App() {
               />
               <ItinerarySection
                 activeCeremonyId={activeCeremonyId}
-                onSelectCeremony={setActiveCeremonyId}
-                tourControlled={tourActive}
+                onSelectCeremony={handleCeremonySelect}
                 frameRef={frame5Ref}
               />
               <MomentsSection
