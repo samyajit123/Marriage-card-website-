@@ -875,44 +875,44 @@ export function ItinerarySection({
           </motion.article>
         </AnimatePresence>
 
-        {/* Subtle Grounded Pill Badge for Interactive Ceremony Dots & Tap Hint */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center">
-          <div className="pointer-events-auto inline-flex flex-col items-center gap-1 px-4 py-1.5 rounded-full bg-[#0A111F]/65 backdrop-blur-sm border border-[#F5D78E]/35 shadow-sm">
-            <div
-              role="tablist"
-              aria-label="Select ceremony arch"
-              className="flex items-center gap-2"
-            >
-              {ITINERARY_DAYS.map((day) => {
-                const isActive = day.id === activeDay.id;
-                return (
-                  <button
-                    key={day.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`View ${day.title} ceremony`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectCeremony(day.id);
-                    }}
-                    className="p-1.5 -m-1 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D78E] rounded-full"
-                  >
-                    <span
-                      className={`block h-1.5 rounded-full transition-all duration-300 ${
-                        isActive
-                          ? 'w-5 bg-[#F5D78E] shadow-[0_1px_4px_rgba(24,12,4,0.55)]'
-                          : 'w-1.5 bg-[#F5D78E]/45 hover:bg-[#F5D78E]/80 shadow-[0_1px_3px_rgba(24,12,4,0.45)]'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            <span className="font-royal text-[8.5px] leading-none tracking-[0.22em] pl-[0.22em] uppercase text-[#F5D78E]/90">
-              TAP TO VIEW ALL CEREMONIES
-            </span>
+        {/* Subtle Interactive Antique-Gold Ceremony Dots & Tap Hint safely above bottom safe-area */}
+        <div
+          className="absolute inset-x-0 bottom-[calc(0.95rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-1.5 pointer-events-none"
+        >
+          <div
+            role="tablist"
+            aria-label="Select ceremony arch"
+            className="pointer-events-auto flex items-center gap-2"
+          >
+            {ITINERARY_DAYS.map((day) => {
+              const isActive = day.id === activeDay.id;
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`View ${day.title} ceremony`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectCeremony(day.id);
+                  }}
+                  className="p-1.5 -m-1 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D78E] rounded-full"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'w-5 bg-[#F5D78E] shadow-[0_1px_4px_rgba(24,12,4,0.55)]'
+                        : 'w-1.5 bg-[#F5D78E]/40 hover:bg-[#F5D78E]/75 shadow-[0_1px_3px_rgba(24,12,4,0.45)]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </div>
+          <span className="font-royal text-[8.5px] leading-none tracking-[0.22em] pl-[0.22em] uppercase text-[#F5D78E]/75 drop-shadow-[0_1px_4px_rgba(16,8,3,0.8)]">
+            TAP TO VIEW ALL CEREMONIES
+          </span>
         </div>
       </div>
     </section>
