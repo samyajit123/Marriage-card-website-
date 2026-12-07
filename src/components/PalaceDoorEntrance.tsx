@@ -300,7 +300,7 @@ function GaneshaMandalaCrest({
         duration: prefersReducedMotion ? 0.25 : 1.0,
         ease: LUXURY_EASE,
       }}
-      className="relative flex items-center justify-center w-[52px] h-[52px] sm:w-[66px] sm:h-[66px] mb-1 sm:mb-1.5 shrink-0 gpu-layer"
+      className="relative flex items-center justify-center w-[48px] h-[48px] sm:w-[58px] sm:h-[58px] mb-0.5 sm:mb-1 shrink-0 gpu-layer"
     >
       {/* Soft warm golden sun-aura pulsing gently behind the Ganesha mandala */}
       <span
@@ -902,14 +902,14 @@ export function PalaceDoorEntrance({
           prefersReducedMotion={prefersReducedMotion}
         />
 
-        {/* Centered Archway Typography & Ganesha Mandala Choreography (open cream parchment zone below arch cornice & above elephants) */}
+        {/* Centered Archway Typography & Ganesha Mandala Choreography (open cream parchment zone safely below arch cusp & above elephants) */}
         <div
           aria-hidden={!isArrived}
-          className={`absolute inset-x-0 top-[38%] bottom-[24%] z-20 mx-auto flex flex-col items-center justify-center text-center px-3 overflow-visible ${
+          className={`absolute inset-x-0 top-[40%] bottom-[23.5%] pt-3 z-20 mx-auto flex flex-col items-center justify-center text-center px-3 overflow-visible ${
             phase === 'closed' ? 'opacity-0 invisible pointer-events-none' : ''
           }`}
         >
-          {/* 0.4s -> 1.4s: Golden Lord Ganesha Mandala Crest (32s serene outer filigree rotation) */}
+          {/* 0.4s -> 1.4s: Golden Lord Ganesha Mandala Crest (30s serene outer filigree rotation) */}
           <GaneshaMandalaCrest
             visible={isArrived}
             prefersReducedMotion={prefersReducedMotion}
@@ -918,7 +918,7 @@ export function PalaceDoorEntrance({
           {/* 1.3s -> 2.2s: Kannada Ganesha Shloka constrained inside left/right carved pillars */}
           <div
             lang="kn"
-            className="w-full max-w-[76%] mx-auto text-center flex flex-col items-center gap-[1px] font-kannada text-[10.5px] leading-relaxed tracking-[0.01em] text-[#6E4720] font-medium"
+            className="w-full max-w-[74%] mx-auto text-center flex flex-col items-center gap-0 font-kannada text-[10px] sm:text-[10.5px] leading-[1.45] tracking-[0.01em] text-[#6E4720] font-medium"
           >
             {GANESHA_SHLOKA_LINES.map((line, index) => (
               <motion.p
@@ -965,7 +965,7 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.25 : 0.48,
               ease: LUXURY_EASE,
             }}
-            className="mt-1.5 font-royal text-[10px] tracking-[0.28em] pl-[0.28em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
+            className="mt-1 font-royal text-[9.5px] sm:text-[10px] tracking-[0.26em] pl-[0.26em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
           >
             WEDDING INVITATION
           </motion.p>
@@ -993,7 +993,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.25 : 0.54,
                 ease: LUXURY_EASE,
               }}
-              className={`block pt-3 pb-1 px-3 -mt-2.5 overflow-visible font-script text-[37px] sm:text-[42px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+              className={`block pt-3 pb-1 px-3 -mt-3 overflow-visible font-script text-[35px] sm:text-[39px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
                 prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
               }`}
             >
@@ -1018,7 +1018,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.2 : 0.34,
                 ease: LUXURY_EASE,
               }}
-              className={`block px-3 -my-4 overflow-visible font-script text-[22px] sm:text-[25px] leading-[1.2] gpu-layer ${
+              className={`block px-3 -my-4 overflow-visible font-script text-[21px] sm:text-[23px] leading-[1.2] gpu-layer ${
                 prefersReducedMotion ? 'text-[#A86524]' : 'temple-gold-ampersand-text'
               }`}
             >
@@ -1043,7 +1043,7 @@ export function PalaceDoorEntrance({
                 duration: prefersReducedMotion ? 0.25 : 0.56,
                 ease: LUXURY_EASE,
               }}
-              className={`block pt-3 pb-1 px-3 -mt-2.5 -mb-2 overflow-visible font-script text-[37px] sm:text-[42px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+              className={`block pt-3 pb-1 px-3 -mt-3.5 -mb-2.5 overflow-visible font-script text-[35px] sm:text-[39px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
                 prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
               }`}
             >
@@ -1069,14 +1069,14 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.42,
               ease: LUXURY_EASE,
             }}
-            className="flex items-center gap-2.5 my-1 origin-center gpu-layer"
+            className="flex items-center gap-2.5 my-0.5 origin-center gpu-layer"
           >
-            <span className="w-8 sm:w-10 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-9 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
             <span className="w-1.5 h-1.5 rotate-45 bg-[#B47E30] ring-1 ring-[#C89336]/55" />
-            <span className="w-8 sm:w-10 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-9 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
           </motion.div>
 
-          {/* 3.15s -> 3.5s: Crisp tracked date & location footer (#5C3A1E) */}
+          {/* 3.15s -> 3.5s: Narrow centered date & location line kept safely away from side pillar roses */}
           <motion.p
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
             animate={
@@ -1091,10 +1091,10 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.36,
               ease: LUXURY_EASE,
             }}
-            className="font-display font-semibold text-[10px] sm:text-[11px] leading-snug tracking-[0.22em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
+            className="max-w-[66%] mx-auto text-center font-display font-semibold text-[8.5px] sm:text-[9px] leading-snug tracking-[0.14em] text-[#5C3A1E] uppercase whitespace-nowrap tabular-nums gpu-layer"
           >
             24TH – 27TH DECEMBER 2026
-            <span aria-hidden="true" className="mx-1.5 text-[#9A6826]">
+            <span aria-hidden="true" className="mx-1 text-[#9A6826]">
               •
             </span>
             SINDAGI

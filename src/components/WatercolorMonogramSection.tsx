@@ -9,37 +9,6 @@ interface WatercolorMonogramSectionProps {
   frameRef?: Ref<HTMLElement>;
 }
 
-function SmallHangingBell({ id }: { id: string }) {
-  return (
-    <div className="flex flex-col items-center">
-      <span className="block w-px h-7 bg-gradient-to-b from-[#B8832E] to-[#8C5916]" />
-      <svg
-        viewBox="0 0 28 34"
-        fill="none"
-        aria-hidden="true"
-        className="w-[15px] h-[18px] -mt-[1px] drop-shadow-[0_2px_3px_rgba(78,46,16,0.28)]"
-      >
-        <defs>
-          <linearGradient id={`s2Bell-${id}`} x1="12%" y1="0%" x2="88%" y2="100%">
-            <stop offset="0%" stopColor="#8E5B18" />
-            <stop offset="40%" stopColor="#E6BC63" />
-            <stop offset="60%" stopColor="#FFF0B8" />
-            <stop offset="100%" stopColor="#7A4A12" />
-          </linearGradient>
-        </defs>
-        <circle cx="14" cy="3" r="1.8" fill="#E8C26A" stroke="#8C5916" strokeWidth="0.9" />
-        <path
-          d="M10 7.5 C8 10.5 7 16.5 4.8 22 C4 24 3 25 2.2 26 C6 28 22 28 25.8 26 C25 25 24 24 23.2 22 C21 16.5 20 10.5 18 7.5 C16.2 6.3 11.8 6.3 10 7.5 Z"
-          fill={`url(#s2Bell-${id})`}
-          stroke="#7A4B12"
-          strokeWidth="0.85"
-        />
-        <circle cx="14" cy="29.4" r="2" fill="#C48A2C" stroke="#6E4110" strokeWidth="0.7" />
-      </svg>
-    </div>
-  );
-}
-
 export function WatercolorMonogramSection({
   frameRef,
 }: WatercolorMonogramSectionProps = {}) {
@@ -63,48 +32,34 @@ export function WatercolorMonogramSection({
       }`}
       style={{ backgroundColor: '#F3E2C7' }}
     >
-      {/* 1. LEFT HANGING GARLAND & BRASS BELL — Temple-Breeze Sway (-2deg <-> 2deg) */}
+      {/* 1. LEFT HANGING GARLAND — mix-blend-multiply blends white background seamlessly into #F3E2C7 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 w-[43%] overflow-visible"
+        className="pointer-events-none absolute top-0 left-0 w-[43%] mix-blend-multiply"
       >
-        <div
-          className={`relative w-full origin-top gpu-layer ${
+        <img
+          src={WEDDING_IMAGES.toranGarland}
+          alt=""
+          referrerPolicy="no-referrer"
+          className={`w-full h-auto block origin-top mix-blend-multiply ${
             prefersReducedMotion ? '' : 'animate-section2-breeze-left'
           }`}
-        >
-          <img
-            src={WEDDING_IMAGES.toranGarland}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block mix-blend-multiply"
-          />
-          <div className="absolute left-[26%] top-[62%]">
-            <SmallHangingBell id="left" />
-          </div>
-        </div>
+        />
       </div>
 
-      {/* 2. RIGHT HANGING GARLAND & BRASS BELL — Mirrored Breeze Sway (-2deg <-> 2deg) */}
+      {/* 2. RIGHT HANGING GARLAND — Mirrored cleanly with mix-blend-multiply directly against #F3E2C7 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 w-[43%] overflow-visible"
+        className="pointer-events-none absolute top-0 right-0 w-[43%] -scale-x-100 mix-blend-multiply"
       >
-        <div
-          className={`relative w-full origin-top gpu-layer ${
+        <img
+          src={WEDDING_IMAGES.toranGarland}
+          alt=""
+          referrerPolicy="no-referrer"
+          className={`w-full h-auto block origin-top mix-blend-multiply ${
             prefersReducedMotion ? '' : 'animate-section2-breeze-right'
           }`}
-        >
-          <img
-            src={WEDDING_IMAGES.toranGarland}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block -scale-x-100 mix-blend-multiply"
-          />
-          <div className="absolute right-[26%] top-[62%]">
-            <SmallHangingBell id="right" />
-          </div>
-        </div>
+        />
       </div>
 
       {/* Unified Full-Screen Invitation Card Content */}
