@@ -62,13 +62,20 @@ function getExactContainerOffsetTop(
 }
 
 export default function App() {
-  const [isPreloading, setIsPreloading] = useState(true);
+  const [assetsPreloadDone, setAssetsPreloadDone] = useState(false);
+  const [doorAssetsReady, setDoorAssetsReady] = useState(false);
   const [preloadProgress, setPreloadProgress] = useState(8);
   const [phase, setPhase] = useState<EntrancePhase>('closed');
   const [activeCeremonyId, setActiveCeremonyId] = useState<CeremonyId>('haldi');
   const [patrikaPage, setPatrikaPage] = useState(0);
   const [tourActive, setTourActive] = useState(false);
   const [scrolledPastEntrance, setScrolledPastEntrance] = useState(false);
+
+  const isPreloading = !(assetsPreloadDone && doorAssetsReady);
+
+  const handleDoorAssetsReady = useCallback(() => {
+    setDoorAssetsReady(true);
+  }, []);
 
   // Dedicated internal scroll viewport inside the centered royal card
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -102,11 +109,17 @@ export default function App() {
     });
 
     void promise.then(() => {
-      setIsPreloading(false);
+      setAssetsPreloadDone(true);
     });
+
+    // Ultimate failsafe in case a device goes completely offline before door images fire load
+    const doorFailsafeId = window.setTimeout(() => {
+      setDoorAssetsReady(true);
+    }, 9000);
 
     return () => {
       cancel();
+      window.clearTimeout(doorFailsafeId);
     };
   }, []);
 
@@ -617,6 +630,7 @@ export default function App() {
             phase={phase}
             onStartFlyThrough={handleStartFlyThrough}
             onArrived={handleArrived}
+            onDoorAssetsReady={handleDoorAssetsReady}
             frameRef={frame1Ref}
           />
 

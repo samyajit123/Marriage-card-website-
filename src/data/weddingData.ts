@@ -1,34 +1,58 @@
+import baleFoliageImg from '../assets/images/bale_bottom_foliage_1796596218894.jpg';
+import baleArchImg from '../assets/images/bale_ivory_arch_frame_1796596219405.jpg';
+import carvedDoorsImg from '../assets/images/carved_palace_doors_1796594852889.jpg';
+import muhurthamLanternsImg from '../assets/images/ceremony_muhurtham_lanterns_1796595718540.jpg';
+import haldiToranImg from '../assets/images/haldi_marigold_hearts_1796596217437.jpg';
+import haldiArchImg from '../assets/images/haldi_royal_arch_frame_1796596215272.jpg';
+import heroElephantsLotusImg from '../assets/images/hero_elephants_lotus_pond_1796664334271.jpg';
+import heroRoyalArchwayImg from '../assets/images/hero_royal_archway_palace_1796664338107.jpg';
+import heroLakesideImg from '../assets/images/lakeside_couple_hero_1796593920984.jpg';
+import muhurthamArchImg from '../assets/images/muhurtham_gold_arch_frame_1796596220079.jpg';
+import muhurthamFoliageImg from '../assets/images/muhurtham_night_foliage_1796596221742.jpg';
+import palaceFacadeImg from '../assets/images/palace_arch_facade_1796594851246.jpg';
+import panoramaLeftImg from '../assets/images/panorama_left_garden_1796594855710.jpg';
+import panoramaRightImg from '../assets/images/panorama_right_mandap_1796594857124.jpg';
+import patrikaGaneshaImg from '../assets/images/patrika_ganesha_emblem_1796651737353.jpg';
+import botanicalWreathImg from '../assets/images/watercolor_botanical_wreath_1796594514889.jpg';
+import chhatriPavilionImg from '../assets/images/watercolor_chhatri_pavilion_1796595488111.jpg';
+import splashWatercolorImg from '../assets/images/watercolor_couple_splash_1796593920047.jpg';
+import curtainLeftImg from '../assets/images/watercolor_curtain_left_1796594513062.jpg';
+import curtainRightImg from '../assets/images/watercolor_curtain_right_1796594513473.jpg';
+import sandstoneArchImg from '../assets/images/watercolor_sandstone_arch_1796595487085.jpg';
+import toranGarlandImg from '../assets/images/watercolor_toran_garland_1796594854064.jpg';
+import vineTopRightImg from '../assets/images/watercolor_vine_topright_1796594854862.jpg';
+
 export const WEDDING_IMAGES = {
-  splashWatercolor: '/src/assets/images/watercolor_couple_splash_1796593920047.jpg',
-  heroLakeside: '/src/assets/images/lakeside_couple_hero_1796593920984.jpg',
+  splashWatercolor: splashWatercolorImg,
+  heroLakeside: heroLakesideImg,
   heroWatercolorPortrait: '/assets/aistudio/image_c87f69d2.png',
   momentLaughterWater: '/assets/aistudio/image_441f579b.png',
   momentHeritageSteps: '/assets/aistudio/image_2a2dc1e2.png',
   momentBoundByGrace: '/assets/aistudio/image_7b4399ed.png',
-  curtainLeft: '/src/assets/images/watercolor_curtain_left_1796594513062.jpg',
-  curtainRight: '/src/assets/images/watercolor_curtain_right_1796594513473.jpg',
-  botanicalWreath: '/src/assets/images/watercolor_botanical_wreath_1796594514889.jpg',
-  palaceFacade: '/src/assets/images/palace_arch_facade_1796594851246.jpg',
-  carvedDoors: '/src/assets/images/carved_palace_doors_1796594852889.jpg',
-  toranGarland: '/src/assets/images/watercolor_toran_garland_1796594854064.jpg',
-  vineTopRight: '/src/assets/images/watercolor_vine_topright_1796594854862.jpg',
-  panoramaLeft: '/src/assets/images/panorama_left_garden_1796594855710.jpg',
-  panoramaRight: '/src/assets/images/panorama_right_mandap_1796594857124.jpg',
-  sandstoneArch: '/src/assets/images/watercolor_sandstone_arch_1796595487085.jpg',
-  chhatriPavilion: '/src/assets/images/watercolor_chhatri_pavilion_1796595488111.jpg',
+  curtainLeft: curtainLeftImg,
+  curtainRight: curtainRightImg,
+  botanicalWreath: botanicalWreathImg,
+  palaceFacade: palaceFacadeImg,
+  carvedDoors: carvedDoorsImg,
+  toranGarland: toranGarlandImg,
+  vineTopRight: vineTopRightImg,
+  panoramaLeft: panoramaLeftImg,
+  panoramaRight: panoramaRightImg,
+  sandstoneArch: sandstoneArchImg,
+  chhatriPavilion: chhatriPavilionImg,
   saveTheDateTemple: '/assets/aistudio/image_9afcad78.png',
-  haldiArch: '/src/assets/images/haldi_royal_arch_frame_1796596215272.jpg',
-  haldiToran: '/src/assets/images/haldi_marigold_hearts_1796596217437.jpg',
-  baleArch: '/src/assets/images/bale_ivory_arch_frame_1796596219405.jpg',
-  baleFoliage: '/src/assets/images/bale_bottom_foliage_1796596218894.jpg',
-  muhurthamArch: '/src/assets/images/muhurtham_gold_arch_frame_1796596220079.jpg',
-  muhurthamFoliage: '/src/assets/images/muhurtham_night_foliage_1796596221742.jpg',
-  muhurthamLanterns: '/src/assets/images/ceremony_muhurtham_lanterns_1796595718540.jpg',
+  haldiArch: haldiArchImg,
+  haldiToran: haldiToranImg,
+  baleArch: baleArchImg,
+  baleFoliage: baleFoliageImg,
+  muhurthamArch: muhurthamArchImg,
+  muhurthamFoliage: muhurthamFoliageImg,
+  muhurthamLanterns: muhurthamLanternsImg,
   patrikaCover: '/assets/aistudio/image_5c1a3ed2.png',
   patrikaSpread: '/assets/aistudio/image_1b1ef589.png',
-  patrikaGanesha: '/src/assets/images/patrika_ganesha_emblem_1796651737353.jpg',
-  heroRoyalArchway: '/src/assets/images/hero_royal_archway_palace_1796664338107.jpg',
-  heroElephantsLotus: '/src/assets/images/hero_elephants_lotus_pond_1796664334271.jpg',
+  patrikaGanesha: patrikaGaneshaImg,
+  heroRoyalArchway: heroRoyalArchwayImg,
+  heroElephantsLotus: heroElephantsLotusImg,
   rsvpTempleFooter:
     'https://lh3.googleusercontent.com/aida/ALJJyrD_e8AS9BvR104aXc4IVWV8yemMrX7ULW5yO7TyrxAhqoAOM2OqcNyThIgbD50fECjKJa6VB_ofETROu1YoM5XtNFBVianpy4ISD45sJZPcodKja_I_2u8AffD9WT-18vxTlvtVg4W_9qOl8k8a9CN2yr9amvwnXOuuAZBnr6_XpzClz4bxfg9_2askvDpB385_XzxQFTSwhdlXDyw5uZPN4rqi62XqFJGm2C5b0lriWovZJn4b8zFIZKQJOg',
 } as const;

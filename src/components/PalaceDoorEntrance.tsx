@@ -1,8 +1,12 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { WEDDING_IMAGES } from '../data/weddingData';
 import { useInViewVisible } from '../hooks/useInViewVisible';
 import { extractHollowArchPng, extractWhiteBgPng } from '../utils/hollowArchPng';
+import {
+  PALACE_FACADE_CUTOUT_OPTIONS,
+  SANDSTONE_PILLAR_CUTOUT_OPTIONS,
+} from '../utils/preloadAssets';
 
 export type EntrancePhase = 'closed' | 'flying' | 'arrived';
 
@@ -10,6 +14,7 @@ interface PalaceDoorEntranceProps {
   phase: EntrancePhase;
   onStartFlyThrough: () => void;
   onArrived: () => void;
+  onDoorAssetsReady?: () => void;
   frameRef?: React.Ref<HTMLElement>;
 }
 
@@ -694,6 +699,7 @@ export function PalaceDoorEntrance({
   phase,
   onStartFlyThrough,
   onArrived,
+  onDoorAssetsReady,
   frameRef,
 }: PalaceDoorEntranceProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -703,50 +709,66 @@ export function PalaceDoorEntrance({
   const [hollowPalaceUrl, setHollowPalaceUrl] = useState<string | null>(null);
   const [elephantsPondUrl, setElephantsPondUrl] = useState<string | null>(null);
 
-  // Preload & GPU-decode Peacock Door, 3D Pillar, and Royal Palace Archway Hero textures on mount
-  // so mobile browsers never stall decoding large textures mid-animation.
+  const facadeImgRef = useRef<HTMLImageElement | null>(null);
+  const leftDoorImgRef = useRef<HTMLImageElement | null>(null);
+  const rightDoorImgRef = useRef<HTMLImageElement | null>(null);
+  const doorReadyNotifiedRef = useRef(false);
+  const onDoorAssetsReadyRef = useRef(onDoorAssetsReady);
+
   useEffect(() => {
-    const entrySources = [
-      WEDDING_IMAGES.palaceFacade,
-      WEDDING_IMAGES.carvedDoors,
-      WEDDING_IMAGES.sandstoneArch,
-      WEDDING_IMAGES.heroRoyalArchway,
-      WEDDING_IMAGES.heroElephantsLotus,
+    onDoorAssetsReadyRef.current = onDoorAssetsReady;
+  }, [onDoorAssetsReady]);
+
+  // Verify the live DOM <img> elements for the Peacock Archway, Left Door, and Right Door
+  // are 100% loaded (complete && naturalWidth > 0) and GPU-decoded before fading out the preloader.
+  const verifyDoorImagesDecoded = useCallback(() => {
+    if (doorReadyNotifiedRef.current) return;
+
+    const images = [
+      facadeImgRef.current,
+      leftDoorImgRef.current,
+      rightDoorImgRef.current,
     ];
-    entrySources.forEach((src) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
+    if (images.some((img) => !img || !img.complete || img.naturalWidth === 0)) {
+      return;
+    }
+
+    const readyImgs = images as HTMLImageElement[];
+    void Promise.all(
+      readyImgs.map((img) =>
+        typeof img.decode === 'function'
+          ? img.decode().catch(() => {})
+          : Promise.resolve()
+      )
+    ).then(() => {
+      if (doorReadyNotifiedRef.current) return;
+      doorReadyNotifiedRef.current = true;
+      window.requestAnimationFrame(() => {
+        onDoorAssetsReadyRef.current?.();
+      });
     });
   }, []);
+
+  // Re-check immediately on mount for cached images that finish before React attaches onLoad
+  useEffect(() => {
+    verifyDoorImagesDecoded();
+  }, [verifyDoorImagesDecoded]);
 
   // Extract true alpha-transparent hollow center PNGs & elephants foreground cutout once on mount
   useEffect(() => {
     let active = true;
 
-    void extractHollowArchPng(WEDDING_IMAGES.sandstoneArch, {
-      seedXRatio: 0.5,
-      seedYRatio: 0.65,
-      tolerance: 38,
-      alsoClearOuterWhite: true,
-    }).then((url) => {
+    void extractHollowArchPng(
+      WEDDING_IMAGES.sandstoneArch,
+      SANDSTONE_PILLAR_CUTOUT_OPTIONS
+    ).then((url) => {
       if (active) setHollowArchUrl(url);
     });
 
-    void extractHollowArchPng(WEDDING_IMAGES.palaceFacade, {
-      seedXRatio: 0.5,
-      seedYRatio: 0.62,
-      tolerance: 34,
-      bounds: {
-        minXRatio: 0.24,
-        maxXRatio: 0.76,
-        minYRatio: 0.36,
-        maxYRatio: 0.88,
-      },
-    }).then((url) => {
+    void extractHollowArchPng(
+      WEDDING_IMAGES.palaceFacade,
+      PALACE_FACADE_CUTOUT_OPTIONS
+    ).then((url) => {
       if (active) setHollowPalaceUrl(url);
     });
 
@@ -1104,11 +1126,10 @@ export function PalaceDoorEntrance({
 
       {/* =====================================================================
           LAYER 2 (TRUE FULL-VIEWPORT CSS 3D SANDSTONE CORRIDOR — Z-INDEX 10)
-          Strictly behind z-30 Peacock Door from initial render (no reload flash).
-          All 4 enclosing planes span z = 0px -> -2000px flush to viewport edges,
-          staying solid at opacity: 1 until the camera clears Arch 5 (-1800px).
+          Mounted strictly when flying begins so mobile browsers never create
+          competing 3D preserve-3d planes behind the closed Peacock Doors.
       ===================================================================== */}
-      {showEntranceOverlays && (
+      {phase === 'flying' && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden corridor-3d-stage"
@@ -1285,43 +1306,58 @@ export function PalaceDoorEntrance({
       ===================================================================== */}
       {showEntranceOverlays && (
         <motion.div
-          initial={{ scale: 1, opacity: 1 }}
+          initial={false}
           animate={
             phase === 'flying'
               ? {
                   scale: prefersReducedMotion ? 1.08 : 2.6,
                   opacity: 0,
                 }
-              : { scale: 1, opacity: 1 }
+              : undefined
           }
           transition={{
             delay: phase === 'flying' && !prefersReducedMotion ? 0.52 : 0,
             duration: prefersReducedMotion ? 0.3 : 0.62,
             ease: GLIDE_EASE,
           }}
-          className={`absolute inset-0 z-30 isolate flex items-center justify-center origin-center gpu-layer ${
-            phase === 'flying' ? 'pointer-events-none' : ''
+          style={
+            phase === 'closed'
+              ? {
+                  opacity: 1,
+                  visibility: 'visible',
+                  transform: 'translate3d(0, 0, 0)',
+                }
+              : undefined
+          }
+          className={`absolute inset-0 z-30 isolate flex items-center justify-center origin-center opacity-100 visible ${
+            phase === 'flying' ? 'pointer-events-none gpu-layer' : ''
           }`}
         >
           {/* Full-card peacock-and-lotus palace entrance stage */}
           <div
             className={`relative w-full h-full overflow-hidden ${
-              phase === 'closed' ? 'bg-[#F8F3E8]' : ''
+              phase === 'closed' ? 'bg-[#F5EBD6]' : ''
             }`}
           >
-            {/* Peacock-feather arch & pink lotus side panels (hollow doorway cutout reveals the 3D tunnel!) */}
+            {/* Peacock-feather arch & pink lotus side panels (z-10; flat opacity:1 when closed, hollow cutout when flying) */}
             <img
-              src={hollowPalaceUrl ?? WEDDING_IMAGES.palaceFacade}
+              ref={facadeImgRef}
+              src={
+                phase === 'flying' && hollowPalaceUrl
+                  ? hollowPalaceUrl
+                  : WEDDING_IMAGES.palaceFacade
+              }
               alt="Ornate hand-painted Indian palace entrance with peacock-feather arch and pink lotus side panels"
-              referrerPolicy="no-referrer"
               loading="eager"
               decoding="sync"
               fetchPriority="high"
-              className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
+              onLoad={verifyDoorImagesDecoded}
+              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-10 block opacity-100 visible"
+              style={{ transform: 'translate3d(0, 0, 0)' }}
             />
 
-            {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (3D perspective active only once tapped) */}
-            <div className="absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-20 overflow-visible">
+            {/* Arched Doorway Opening Recess + Carved Double Wooden Doors (z-10; 3D perspective & rotateY activate ONLY on tap) */}
+            <div className="absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-10 overflow-visible">
               <div
                 role="button"
                 tabIndex={phase === 'closed' ? 0 : -1}
@@ -1339,80 +1375,109 @@ export function PalaceDoorEntrance({
                     : ''
                 }`}
               >
-                {/* Left Carved Wooden Door Leaf (flat 2D on initial paint; 3D rotateY activates only on tap) */}
+                {/* Left Carved Wooden Door Leaf (flat translate3d(0,0,0) while closed; 3D rotateY activates only on tap) */}
                 <motion.div
                   initial={false}
                   animate={
                     phase === 'flying'
                       ? { rotateY: prefersReducedMotion ? -20 : -112 }
-                      : {}
+                      : undefined
                   }
                   transition={{
                     duration: prefersReducedMotion ? 0.3 : 1.1,
                     ease: LUXURY_EASE,
                   }}
-                  className={`relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] ${
+                  style={
+                    phase === 'closed'
+                      ? {
+                          opacity: 1,
+                          visibility: 'visible',
+                          transform: 'translate3d(0, 0, 0)',
+                        }
+                      : undefined
+                  }
+                  className={`relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] opacity-100 visible ${
                     phase === 'flying' ? 'gpu-layer [transform-style:preserve-3d]' : ''
                   }`}
                 >
                   <img
+                    ref={leftDoorImgRef}
                     src={WEDDING_IMAGES.carvedDoors}
                     alt="Left carved teakwood palace door"
-                    referrerPolicy="no-referrer"
                     loading="eager"
                     decoding="sync"
                     fetchPriority="high"
-                    className="w-full h-full object-cover object-[24%_center] block"
+                    onLoad={verifyDoorImagesDecoded}
+                    className="w-full h-full object-cover object-[24%_center] block opacity-100 visible"
                   />
                 </motion.div>
 
-                {/* Right Carved Wooden Door Leaf (flat 2D on initial paint; 3D rotateY activates only on tap) */}
+                {/* Right Carved Wooden Door Leaf (flat translate3d(0,0,0) while closed; 3D rotateY activates only on tap) */}
                 <motion.div
                   initial={false}
                   animate={
                     phase === 'flying'
                       ? { rotateY: prefersReducedMotion ? 20 : 112 }
-                      : {}
+                      : undefined
                   }
                   transition={{
                     duration: prefersReducedMotion ? 0.3 : 1.1,
                     ease: LUXURY_EASE,
                   }}
-                  className={`relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] ${
+                  style={
+                    phase === 'closed'
+                      ? {
+                          opacity: 1,
+                          visibility: 'visible',
+                          transform: 'translate3d(0, 0, 0)',
+                        }
+                      : undefined
+                  }
+                  className={`relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] opacity-100 visible ${
                     phase === 'flying' ? 'gpu-layer [transform-style:preserve-3d]' : ''
                   }`}
                 >
                   <img
+                    ref={rightDoorImgRef}
                     src={WEDDING_IMAGES.carvedDoors}
                     alt="Right carved teakwood palace door"
-                    referrerPolicy="no-referrer"
                     loading="eager"
                     decoding="sync"
                     fetchPriority="high"
-                    className="w-full h-full object-cover object-[76%_center] block"
+                    onLoad={verifyDoorImagesDecoded}
+                    className="w-full h-full object-cover object-[76%_center] block opacity-100 visible"
                   />
                 </motion.div>
-
-                {/* Subtle golden keyhole / brass door-ring shimmer pulse on the closed doors */}
-                {phase === 'closed' && !prefersReducedMotion && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-[53%] w-12 h-12 rounded-full door-keyhole-shimmer z-30"
-                  />
-                )}
               </div>
             </div>
 
-            {/* Subtle unboxed cue along the bottom threshold with gentle breathing golden glow — fades out cleanly on tap */}
+            {/* Subtle golden keyhole / brass door-ring shimmer pulse strictly at z-20 above the doors */}
+            {phase === 'closed' && !prefersReducedMotion && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-20"
+              >
+                <span className="pointer-events-none absolute left-1/2 top-[53%] w-12 h-12 rounded-full door-keyhole-shimmer" />
+              </div>
+            )}
+
+            {/* Subtle unboxed cue strictly at z-30 along the bottom threshold — tappable to open doors */}
             <motion.div
-              initial={{ opacity: 1 }}
+              initial={false}
               animate={{ opacity: phase === 'closed' ? 1 : 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="pointer-events-none absolute bottom-[4.2%] inset-x-0 z-20 flex justify-center"
+              className={`absolute bottom-[4.2%] inset-x-0 z-30 flex justify-center ${
+                phase === 'closed' ? '' : 'pointer-events-none'
+              }`}
             >
-              <span className="font-label text-[10px] tracking-[2.4px] uppercase text-[#5A4216] animate-door-tap-breathe">
+              <button
+                type="button"
+                onClick={handleTapDoors}
+                disabled={phase !== 'closed'}
+                className="font-label text-[10px] tracking-[2.4px] uppercase text-[#5A4216] animate-door-tap-breathe cursor-pointer bg-transparent border-0 px-3 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
+              >
                 Tap doors to open
-              </span>
+              </button>
             </motion.div>
           </div>
         </motion.div>

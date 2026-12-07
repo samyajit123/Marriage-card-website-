@@ -1,7 +1,27 @@
 import { WEDDING_IMAGES } from '../data/weddingData';
+import { extractHollowArchPng } from './hollowArchPng';
 
 // Keep references to decoded Image objects so mobile browsers retain GPU-ready bitmaps
 const decodedImageCache: HTMLImageElement[] = [];
+
+export const SANDSTONE_PILLAR_CUTOUT_OPTIONS = {
+  seedXRatio: 0.5,
+  seedYRatio: 0.65,
+  tolerance: 38,
+  alsoClearOuterWhite: true,
+} as const;
+
+export const PALACE_FACADE_CUTOUT_OPTIONS = {
+  seedXRatio: 0.5,
+  seedYRatio: 0.62,
+  tolerance: 34,
+  bounds: {
+    minXRatio: 0.24,
+    maxXRatio: 0.76,
+    minYRatio: 0.36,
+    maxYRatio: 0.88,
+  },
+} as const;
 
 // Priority-ordered list of every active image URL used across the invitation
 export const CRITICAL_INVITATION_IMAGES: readonly string[] = [
@@ -57,7 +77,7 @@ function preloadAndDecodeImage(url: string): Promise<void> {
     };
 
     const handleLoaded = () => {
-      if (typeof img.decode === 'function') {
+      if (img.complete && img.naturalWidth > 0 && typeof img.decode === 'function') {
         img.decode().then(finish).catch(finish);
       } else {
         finish();
@@ -69,7 +89,7 @@ function preloadAndDecodeImage(url: string): Promise<void> {
     img.src = url;
 
     // Handle images already served instantaneously from memory cache
-    if (img.complete) {
+    if (img.complete && img.naturalWidth > 0) {
       handleLoaded();
     }
   });
@@ -81,10 +101,19 @@ export interface PreloadOptions {
   onProgress?: (percent: number) => void;
 }
 
+const ENTRANCE_PRIORITY_URLS = new Set<string>([
+  WEDDING_IMAGES.palaceFacade,
+  WEDDING_IMAGES.carvedDoors,
+  WEDDING_IMAGES.sandstoneArch,
+  WEDDING_IMAGES.heroRoyalArchway,
+  WEDDING_IMAGES.heroElephantsLotus,
+]);
+
 /**
  * Preloads web fonts (`document.fonts.ready`) and eagerly loads + GPU-decodes
- * every invitation image, reporting smooth 0 -> 100 progress while enforcing
- * both a minimum display window (1.2s) and a safety timeout fallback (5.0s).
+ * entrance assets first (Peacock Archway, Carved Doors, Corridor & Hero) followed
+ * by pre-decoded hollow cutouts and remaining slideshow images, enforcing a 1.2s
+ * minimum display window and a 5.0s network safety timeout.
  */
 export function preloadInvitationAssets({
   minDisplayMs = 1200,
@@ -96,7 +125,9 @@ export function preloadInvitationAssets({
   let minTimerId = 0;
 
   const uniqueUrls = Array.from(new Set(CRITICAL_INVITATION_IMAGES));
-  const totalSteps = uniqueUrls.length + 1; // +1 for document.fonts.ready
+  const tier1Urls = uniqueUrls.filter((u) => ENTRANCE_PRIORITY_URLS.has(u));
+  const tier2Urls = uniqueUrls.filter((u) => !ENTRANCE_PRIORITY_URLS.has(u));
+  const totalSteps = uniqueUrls.length + 3; // +1 fonts, +2 pre-decoded entrance cutouts
   let completedSteps = 0;
 
   const reportProgress = (forceFull = false) => {
@@ -129,7 +160,7 @@ export function preloadInvitationAssets({
       minTimerId = window.setTimeout(res, minDisplayMs);
     });
 
-    // Hard 5.0s safety timeout so slow mobile networks never hang on the preloader
+    // Hard 5.0s safety timeout so slow mobile networks never hang on secondary images
     safetyTimerId = window.setTimeout(() => {
       finishAll();
     }, maxTimeoutMs);
@@ -139,11 +170,35 @@ export function preloadInvitationAssets({
         ? document.fonts.ready.then(markStepDone).catch(markStepDone)
         : Promise.resolve().then(markStepDone);
 
-    const imagePromises = uniqueUrls.map((url) =>
-      preloadAndDecodeImage(url).then(markStepDone)
-    );
+    // Download & decode Tier 1 (Peacock Doors & Hero) FIRST with zero socket contention
+    const tieredImagesPromise = Promise.all(
+      tier1Urls.map((url) => preloadAndDecodeImage(url).then(markStepDone))
+    )
+      .then(() =>
+        Promise.all([
+          extractHollowArchPng(
+            WEDDING_IMAGES.sandstoneArch,
+            SANDSTONE_PILLAR_CUTOUT_OPTIONS
+          )
+            .then((cutoutUrl) => preloadAndDecodeImage(cutoutUrl))
+            .then(markStepDone)
+            .catch(markStepDone),
+          extractHollowArchPng(
+            WEDDING_IMAGES.palaceFacade,
+            PALACE_FACADE_CUTOUT_OPTIONS
+          )
+            .then((cutoutUrl) => preloadAndDecodeImage(cutoutUrl))
+            .then(markStepDone)
+            .catch(markStepDone),
+        ])
+      )
+      .then(() =>
+        Promise.all(
+          tier2Urls.map((url) => preloadAndDecodeImage(url).then(markStepDone))
+        )
+      );
 
-    void Promise.all([fontsPromise, ...imagePromises, minDelayPromise]).then(() => {
+    void Promise.all([fontsPromise, tieredImagesPromise, minDelayPromise]).then(() => {
       finishAll();
     });
   });

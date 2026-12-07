@@ -31,7 +31,7 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
       ref={mergedFrameRef}
       id="blessings"
       aria-labelledby="family-contact-heading"
-      className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden pt-5 sm:pt-7 paper-texture-parchment flex flex-col justify-between snap-start ${
+      className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden pt-4 sm:pt-6 pb-0 m-0 paper-texture-parchment flex flex-col snap-start ${
         !isVisible ? 'section-anim-paused' : ''
       }`}
     >
@@ -46,8 +46,8 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
         <span className="footer-firefly animate-firefly-5 absolute left-[82%] bottom-[72%] w-[2.5px] h-[2.5px]" />
       </div>
 
-      {/* Refined Family Contact, Blessings & Event Actions Card centered cleanly above the swaying temple footer */}
-      <div className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-5 w-full max-w-lg mx-auto min-h-0">
+      {/* Refined Family Contact, Blessings & Event Actions Card centered cleanly above the anchored temple footer */}
+      <div className="relative z-20 flex-1 flex items-center justify-center px-4 sm:px-5 pb-[152px] sm:pb-[192px] w-full max-w-lg mx-auto min-h-0">
         <div className="relative w-full rounded-2xl border border-[#C6923A]/75 bg-[#F8EEDB]/72 p-1.5 sm:p-2 shadow-[0_10px_30px_rgba(92,38,14,0.1)]">
           <div className="rounded-xl border border-[#C6923A]/40 px-4 py-4 sm:py-5 flex flex-col items-center text-center gap-2 sm:gap-2.5">
             <span className="font-script text-[25px] sm:text-[29px] leading-[1.2] text-[#B84A1C]">
@@ -146,15 +146,15 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
         </div>
       </div>
 
-      {/* Edge-to-Edge Watercolor Lotus Pond, Temple & Tropical Foliage Footer flushed 100% cleanly to the bottom border */}
-      <footer className="relative w-full left-0 right-0 bottom-0 shrink-0 overflow-hidden">
-        <div className="relative w-full h-[calc(var(--frame-h)*0.24)] min-h-[144px] max-h-[225px] temple-blend-mask mix-blend-multiply overflow-hidden">
+      {/* Edge-to-Edge Watercolor Lotus Pond, Temple & Tropical Foliage Footer pinned flush to bottom-0 */}
+      <footer className="pointer-events-none absolute bottom-0 left-0 right-0 w-full m-0 p-0 leading-none overflow-hidden z-10">
+        <div className="relative w-full h-[calc(var(--frame-h)*0.24)] min-h-[150px] max-h-[225px] temple-blend-mask mix-blend-multiply overflow-hidden">
           {/* 1. Rock-solid static base layer (protects stone gopurams & temple towers) */}
           <ResilientImage
             src={WEDDING_IMAGES.rsvpTempleFooter}
             alt="Illustrated South Indian temple domes and lush green banana leaves"
             fallbackLabel="Gundagi Function Hall, Sindagi"
-            className="w-full h-full object-cover object-bottom transform-none"
+            className="block w-full h-full object-cover object-bottom transform-none"
           />
 
           {/* 2a. Left & Center Banana Trees — feathered lower-foliage sway (5.5s) */}
@@ -163,7 +163,7 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
-            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-left"
+            className="pointer-events-none select-none block absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-left"
           />
 
           {/* 2b. Right Palm Fronds — offset breeze sway (6.8s) */}
@@ -172,7 +172,7 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
-            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-right"
+            className="pointer-events-none select-none block absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-right"
           />
         </div>
 
