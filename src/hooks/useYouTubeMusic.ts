@@ -141,8 +141,8 @@ export function useYouTubeMusic(videoId: string) {
       }
 
       playerRef.current = new window.YT.Player(mountNode, {
-        height: '1',
-        width: '1',
+        height: '200',
+        width: '200',
         videoId,
         playerVars,
         events: {

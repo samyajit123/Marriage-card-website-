@@ -17,7 +17,7 @@ const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const GLIDE_EASE: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
 
 // 5 thickened sandstone masonry arch pairs spaced every 400px (-200px to -1800px).
-// Each arch renders a front face + a 35px-deeper back masonry face (brightness ~0.85x) for physical stone depth.
+// Rescaled smoothly across the 1.6s 3D corridor glide (0.45s -> 2.05s).
 const CORRIDOR_ARCHES = [
   {
     id: 1,
@@ -25,8 +25,8 @@ const CORRIDOR_ARCHES = [
     zBackClass: 'corridor-arch-z-1-back',
     frontBrightness: 'brightness-[0.95]',
     backBrightness: 'brightness-[0.81]',
-    fadeDelay: 0.95,
-    fadeDuration: 0.26,
+    fadeDelay: 0.78,
+    fadeDuration: 0.22,
   },
   {
     id: 2,
@@ -34,8 +34,8 @@ const CORRIDOR_ARCHES = [
     zBackClass: 'corridor-arch-z-2-back',
     frontBrightness: 'brightness-[0.90]',
     backBrightness: 'brightness-[0.76]',
-    fadeDelay: 1.28,
-    fadeDuration: 0.28,
+    fadeDelay: 1.02,
+    fadeDuration: 0.24,
   },
   {
     id: 3,
@@ -43,8 +43,8 @@ const CORRIDOR_ARCHES = [
     zBackClass: 'corridor-arch-z-3-back',
     frontBrightness: 'brightness-[0.85]',
     backBrightness: 'brightness-[0.72]',
-    fadeDelay: 1.62,
-    fadeDuration: 0.3,
+    fadeDelay: 1.28,
+    fadeDuration: 0.26,
   },
   {
     id: 4,
@@ -52,8 +52,8 @@ const CORRIDOR_ARCHES = [
     zBackClass: 'corridor-arch-z-4-back',
     frontBrightness: 'brightness-[0.80]',
     backBrightness: 'brightness-[0.68]',
-    fadeDelay: 1.98,
-    fadeDuration: 0.32,
+    fadeDelay: 1.54,
+    fadeDuration: 0.28,
   },
   {
     id: 5,
@@ -61,8 +61,8 @@ const CORRIDOR_ARCHES = [
     zBackClass: 'corridor-arch-z-5-back',
     frontBrightness: 'brightness-[0.75]',
     backBrightness: 'brightness-[0.64]',
-    fadeDelay: 2.34,
-    fadeDuration: 0.36,
+    fadeDelay: 1.8,
+    fadeDuration: 0.3,
   },
 ] as const;
 
@@ -70,54 +70,54 @@ const CORRIDOR_ARCHES = [
 const ARCH_TEMPLE_BELLS = [
   {
     id: 'left-outer',
-    positionClass: 'left-[12.5%] sm:left-[18%]',
-    chainHeightClass: 'h-[58px] sm:h-[82px]',
-    bellSizeClass: 'w-[17px] h-[21px] sm:w-[21px] sm:h-[26px]',
+    positionClass: 'left-[13%]',
+    chainHeightClass: 'h-[58px] sm:h-[66px]',
+    bellSizeClass: 'w-[17px] h-[21px] sm:w-[19px] sm:h-[23px]',
     dropDelay: 0.6,
     dropDuration: 0.72,
     swayClass: 'animate-hero-bell-left',
   },
   {
     id: 'left-mid',
-    positionClass: 'left-[24%] sm:left-[28.5%]',
-    chainHeightClass: 'h-[38px] sm:h-[56px]',
-    bellSizeClass: 'w-[15px] h-[19px] sm:w-[19px] sm:h-[23px]',
+    positionClass: 'left-[24.5%]',
+    chainHeightClass: 'h-[38px] sm:h-[44px]',
+    bellSizeClass: 'w-[15px] h-[19px] sm:w-[17px] sm:h-[21px]',
     dropDelay: 0.72,
     dropDuration: 0.68,
     swayClass: 'animate-hero-bell-left-offset',
   },
   {
     id: 'left-inner',
-    positionClass: 'left-[36.5%] sm:left-[39.5%]',
-    chainHeightClass: 'h-[24px] sm:h-[34px]',
-    bellSizeClass: 'w-[14px] h-[17px] sm:w-[17px] sm:h-[21px]',
+    positionClass: 'left-[36.5%]',
+    chainHeightClass: 'h-[24px] sm:h-[28px]',
+    bellSizeClass: 'w-[14px] h-[17px] sm:w-[15px] sm:h-[19px]',
     dropDelay: 0.82,
     dropDuration: 0.66,
     swayClass: 'animate-hero-bell-left-inner',
   },
   {
     id: 'right-inner',
-    positionClass: 'right-[36.5%] sm:right-[39.5%]',
-    chainHeightClass: 'h-[24px] sm:h-[34px]',
-    bellSizeClass: 'w-[14px] h-[17px] sm:w-[17px] sm:h-[21px]',
+    positionClass: 'right-[36.5%]',
+    chainHeightClass: 'h-[24px] sm:h-[28px]',
+    bellSizeClass: 'w-[14px] h-[17px] sm:w-[15px] sm:h-[19px]',
     dropDelay: 0.84,
     dropDuration: 0.66,
     swayClass: 'animate-hero-bell-right-inner',
   },
   {
     id: 'right-mid',
-    positionClass: 'right-[24%] sm:right-[28.5%]',
-    chainHeightClass: 'h-[38px] sm:h-[56px]',
-    bellSizeClass: 'w-[15px] h-[19px] sm:w-[19px] sm:h-[23px]',
+    positionClass: 'right-[24.5%]',
+    chainHeightClass: 'h-[38px] sm:h-[44px]',
+    bellSizeClass: 'w-[15px] h-[19px] sm:w-[17px] sm:h-[21px]',
     dropDelay: 0.74,
     dropDuration: 0.68,
     swayClass: 'animate-hero-bell-right-offset',
   },
   {
     id: 'right-outer',
-    positionClass: 'right-[12.5%] sm:right-[18%]',
-    chainHeightClass: 'h-[58px] sm:h-[82px]',
-    bellSizeClass: 'w-[17px] h-[21px] sm:w-[21px] sm:h-[26px]',
+    positionClass: 'right-[13%]',
+    chainHeightClass: 'h-[58px] sm:h-[66px]',
+    bellSizeClass: 'w-[17px] h-[21px] sm:w-[19px] sm:h-[23px]',
     dropDelay: 0.62,
     dropDuration: 0.72,
     swayClass: 'animate-hero-bell-right',
@@ -767,7 +767,7 @@ export function PalaceDoorEntrance({
     };
   }, []);
 
-  // Unmount Door + #corridor-track cleanly at 2.9s when the 3D fly-through completes
+  // Unmount Door + #corridor-track cleanly at 2.18s right as the 1.6s 3D pillar glide parts into the Hero
   useEffect(() => {
     if (phase !== 'flying') return;
 
@@ -778,7 +778,7 @@ export function PalaceDoorEntrance({
 
     const arriveTimer = window.setTimeout(() => {
       onArrived();
-    }, 2900);
+    }, 2180);
 
     return () => {
       window.clearTimeout(arriveTimer);
@@ -797,7 +797,7 @@ export function PalaceDoorEntrance({
     <section
       ref={mergedFrameRef}
       aria-label="Palace entrance and Royal Archway wedding invitation hero"
-      className={`relative min-h-[100dvh] h-[100dvh] w-full overflow-hidden select-none snap-start ${
+      className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden select-none snap-start pb-[env(safe-area-inset-bottom)] ${
         !isHeroVisible ? 'section-anim-paused' : ''
       }`}
     >
@@ -810,7 +810,7 @@ export function PalaceDoorEntrance({
           calligraphy ink-wipe, 2 jewel hummingbirds, 5 drifting rose petals,
           and two ceremonial welcome elephants on a stone bridge above a lotus pond.
       ===================================================================== */}
-      <div className="absolute inset-0 z-0 min-h-[100dvh] w-full overflow-hidden bg-[#F5EBD6]">
+      <div className="absolute inset-0 z-0 h-full w-full overflow-hidden bg-[#F5EBD6]">
         {/* 0.0s -> 1.4s: Royal Palace Archway & Chhatri Dome panning smoothly upward into frame */}
         <motion.div
           initial={prefersReducedMotion ? { y: '-14%' } : { y: '0%' }}
@@ -850,9 +850,9 @@ export function PalaceDoorEntrance({
             duration: prefersReducedMotion ? 0.25 : 1.35,
             ease: LUXURY_EASE,
           }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-center gpu-layer"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[27%] flex items-end justify-center gpu-layer"
         >
-          <div className="relative w-full max-w-[460px] sm:max-w-[540px] md:max-w-[580px] h-[30dvh] sm:h-[33dvh] md:h-[35dvh] flex items-end justify-center md:[mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
+          <div className="relative w-full h-full flex items-end justify-center">
             <img
               src={elephantsPondUrl ?? WEDDING_IMAGES.heroElephantsLotus}
               alt="Two caparisoned royal ceremonial elephants facing each other with trunks raised in welcome on a carved stone palace bridge over a blooming pink lotus pond"
@@ -860,6 +860,27 @@ export function PalaceDoorEntrance({
               decoding="async"
               className="w-full h-full object-contain object-bottom border-0 outline-none gpu-layer"
             />
+
+            {/* Gentle water ripples shimmering across the lotus pond surface */}
+            {!prefersReducedMotion && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] overflow-hidden"
+              >
+                <span
+                  style={{ '--ripple-dur': '4.2s', '--ripple-delay': '0s' } as CSSProperties}
+                  className="lotus-water-ripple absolute left-[50%] bottom-[22%] w-[48%] h-[5px] rounded-full"
+                />
+                <span
+                  style={{ '--ripple-dur': '5.1s', '--ripple-delay': '-1.6s' } as CSSProperties}
+                  className="lotus-water-ripple absolute left-[34%] bottom-[12%] w-[32%] h-[4px] rounded-full"
+                />
+                <span
+                  style={{ '--ripple-dur': '4.7s', '--ripple-delay': '-2.8s' } as CSSProperties}
+                  className="lotus-water-ripple absolute left-[68%] bottom-[15%] w-[30%] h-[4px] rounded-full"
+                />
+              </div>
+            )}
           </div>
         </motion.div>
 
@@ -881,10 +902,10 @@ export function PalaceDoorEntrance({
           prefersReducedMotion={prefersReducedMotion}
         />
 
-        {/* Centered Archway Typography & Ganesha Mandala Choreography (35dvh to 74dvh open cream parchment zone) */}
+        {/* Centered Archway Typography & Ganesha Mandala Choreography (open cream parchment zone below arch cornice & above elephants) */}
         <div
           aria-hidden={!isArrived}
-          className={`absolute inset-x-0 top-[35dvh] bottom-[26dvh] z-20 max-w-xl mx-auto flex flex-col items-center justify-center text-center px-4 sm:px-8 overflow-visible ${
+          className={`absolute inset-x-0 top-[38%] bottom-[24%] z-20 mx-auto flex flex-col items-center justify-center text-center px-3 overflow-visible ${
             phase === 'closed' ? 'opacity-0 invisible pointer-events-none' : ''
           }`}
         >
@@ -894,10 +915,10 @@ export function PalaceDoorEntrance({
             prefersReducedMotion={prefersReducedMotion}
           />
 
-          {/* 1.3s -> 2.2s: Kannada Ganesha Shloka fading in line-by-line (#6E4720, Noto Serif Kannada) */}
+          {/* 1.3s -> 2.2s: Kannada Ganesha Shloka constrained inside left/right carved pillars */}
           <div
             lang="kn"
-            className="w-full max-w-[76%] mx-auto text-center flex flex-col items-center gap-[1px] sm:gap-0.5 font-kannada text-[10.5px] sm:text-xs leading-relaxed tracking-[0.015em] text-[#6E4720] font-medium"
+            className="w-full max-w-[76%] mx-auto text-center flex flex-col items-center gap-[1px] font-kannada text-[10.5px] leading-relaxed tracking-[0.01em] text-[#6E4720] font-medium"
           >
             {GANESHA_SHLOKA_LINES.map((line, index) => (
               <motion.p
@@ -944,12 +965,12 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.25 : 0.48,
               ease: LUXURY_EASE,
             }}
-            className="mt-1.5 sm:mt-2.5 font-royal text-[9.5px] sm:text-[11.5px] tracking-[0.26em] pl-[0.26em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
+            className="mt-1.5 font-royal text-[10px] tracking-[0.28em] pl-[0.28em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
           >
             WEDDING INVITATION
           </motion.p>
 
-          {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal — Pooja / & / Prashad */}
+          {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal with passing metallic-gold shimmer */}
           <h1
             aria-label="Pooja and Prashad"
             className="flex flex-col items-center justify-center overflow-visible"
@@ -958,21 +979,23 @@ export function PalaceDoorEntrance({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-30% -5% -20% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.3 : 0,
                 duration: prefersReducedMotion ? 0.25 : 0.54,
                 ease: LUXURY_EASE,
               }}
-              className="block pt-3 pb-1 px-2 -mt-2 sm:-mt-2.5 overflow-visible font-script text-[36px] sm:text-[50px] md:text-[54px] leading-[1.45] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
+              className={`block pt-3 pb-1 px-3 -mt-2.5 overflow-visible font-script text-[37px] sm:text-[42px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+                prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
+              }`}
             >
               Pooja
             </motion.span>
@@ -981,21 +1004,23 @@ export function PalaceDoorEntrance({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-30% -5% -20% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.66 : 0,
                 duration: prefersReducedMotion ? 0.2 : 0.34,
                 ease: LUXURY_EASE,
               }}
-              className="block px-3 -my-3.5 sm:-my-4.5 overflow-visible font-script text-[22px] sm:text-[28px] md:text-[30px] leading-[1.2] text-[#A86524] gpu-layer"
+              className={`block px-3 -my-4 overflow-visible font-script text-[22px] sm:text-[25px] leading-[1.2] gpu-layer ${
+                prefersReducedMotion ? 'text-[#A86524]' : 'temple-gold-ampersand-text'
+              }`}
             >
               &amp;
             </motion.span>
@@ -1004,21 +1029,23 @@ export function PalaceDoorEntrance({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-30% -5% -20% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
+                  : { opacity: 0, clipPath: 'inset(-30% 100% -20% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.82 : 0,
                 duration: prefersReducedMotion ? 0.25 : 0.56,
                 ease: LUXURY_EASE,
               }}
-              className="block pt-3 pb-1 px-2 -mt-2 sm:-mt-2.5 -mb-1.5 overflow-visible font-script text-[36px] sm:text-[50px] md:text-[54px] leading-[1.45] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
+              className={`block pt-3 pb-1 px-3 -mt-2.5 -mb-2 overflow-visible font-script text-[37px] sm:text-[42px] leading-[1.5] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer ${
+                prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
+              }`}
             >
               Prashad
             </motion.span>
@@ -1042,11 +1069,11 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.42,
               ease: LUXURY_EASE,
             }}
-            className="flex items-center gap-2.5 my-1 sm:my-1.5 origin-center gpu-layer"
+            className="flex items-center gap-2.5 my-1 origin-center gpu-layer"
           >
-            <span className="w-8 sm:w-12 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-10 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
             <span className="w-1.5 h-1.5 rotate-45 bg-[#B47E30] ring-1 ring-[#C89336]/55" />
-            <span className="w-8 sm:w-12 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-10 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
           </motion.div>
 
           {/* 3.15s -> 3.5s: Crisp tracked date & location footer (#5C3A1E) */}
@@ -1064,10 +1091,10 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.36,
               ease: LUXURY_EASE,
             }}
-            className="font-display font-semibold text-[10.5px] sm:text-[13px] leading-snug tracking-[0.16em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
+            className="font-display font-semibold text-[10px] sm:text-[11px] leading-snug tracking-[0.22em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
           >
             24TH – 27TH DECEMBER 2026
-            <span aria-hidden="true" className="mx-1.5 sm:mx-2 text-[#9A6826]">
+            <span aria-hidden="true" className="mx-1.5 text-[#9A6826]">
               •
             </span>
             SINDAGI
@@ -1098,8 +1125,8 @@ export function PalaceDoorEntrance({
                   : 0,
             }}
             transition={{
-              delay: phase === 'flying' && !prefersReducedMotion ? 0.35 : 0,
-              duration: prefersReducedMotion ? 0.35 : 2.4,
+              delay: phase === 'flying' && !prefersReducedMotion ? 0.45 : 0,
+              duration: prefersReducedMotion ? 0.35 : 1.6,
               ease: GLIDE_EASE,
             }}
             className="absolute inset-0 w-full h-full corridor-3d-track will-change-transform"
@@ -1110,8 +1137,8 @@ export function PalaceDoorEntrance({
                 initial={{ opacity: 1 }}
                 animate={{ opacity: phase === 'flying' ? 0 : 1 }}
                 transition={{
-                  delay: phase === 'flying' && !prefersReducedMotion ? 2.5 : 0,
-                  duration: prefersReducedMotion ? 0.25 : 0.34,
+                  delay: phase === 'flying' && !prefersReducedMotion ? 1.88 : 0,
+                  duration: prefersReducedMotion ? 0.25 : 0.28,
                   ease: 'easeOut',
                 }}
                 className="w-full h-full corridor-wall-surface-left"
@@ -1124,8 +1151,8 @@ export function PalaceDoorEntrance({
                 initial={{ opacity: 1 }}
                 animate={{ opacity: phase === 'flying' ? 0 : 1 }}
                 transition={{
-                  delay: phase === 'flying' && !prefersReducedMotion ? 2.5 : 0,
-                  duration: prefersReducedMotion ? 0.25 : 0.34,
+                  delay: phase === 'flying' && !prefersReducedMotion ? 1.88 : 0,
+                  duration: prefersReducedMotion ? 0.25 : 0.28,
                   ease: 'easeOut',
                 }}
                 className="w-full h-full corridor-wall-surface-right"
@@ -1138,8 +1165,8 @@ export function PalaceDoorEntrance({
                 initial={{ opacity: 1 }}
                 animate={{ opacity: phase === 'flying' ? 0 : 1 }}
                 transition={{
-                  delay: phase === 'flying' && !prefersReducedMotion ? 2.5 : 0,
-                  duration: prefersReducedMotion ? 0.25 : 0.34,
+                  delay: phase === 'flying' && !prefersReducedMotion ? 1.88 : 0,
+                  duration: prefersReducedMotion ? 0.25 : 0.28,
                   ease: 'easeOut',
                 }}
                 className="w-full h-full corridor-ceiling-surface"
@@ -1152,8 +1179,8 @@ export function PalaceDoorEntrance({
                 initial={{ opacity: 1 }}
                 animate={{ opacity: phase === 'flying' ? 0 : 1 }}
                 transition={{
-                  delay: phase === 'flying' && !prefersReducedMotion ? 2.42 : 0,
-                  duration: prefersReducedMotion ? 0.25 : 0.38,
+                  delay: phase === 'flying' && !prefersReducedMotion ? 1.82 : 0,
+                  duration: prefersReducedMotion ? 0.25 : 0.32,
                   ease: 'easeOut',
                 }}
                 className="w-full h-full corridor-floor-surface"
@@ -1221,13 +1248,29 @@ export function PalaceDoorEntrance({
             ))}
           </motion.div>
 
+          {/* Warm golden sunbeams pouring and parting through the pillars into the Royal Archway Hero */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.72 }}
+            animate={
+              phase === 'flying'
+                ? { opacity: [0, 0.78, 0], scale: [0.72, 1.38, 1.75] }
+                : { opacity: 0, scale: 0.72 }
+            }
+            transition={{
+              delay: phase === 'flying' && !prefersReducedMotion ? 0.45 : 0,
+              duration: prefersReducedMotion ? 0.3 : 1.65,
+              ease: LUXURY_EASE,
+            }}
+            className="pointer-events-none absolute inset-0 corridor-sunbeams gpu-layer"
+          />
+
           {/* Subtle warm interior depth vignette fading out smoothly as the camera clears Arch 5 */}
           <motion.div
             initial={{ opacity: 0.85 }}
             animate={{ opacity: phase === 'flying' ? 0 : 0.85 }}
             transition={{
-              delay: phase === 'flying' && !prefersReducedMotion ? 2.1 : 0,
-              duration: prefersReducedMotion ? 0.25 : 0.65,
+              delay: phase === 'flying' && !prefersReducedMotion ? 1.6 : 0,
+              duration: prefersReducedMotion ? 0.25 : 0.55,
               ease: LUXURY_EASE,
             }}
             className="pointer-events-none absolute inset-0 corridor-depth-vignette"
@@ -1252,122 +1295,117 @@ export function PalaceDoorEntrance({
               : { scale: 1, opacity: 1 }
           }
           transition={{
-            delay: phase === 'flying' && !prefersReducedMotion ? 0.45 : 0,
-            duration: prefersReducedMotion ? 0.3 : 0.55,
+            delay: phase === 'flying' && !prefersReducedMotion ? 0.52 : 0,
+            duration: prefersReducedMotion ? 0.3 : 0.62,
             ease: GLIDE_EASE,
           }}
           className={`absolute inset-0 z-30 isolate flex items-center justify-center origin-center gpu-layer ${
             phase === 'flying' ? 'pointer-events-none' : ''
           }`}
         >
-          {/* Opaque warm paper side wings on wide desktop monitors so Layer 2 only shows through the open doorway */}
-          <div className="relative h-full w-full flex items-center justify-center">
-            <div
-              aria-hidden="true"
-              className="hidden sm:block flex-1 h-full bg-[#F8F3E8] paper-texture-ivory"
+          {/* Full-card peacock-and-lotus palace entrance stage */}
+          <div
+            className={`relative w-full h-full overflow-hidden ${
+              phase === 'closed' ? 'bg-[#F8F3E8]' : ''
+            }`}
+          >
+            {/* Peacock-feather arch & pink lotus side panels (hollow doorway cutout reveals the 3D tunnel!) */}
+            <img
+              src={hollowPalaceUrl ?? WEDDING_IMAGES.palaceFacade}
+              alt="Ornate hand-painted Indian palace entrance with peacock-feather arch and pink lotus side panels"
+              referrerPolicy="no-referrer"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10 gpu-layer"
             />
 
-            {/* Exact 9:16 peacock-and-lotus palace entrance stage */}
-            <div
-              className={`relative h-full max-h-[100dvh] aspect-[9/16] max-w-none shrink-0 overflow-hidden ${
-                phase === 'closed' ? 'bg-[#F8F3E8]' : ''
-              }`}
-            >
-              {/* Peacock-feather arch & pink lotus side panels (hollow doorway cutout reveals the 3D tunnel!) */}
-              <img
-                src={hollowPalaceUrl ?? WEDDING_IMAGES.palaceFacade}
-                alt="Ornate hand-painted Indian palace entrance with peacock-feather arch and pink lotus side panels"
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10 gpu-layer"
-              />
-
-              {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (perspective: 1400px) */}
-              <div className="absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-20 overflow-visible">
-                <div
-                  role="button"
-                  tabIndex={phase === 'closed' ? 0 : -1}
-                  onClick={handleTapDoors}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleTapDoors();
-                    }
-                  }}
-                  aria-label="Tap the palace doors to open Pooja and Prasad's wedding invitation"
-                  className="relative w-full h-full flex [perspective:1400px] [transform-style:preserve-3d] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-t-[16%]"
-                >
-                  {/* Left Carved Wooden Door Leaf (0.0s -> 0.9s) */}
-                  <motion.div
-                    initial={{ rotateY: 0 }}
-                    animate={{
-                      rotateY:
-                        phase === 'flying'
-                          ? prefersReducedMotion
-                            ? -20
-                            : -110
-                          : 0,
-                    }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0.3 : 0.9,
-                      ease: LUXURY_EASE,
-                    }}
-                    className="relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
-                  >
-                    <img
-                      src={WEDDING_IMAGES.carvedDoors}
-                      alt="Left carved teakwood palace door"
-                      referrerPolicy="no-referrer"
-                      decoding="async"
-                      className="absolute top-0 left-0 w-[200%] max-w-none h-full object-cover gpu-layer"
-                    />
-                  </motion.div>
-
-                  {/* Right Carved Wooden Door Leaf (0.0s -> 0.9s) */}
-                  <motion.div
-                    initial={{ rotateY: 0 }}
-                    animate={{
-                      rotateY:
-                        phase === 'flying'
-                          ? prefersReducedMotion
-                            ? 20
-                            : 110
-                          : 0,
-                    }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0.3 : 0.9,
-                      ease: LUXURY_EASE,
-                    }}
-                    className="relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
-                  >
-                    <img
-                      src={WEDDING_IMAGES.carvedDoors}
-                      alt="Right carved teakwood palace door"
-                      referrerPolicy="no-referrer"
-                      decoding="async"
-                      className="absolute top-0 right-0 w-[200%] max-w-none h-full object-cover gpu-layer"
-                    />
-                  </motion.div>
-                </div>
-              </div>
-
-              {/* Subtle unboxed cue along the bottom threshold — fades out cleanly on tap */}
-              <motion.div
-                initial={{ opacity: 1 }}
-                animate={{ opacity: phase === 'closed' ? 1 : 0 }}
-                transition={{ duration: 0.25, ease: 'easeOut' }}
-                className="pointer-events-none absolute bottom-[4.2%] inset-x-0 z-20 flex justify-center"
+            {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (perspective: 1400px) */}
+            <div className="absolute left-[26.2%] right-[26.2%] top-[37.4%] bottom-[12.6%] z-20 overflow-visible">
+              <div
+                role="button"
+                tabIndex={phase === 'closed' ? 0 : -1}
+                onClick={handleTapDoors}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleTapDoors();
+                  }
+                }}
+                aria-label="Tap the palace doors to open Pooja and Prashad's wedding invitation"
+                className="relative w-full h-full flex [perspective:1400px] [transform-style:preserve-3d] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-t-[16%]"
               >
-                <span className="font-label text-[10px] tracking-[2.4px] uppercase text-[#5A4216]/90">
-                  Tap doors to open
-                </span>
-              </motion.div>
+                {/* Left Carved Wooden Door Leaf (1.1s smooth cubic-bezier swing) */}
+                <motion.div
+                  initial={{ rotateY: 0 }}
+                  animate={{
+                    rotateY:
+                      phase === 'flying'
+                        ? prefersReducedMotion
+                          ? -20
+                          : -112
+                        : 0,
+                  }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.3 : 1.1,
+                    ease: LUXURY_EASE,
+                  }}
+                  className="relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
+                >
+                  <img
+                    src={WEDDING_IMAGES.carvedDoors}
+                    alt="Left carved teakwood palace door"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="absolute top-0 left-0 w-[200%] max-w-none h-full object-cover gpu-layer"
+                  />
+                </motion.div>
+
+                {/* Right Carved Wooden Door Leaf (1.1s smooth cubic-bezier swing) */}
+                <motion.div
+                  initial={{ rotateY: 0 }}
+                  animate={{
+                    rotateY:
+                      phase === 'flying'
+                        ? prefersReducedMotion
+                          ? 20
+                          : 112
+                        : 0,
+                  }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0.3 : 1.1,
+                    ease: LUXURY_EASE,
+                  }}
+                  className="relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
+                >
+                  <img
+                    src={WEDDING_IMAGES.carvedDoors}
+                    alt="Right carved teakwood palace door"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    className="absolute top-0 right-0 w-[200%] max-w-none h-full object-cover gpu-layer"
+                  />
+                </motion.div>
+
+                {/* Subtle golden keyhole / brass door-ring shimmer pulse on the closed doors */}
+                {phase === 'closed' && !prefersReducedMotion && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-[53%] w-12 h-12 rounded-full door-keyhole-shimmer z-30"
+                  />
+                )}
+              </div>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="hidden sm:block flex-1 h-full bg-[#F8F3E8] paper-texture-ivory"
-            />
+            {/* Subtle unboxed cue along the bottom threshold with gentle breathing golden glow — fades out cleanly on tap */}
+            <motion.div
+              initial={{ opacity: 1 }}
+              animate={{ opacity: phase === 'closed' ? 1 : 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="pointer-events-none absolute bottom-[4.2%] inset-x-0 z-20 flex justify-center"
+            >
+              <span className="font-label text-[10px] tracking-[2.4px] uppercase text-[#5A4216] animate-door-tap-breathe">
+                Tap doors to open
+              </span>
+            </motion.div>
           </div>
         </motion.div>
       )}

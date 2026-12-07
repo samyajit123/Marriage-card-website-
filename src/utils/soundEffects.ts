@@ -1,9 +1,11 @@
 // Real recorded HTML5 Audio for the heavy wooden palace door opening
 // + lightweight Web Audio API parchment page-turn rustle for the Wedding Patrika.
 
-const DOOR_SOUND_PRIMARY_URL =
+const DOOR_SOUND_MP3_URL =
+  'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
+const DOOR_SOUND_OGG_URL =
   'https://actions.google.com/sounds/v1/doors/wood_door_open.ogg';
-const DOOR_SOUND_FALLBACK_URL =
+const DOOR_SOUND_OGG_FALLBACK_URL =
   'https://actions.google.com/sounds/v1/doors/creaking_wooden_door.ogg';
 const DOOR_SOUND_VOLUME = 0.9;
 
@@ -14,28 +16,38 @@ let primaryDoorFailed = false;
 let sharedAudioCtx: AudioContext | null = null;
 let cachedNoiseBuffer: AudioBuffer | null = null;
 
+function createMultiSourceDoorAudio(
+  sources: Array<{ src: string; type: string }>
+): HTMLAudioElement {
+  const audio = document.createElement('audio');
+  audio.preload = 'auto';
+  audio.volume = DOOR_SOUND_VOLUME;
+  sources.forEach(({ src, type }) => {
+    const sourceEl = document.createElement('source');
+    sourceEl.src = src;
+    sourceEl.type = type;
+    audio.appendChild(sourceEl);
+  });
+  return audio;
+}
+
 /**
- * Preloads the real recorded wooden door audio track on page mount so it
- * buffers immediately before the guest taps the Peacock Doors.
+ * Preloads the real recorded wooden door audio track on page mount with MP3 primary
+ * and OGG fallbacks so iOS Safari and Android/desktop browsers buffer immediately.
  */
 export function preloadDoorSound(): void {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   if (!primaryDoorAudio) {
-    const primary = new Audio(DOOR_SOUND_PRIMARY_URL);
-    primary.preload = 'auto';
-    primary.volume = DOOR_SOUND_VOLUME;
+    const primary = createMultiSourceDoorAudio([
+      { src: DOOR_SOUND_MP3_URL, type: 'audio/mpeg' },
+      { src: DOOR_SOUND_OGG_URL, type: 'audio/ogg' },
+      { src: DOOR_SOUND_OGG_FALLBACK_URL, type: 'audio/ogg' },
+    ]);
     primary.addEventListener(
       'error',
       () => {
         primaryDoorFailed = true;
-        if (!fallbackDoorAudio) {
-          const fb = new Audio(DOOR_SOUND_FALLBACK_URL);
-          fb.preload = 'auto';
-          fb.volume = DOOR_SOUND_VOLUME;
-          fb.load();
-          fallbackDoorAudio = fb;
-        }
       },
       { once: true }
     );
@@ -44,9 +56,12 @@ export function preloadDoorSound(): void {
   }
 
   if (!fallbackDoorAudio) {
-    const fallback = new Audio(DOOR_SOUND_FALLBACK_URL);
-    fallback.preload = 'auto';
-    fallback.volume = DOOR_SOUND_VOLUME;
+    const fallback = createMultiSourceDoorAudio([
+      { src: DOOR_SOUND_OGG_URL, type: 'audio/ogg' },
+      { src: DOOR_SOUND_OGG_FALLBACK_URL, type: 'audio/ogg' },
+      { src: DOOR_SOUND_MP3_URL, type: 'audio/mpeg' },
+    ]);
+    fallback.load();
     fallbackDoorAudio = fallback;
   }
 }
@@ -56,7 +71,7 @@ export function preloadDoorSound(): void {
  * audio inside the Peacock Door tap/click handler.
  */
 export function playDoorCreakSound(): void {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   if (!primaryDoorAudio && !fallbackDoorAudio) {
     preloadDoorSound();

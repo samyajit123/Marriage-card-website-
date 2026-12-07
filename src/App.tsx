@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { FallingPetalsCanvas } from './components/FallingPetalsCanvas';
 import { HeroScratchSection } from './components/HeroScratchSection';
 import { ItinerarySection } from './components/ItinerarySection';
@@ -21,27 +21,42 @@ import {
 
 const WEDDING_MUSIC_VIDEO_ID = '-gyK8nKuUOA';
 
+// 18 slow-drifting ambient golden bokeh light motes floating outside the centered royal card on desktop (> 640px)
+const DESKTOP_BOKEH_MOTES = [
+  { id: 1, left: '4%', top: '12%', size: 10, dur: '13s', delay: '-2s', dx: '18px', dy: '-24px', min: 0.14, max: 0.45 },
+  { id: 2, left: '11%', top: '28%', size: 18, dur: '17s', delay: '-6s', dx: '-14px', dy: '-28px', min: 0.1, max: 0.34 },
+  { id: 3, left: '7%', top: '49%', size: 8, dur: '11.5s', delay: '-4s', dx: '12px', dy: '-18px', min: 0.18, max: 0.55 },
+  { id: 4, left: '16%', top: '67%', size: 14, dur: '15s', delay: '-9s', dx: '20px', dy: '-26px', min: 0.12, max: 0.4 },
+  { id: 5, left: '6%', top: '84%', size: 12, dur: '14s', delay: '-1.5s', dx: '-12px', dy: '-22px', min: 0.15, max: 0.48 },
+  { id: 6, left: '22%', top: '16%', size: 7, dur: '10.8s', delay: '-7.5s', dx: '14px', dy: '-20px', min: 0.2, max: 0.56 },
+  { id: 7, left: '25%', top: '42%', size: 22, dur: '19s', delay: '-11s', dx: '-16px', dy: '-24px', min: 0.08, max: 0.26 },
+  { id: 8, left: '20%', top: '79%', size: 9, dur: '12.4s', delay: '-5.2s', dx: '16px', dy: '-19px', min: 0.16, max: 0.5 },
+  { id: 9, left: '13%', top: '8%', size: 6, dur: '9.8s', delay: '-3.1s', dx: '10px', dy: '-16px', min: 0.2, max: 0.58 },
+  { id: 10, left: '76%', top: '14%', size: 16, dur: '16.5s', delay: '-4.8s', dx: '-18px', dy: '-26px', min: 0.1, max: 0.36 },
+  { id: 11, left: '84%', top: '26%', size: 9, dur: '12s', delay: '-8.2s', dx: '12px', dy: '-20px', min: 0.18, max: 0.54 },
+  { id: 12, left: '91%', top: '10%', size: 12, dur: '14.6s', delay: '-1.8s', dx: '-14px', dy: '-22px', min: 0.14, max: 0.44 },
+  { id: 13, left: '79%', top: '48%', size: 24, dur: '20s', delay: '-12s', dx: '16px', dy: '-28px', min: 0.08, max: 0.24 },
+  { id: 14, left: '92%', top: '44%', size: 8, dur: '11.2s', delay: '-6.4s', dx: '-10px', dy: '-18px', min: 0.18, max: 0.56 },
+  { id: 15, left: '86%', top: '66%', size: 14, dur: '15.4s', delay: '-3.6s', dx: '-16px', dy: '-24px', min: 0.12, max: 0.42 },
+  { id: 16, left: '74%', top: '82%', size: 10, dur: '13.2s', delay: '-9.4s', dx: '14px', dy: '-22px', min: 0.16, max: 0.48 },
+  { id: 17, left: '94%', top: '80%', size: 18, dur: '18s', delay: '-5.7s', dx: '-15px', dy: '-26px', min: 0.1, max: 0.34 },
+  { id: 18, left: '82%', top: '91%', size: 7, dur: '10.6s', delay: '-2.9s', dx: '12px', dy: '-18px', min: 0.2, max: 0.58 },
+] as const;
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function getMaxScrollY(): number {
-  return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-}
-
-function clampScrollY(y: number): number {
-  return Math.max(0, Math.min(getMaxScrollY(), y));
-}
-
-function getExactFrameOffsetTop(el: HTMLElement | null): number | null {
-  if (!el) return null;
-  let totalTop = 0;
-  let current: HTMLElement | null = el;
-  while (current) {
-    totalTop += current.offsetTop;
-    current = current.offsetParent as HTMLElement | null;
-  }
-  return clampScrollY(totalTop);
+function getExactContainerOffsetTop(
+  el: HTMLElement | null,
+  container: HTMLElement | null
+): number | null {
+  if (!el || !container) return null;
+  const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+  const elRect = el.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  const rawTop = elRect.top - containerRect.top + container.scrollTop;
+  return Math.max(0, Math.min(maxScroll, rawTop));
 }
 
 export default function App() {
@@ -51,7 +66,10 @@ export default function App() {
   const [tourActive, setTourActive] = useState(false);
   const [scrolledPastEntrance, setScrolledPastEntrance] = useState(false);
 
-  // Dedicated refs for every single 100dvh full-screen frame in the presentation
+  // Dedicated internal scroll viewport inside the centered royal card
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Dedicated refs for every single full-card frame in the presentation
   const frame1Ref = useRef<HTMLElement | null>(null);
   const frame2Ref = useRef<HTMLElement | null>(null);
   const frame3Ref = useRef<HTMLElement | null>(null);
@@ -72,58 +90,41 @@ export default function App() {
     preloadDoorSound();
   }, []);
 
-  // Lock body scroll during closed door & 3s fly-through, unlock immediately on serene arrival
+  // Lock page & internal scroll container at top during closed door & 3D pillar fly-through
   useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    const container = scrollContainerRef.current;
     if (phase !== 'arrived') {
-      document.body.style.overflow = 'hidden';
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (container) container.scrollTop = 0;
       setScrolledPastEntrance(false);
-    } else {
-      document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
     };
   }, [phase]);
 
-  // Disable CSS scroll-snap & smooth scroll during active auto-tour; enable snap-y snap-proximity ONLY after tour completes or manual override
-  useEffect(() => {
-    const html = document.documentElement;
-    if (tourActive) {
-      html.classList.add('tour-scrolling');
-      html.classList.remove('scroll-snap-frames');
-    } else {
-      html.classList.remove('tour-scrolling');
-      if (phase === 'arrived') {
-        html.classList.add('scroll-snap-frames');
-      } else {
-        html.classList.remove('scroll-snap-frames');
-      }
-    }
-    return () => {
-      html.classList.remove('tour-scrolling');
-      html.classList.remove('scroll-snap-frames');
-    };
-  }, [phase, tourActive]);
-
-  // Keep pink rose petals strictly on lower sections so the Save-the-Date courtyard shows only golden embers
+  // Keep pink rose petals strictly on lower sections so Section 1 shows its bespoke archway petals & hummingbirds
   useEffect(() => {
     if (phase !== 'arrived') return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
 
     const handleScroll = () => {
-      setScrolledPastEntrance(window.scrollY > window.innerHeight * 0.65);
+      setScrolledPastEntrance(container.scrollTop > container.clientHeight * 0.65);
     };
 
     handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    return () => container.removeEventListener('scroll', handleScroll);
   }, [phase]);
 
-  // Master Choreographed Auto-Scroll & Slideshow Timeline across all 11 dedicated 100dvh frames.
-  // Scrolls smoothly (1.0s cubic ease-in-out) directly to each frame's exact offsetTop.
-  // Smart Manual Override Guard cancels immediately on any wheel, touch, pointer, or scroll key input.
+  // Master Choreographed Auto-Scroll & Slideshow Timeline across all 11 dedicated frames.
+  // Keeps scroll-snap-type: none and scroll-behavior: auto while running so requestAnimationFrame
+  // scrolls smoothly at 60fps inside the centered card container, re-enabling snap-proximity after.
   useEffect(() => {
     if (phase !== 'arrived') return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
 
     let cancelled = false;
     let rafId = 0;
@@ -132,8 +133,8 @@ export default function App() {
     let resolvePendingScroll: ((ok: boolean) => void) | null = null;
 
     setTourActive(true);
-    document.documentElement.classList.add('tour-scrolling');
-    document.documentElement.classList.remove('scroll-snap-frames');
+    container.classList.add('tour-scrolling');
+    container.classList.remove('scroll-snap-frames');
 
     const cancelTour = () => {
       if (cancelled) return;
@@ -209,10 +210,10 @@ export default function App() {
       durationMs = 1000
     ): Promise<boolean> => {
       // Compute startScrollTop and targetOffsetTop ONCE before entering requestAnimationFrame (zero layout thrashing)
-      const targetY = getExactFrameOffsetTop(ref.current);
+      const targetY = getExactContainerOffsetTop(ref.current, container);
       if (cancelled || targetY === null) return Promise.resolve(!cancelled);
 
-      const startY = window.scrollY;
+      const startY = container.scrollTop;
       const distance = targetY - startY;
 
       if (Math.abs(distance) <= 1) {
@@ -224,7 +225,7 @@ export default function App() {
       ).matches;
 
       if (prefersReducedMotion) {
-        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+        container.scrollTop = targetY;
         return Promise.resolve(true);
       }
 
@@ -245,8 +246,7 @@ export default function App() {
 
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / durationMs);
-          const nextY = startY + distance * easeInOutCubic(progress);
-          window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+          container.scrollTop = startY + distance * easeInOutCubic(progress);
 
           if (progress < 1) {
             rafId = window.requestAnimationFrame(step);
@@ -298,18 +298,18 @@ export default function App() {
       if (!(await smoothScrollToFrame(frame4BRef, 1000))) return;
       if (!(await wait(3500))) return;
 
-      // FRAME 5 — Full-Screen 3 Ceremony Arches: Scroll (1.0s) -> Haldi (3s) -> Bale Sastra (0.75s + 3s) -> Muhurtham (0.75s + 3s)
+      // FRAME 5 — Full-Screen 3 Ceremony Arches: Scroll (1.0s) -> Haldi (3s) -> Bale Sastra (0.9s + 3s) -> Muhurtham (0.9s + 3s)
       setActiveCeremonyId('24-dec');
       if (!(await smoothScrollToFrame(frame5Ref, 1000))) return;
       if (!(await wait(3000))) return;
 
       if (cancelled) return;
       setActiveCeremonyId('25-dec');
-      if (!(await wait(3750))) return;
+      if (!(await wait(3900))) return;
 
       if (cancelled) return;
       setActiveCeremonyId('27-dec');
-      if (!(await wait(3750))) return;
+      if (!(await wait(3900))) return;
 
       // FRAME 6A — Moments Together Photo 1 ("Laughter by the Water"): Scroll (1.0s) -> Hold 2.8s
       if (!(await smoothScrollToFrame(frame6ARef, 1000))) return;
@@ -351,66 +351,96 @@ export default function App() {
   }, []);
 
   return (
-    <div
-      className={`relative w-full bg-surface-container-low text-on-surface scrollbar-none ${
-        phase !== 'arrived'
-          ? 'h-[100dvh] overflow-hidden'
-          : 'min-h-[100dvh] overflow-x-clip'
-      }`}
-    >
-      {/* Hidden pre-initialized 1x1 YouTube IFrame Player for background wedding music */}
+    <div className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-surface-container-low desktop-stage-backdrop text-on-surface scrollbar-none">
+      {/* Hidden pre-initialized 200x200 YouTube IFrame Player for iOS-safe background wedding music */}
       <div
         ref={ytMusicHostRef}
         aria-hidden="true"
         className="yt-hidden-audio-host"
       />
 
-      {/* Ambient 60fps rose petals & golden sparkles on lower sections (golden embers handle Save-the-Date) */}
-      {phase === 'arrived' && scrolledPastEntrance && (
-        <FallingPetalsCanvas
-          active
-          petalCount={14}
-          sparkleCount={18}
-          className="pointer-events-none fixed inset-0 z-30 h-full w-full"
-        />
-      )}
+      {/* 18 slow-drifting ambient golden bokeh light motes floating outside the centered royal card on desktop */}
+      <div
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none absolute inset-0 overflow-hidden z-0"
+      >
+        {DESKTOP_BOKEH_MOTES.map((mote) => {
+          const style = {
+            left: mote.left,
+            top: mote.top,
+            width: `${mote.size}px`,
+            height: `${mote.size}px`,
+            '--bokeh-dur': mote.dur,
+            '--bokeh-delay': mote.delay,
+            '--bokeh-dx': mote.dx,
+            '--bokeh-dy': mote.dy,
+            '--bokeh-min': mote.min,
+            '--bokeh-max': mote.max,
+          } as CSSProperties;
+          return <span key={mote.id} style={style} className="desktop-bokeh-mote" />;
+        })}
+      </div>
 
-      {/* Full-bleed 3-Layer Palace Door -> Sandstone Archway Fly-Through -> Temple Save-the-Date */}
-      <div className="w-full max-w-md md:max-w-4xl mx-auto bg-surface paper-texture-ivory border-x border-outline-variant/45 flex flex-col scrollbar-none">
-        <PalaceDoorEntrance
-          phase={phase}
-          onStartFlyThrough={handleStartFlyThrough}
-          onArrived={handleArrived}
-          frameRef={frame1Ref}
-        />
-
-        {/* Dedicated 100dvh full-screen invitation frames cleanly unlocked after arrival */}
-        {phase === 'arrived' && (
-          <main className="w-full flex flex-col">
-            <WatercolorMonogramSection frameRef={frame2Ref} />
-            <TraditionalPatrikaSection
-              currentPage={patrikaPage}
-              onPageChange={setPatrikaPage}
-              frameRef={frame3Ref}
-            />
-            <HeroScratchSection
-              portraitFrameRef={frame4ARef}
-              countdownFrameRef={frame4BRef}
-            />
-            <ItinerarySection
-              activeCeremonyId={activeCeremonyId}
-              onSelectCeremony={setActiveCeremonyId}
-              tourControlled={tourActive}
-              frameRef={frame5Ref}
-            />
-            <MomentsSection
-              frame1Ref={frame6ARef}
-              frame2Ref={frame6BRef}
-              frame3Ref={frame6CRef}
-            />
-            <RsvpSection frameRef={frame7Ref} />
-          </main>
+      {/* Centered Vertical Royal Card Viewport (exact 9:18 vertical aspect ratio on desktop & full-bleed on mobile) */}
+      <div className="relative z-10 w-full max-w-[430px] h-[100svh] sm:h-[850px] sm:max-h-[92vh] mx-auto my-auto overflow-hidden sm:rounded-[28px] sm:border sm:border-[#D4AF37]/45 sm:shadow-[0_25px_80px_rgba(0,0,0,0.65)] bg-surface paper-texture-ivory">
+        {/* Ambient 60fps rose petals & golden sparkles clipped cleanly inside the royal card on lower sections */}
+        {phase === 'arrived' && scrolledPastEntrance && (
+          <FallingPetalsCanvas
+            active
+            petalCount={14}
+            sparkleCount={18}
+            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+          />
         )}
+
+        {/* Dedicated Internal Scroll Container (scroll-snap disabled during active auto-tour for 60fps smoothness) */}
+        <div
+          ref={scrollContainerRef}
+          className={`w-full h-full overflow-x-hidden flex flex-col scrollbar-none card-scroll-viewport ${
+            phase !== 'arrived' ? 'overflow-y-hidden' : 'overflow-y-auto'
+          } ${
+            tourActive
+              ? 'tour-scrolling'
+              : phase === 'arrived'
+              ? 'scroll-snap-frames'
+              : ''
+          }`}
+        >
+          <PalaceDoorEntrance
+            phase={phase}
+            onStartFlyThrough={handleStartFlyThrough}
+            onArrived={handleArrived}
+            frameRef={frame1Ref}
+          />
+
+          {/* Dedicated full-card invitation frames cleanly unlocked after arrival */}
+          {phase === 'arrived' && (
+            <main className="w-full flex flex-col shrink-0">
+              <WatercolorMonogramSection frameRef={frame2Ref} />
+              <TraditionalPatrikaSection
+                currentPage={patrikaPage}
+                onPageChange={setPatrikaPage}
+                frameRef={frame3Ref}
+              />
+              <HeroScratchSection
+                portraitFrameRef={frame4ARef}
+                countdownFrameRef={frame4BRef}
+              />
+              <ItinerarySection
+                activeCeremonyId={activeCeremonyId}
+                onSelectCeremony={setActiveCeremonyId}
+                tourControlled={tourActive}
+                frameRef={frame5Ref}
+              />
+              <MomentsSection
+                frame1Ref={frame6ARef}
+                frame2Ref={frame6BRef}
+                frame3Ref={frame6CRef}
+              />
+              <RsvpSection frameRef={frame7Ref} />
+            </main>
+          )}
+        </div>
       </div>
     </div>
   );

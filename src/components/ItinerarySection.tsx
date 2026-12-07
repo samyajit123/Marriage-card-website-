@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import {
   CeremonyId,
   ITINERARY_DAYS,
@@ -18,6 +18,46 @@ interface ItinerarySectionProps {
 }
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+// Floating yellow marigold petals for Haldi ceremony arch
+const HALDI_MARIGOLD_PETALS = [
+  { id: 1, left: '16%', size: 11, dur: '8.5s', delay: '-1.2s', dx: '22px' },
+  { id: 2, left: '31%', size: 9, dur: '9.6s', delay: '-4.4s', dx: '-18px' },
+  { id: 3, left: '48%', size: 12, dur: '7.9s', delay: '-2.8s', dx: '26px' },
+  { id: 4, left: '64%', size: 10, dur: '9.1s', delay: '-6.1s', dx: '-24px' },
+  { id: 5, left: '78%', size: 9.5, dur: '8.8s', delay: '-3.5s', dx: '18px' },
+  { id: 6, left: '24%', size: 8.5, dur: '10.2s', delay: '-7.3s', dx: '20px' },
+  { id: 7, left: '56%', size: 10.5, dur: '8.3s', delay: '-5.0s', dx: '-20px' },
+  { id: 8, left: '72%', size: 8.5, dur: '9.4s', delay: '-0.9s', dx: '-16px' },
+] as const;
+
+// Soft emerald-gold sparkles gently twinkling around the Bale Sastra crest
+const BALE_CREST_SPARKLES = [
+  { id: 1, left: '-4%', top: '18%', size: 7, dur: '2.8s', delay: '-0.4s' },
+  { id: 2, left: '8%', top: '-4%', size: 5.5, dur: '3.4s', delay: '-1.6s' },
+  { id: 3, left: '48%', top: '-10%', size: 6.5, dur: '3.0s', delay: '-2.1s' },
+  { id: 4, left: '88%', top: '-2%', size: 5.5, dur: '3.6s', delay: '-0.9s' },
+  { id: 5, left: '102%', top: '28%', size: 7, dur: '2.9s', delay: '-2.5s' },
+  { id: 6, left: '96%', top: '82%', size: 6, dur: '3.3s', delay: '-1.2s' },
+  { id: 7, left: '4%', top: '84%', size: 6, dur: '3.1s', delay: '-1.9s' },
+  { id: 8, left: '52%', top: '106%', size: 5.5, dur: '3.5s', delay: '-0.6s' },
+] as const;
+
+// Twinkling stars in the royal-blue Muhurtham night sky
+const MUHURTHAM_NIGHT_STARS = [
+  { id: 1, left: '14%', top: '12%', size: 3.5, dur: '2.8s', delay: '-0.5s' },
+  { id: 2, left: '26%', top: '8%', size: 4.5, dur: '3.6s', delay: '-1.8s' },
+  { id: 3, left: '41%', top: '14%', size: 3, dur: '3.1s', delay: '-2.4s' },
+  { id: 4, left: '58%', top: '9%', size: 4.5, dur: '3.9s', delay: '-0.9s' },
+  { id: 5, left: '74%', top: '13%', size: 3.5, dur: '2.9s', delay: '-2.1s' },
+  { id: 6, left: '85%', top: '18%', size: 4, dur: '3.4s', delay: '-1.3s' },
+  { id: 7, left: '20%', top: '26%', size: 3, dur: '3.7s', delay: '-2.9s' },
+  { id: 8, left: '34%', top: '21%', size: 4, dur: '2.7s', delay: '-0.3s' },
+  { id: 9, left: '66%', top: '22%', size: 3.5, dur: '3.5s', delay: '-1.6s' },
+  { id: 10, left: '81%', top: '31%', size: 3, dur: '3.2s', delay: '-2.6s' },
+  { id: 11, left: '18%', top: '39%', size: 3.5, dur: '4.0s', delay: '-1.1s' },
+  { id: 12, left: '84%', top: '44%', size: 3, dur: '3.3s', delay: '-0.7s' },
+] as const;
 
 interface CeremonyCutouts {
   haldiArch: string;
@@ -232,10 +272,27 @@ function RoyalScallopedPlaque({
           delay: prefersReducedMotion ? 0 : 0.28,
           ease: LUXURY_EASE,
         }}
-        className="relative z-10 font-script text-[36px] sm:text-[42px] leading-none text-[#FFFFFF] drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)] pt-1 px-4"
+        className="relative z-10 font-script text-[36px] sm:text-[40px] leading-none text-[#FFFFFF] drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)] pt-1 px-4"
       >
         {title}
       </motion.span>
+
+      {/* Soft emerald-gold sparkles twinkling around the Bale Sastra crest */}
+      {variant === 'bale' && !prefersReducedMotion && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
+          {BALE_CREST_SPARKLES.map((sp) => {
+            const style = {
+              left: sp.left,
+              top: sp.top,
+              width: `${sp.size}px`,
+              height: `${sp.size}px`,
+              '--sp-dur': sp.dur,
+              '--sp-delay': sp.delay,
+            } as CSSProperties;
+            return <span key={sp.id} style={style} className="bale-emerald-sparkle" />;
+          })}
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -401,11 +458,11 @@ export function ItinerarySection({
       aria-roledescription="carousel"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`relative left-1/2 -translate-x-1/2 w-[100vw] h-[100dvh] min-h-[100dvh] p-0 my-0 overflow-hidden select-none snap-start ${
+      className={`relative w-full h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 pb-[env(safe-area-inset-bottom)] p-0 my-0 overflow-hidden select-none snap-start ${
         !isVisible ? 'section-anim-paused' : ''
       }`}
     >
-      {/* FULL-BLEED 4-LAYER THEATRICAL CEREMONY STAGE (100vw x 100dvh edge-to-edge) */}
+      {/* FULL-BLEED 4-LAYER THEATRICAL CEREMONY STAGE */}
       <div
         id={`panel-${activeDay.id}`}
         className="relative w-full h-full focus:outline-none"
@@ -416,16 +473,16 @@ export function ItinerarySection({
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 1.018 }
+                : { opacity: 0, scale: 1.025 }
             }
             animate={{ opacity: 1, scale: 1 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.988 }
+                : { opacity: 0, scale: 0.98 }
             }
             transition={{
-              duration: prefersReducedMotion ? 0.25 : 0.75,
+              duration: prefersReducedMotion ? 0.25 : 0.9,
               ease: LUXURY_EASE,
             }}
             className={`absolute inset-0 w-full h-full overflow-hidden ${stageBgClass}`}
@@ -445,6 +502,27 @@ export function ItinerarySection({
                   sparkleCount={24}
                   className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
                 />
+
+                {/* Floating yellow marigold petals drifting softly through the Haldi arch */}
+                {!prefersReducedMotion &&
+                  HALDI_MARIGOLD_PETALS.map((petal) => {
+                    const style = {
+                      left: petal.left,
+                      top: '0%',
+                      width: `${petal.size}px`,
+                      height: `${Math.round(petal.size * 0.65)}px`,
+                      '--mp-dur': petal.dur,
+                      '--mp-delay': petal.delay,
+                      '--mp-dx': petal.dx,
+                    } as CSSProperties;
+                    return (
+                      <span
+                        key={petal.id}
+                        style={style}
+                        className="haldi-marigold-petal"
+                      />
+                    );
+                  })}
               </div>
             )}
 
@@ -470,6 +548,26 @@ export function ItinerarySection({
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 aria-hidden="true"
               >
+                {/* Twinkling stars across the deep royal-blue night sky */}
+                {!prefersReducedMotion &&
+                  MUHURTHAM_NIGHT_STARS.map((star) => {
+                    const style = {
+                      left: star.left,
+                      top: star.top,
+                      width: `${star.size}px`,
+                      height: `${star.size}px`,
+                      '--star-dur': star.dur,
+                      '--star-delay': star.delay,
+                    } as CSSProperties;
+                    return (
+                      <span
+                        key={star.id}
+                        style={style}
+                        className="muhurtham-star"
+                      />
+                    );
+                  })}
+
                 {/* Subtle drifting ethereal midnight mist */}
                 <div className="absolute top-[34%] -left-[18%] w-[136%] h-[34%] midnight-mist-band animate-mist-drift" />
                 <div className="absolute bottom-[18%] -left-[12%] w-[124%] h-[28%] midnight-mist-band animate-mist-drift opacity-80" />
@@ -484,8 +582,8 @@ export function ItinerarySection({
               </div>
             )}
 
-            {/* CENTERED ARCHITECTURAL ARCH STAGE (100% edge-to-edge full-screen on mobile, full-height proportional on wide screens) */}
-            <div className="relative w-full h-full md:max-w-[min(100vw,calc(100dvh*0.68))] mx-auto overflow-hidden">
+            {/* CENTERED ARCHITECTURAL ARCH STAGE (100% edge-to-edge full-screen inside card) */}
+            <div className="relative w-full h-full mx-auto overflow-hidden">
               {/* ================================================================
                   LAYER 2 (MIDGROUND ORNAMENTS — DROPPING GARLANDS & LANTERNS)
               ================================================================ */}

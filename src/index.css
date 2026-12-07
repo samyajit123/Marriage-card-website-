@@ -77,6 +77,30 @@
   }
 }
 
+:root {
+  --frame-h: 100svh;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --frame-h: min(850px, 92vh);
+  }
+}
+
+.card-scroll-viewport {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+.card-scroll-viewport.scroll-snap-frames {
+  scroll-snap-type: y proximity;
+}
+
+.card-scroll-viewport.tour-scrolling {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -84,6 +108,15 @@
 
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* Rich warm radial bronze-and-espresso desktop backdrop (> 640px) */
+@media (min-width: 640px) {
+  .desktop-stage-backdrop {
+    background-color: #140B06;
+    background-image: radial-gradient(circle at center, #3B2314 0%, #140B06 100%);
+    background-attachment: fixed;
+  }
 }
 
 /* Realistic handmade cotton paper grain via fine SVG fractalNoise */
@@ -704,7 +737,7 @@
   font-variant-caps: small-caps;
 }
 
-/* Serene 32s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
+/* Serene 30s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
 @keyframes mandala-slow-spin {
   from {
     transform: rotate(0deg);
@@ -715,7 +748,7 @@
 }
 
 .animate-mandala-spin {
-  animation: mandala-slow-spin 32s linear infinite;
+  animation: mandala-slow-spin 30s linear infinite;
 }
 
 /* Soft warm golden sun-aura pulse behind the Ganesha crest */
@@ -1346,15 +1379,16 @@
   );
 }
 
-/* Off-screen 1x1 hidden container for pre-initialized YouTube IFrame background music */
+/* 200x200 subtle fixed container for YouTube IFrame background music so iOS Safari never throttles playback */
 .yt-hidden-audio-host {
   position: fixed;
-  left: -9999px;
-  top: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  bottom: 0;
+  right: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0.01;
   pointer-events: none;
+  z-index: -1;
   overflow: hidden;
 }
 
@@ -1475,6 +1509,329 @@
   animation: footer-firefly-drift-b 6.6s ease-in-out 1.9s infinite;
 }
 
+/* =========================================================================
+   DESKTOP AMBIENT BOKEH, PEACOCK DOOR SHIMMER & ALL-SECTION LUXURY MOTION
+   ========================================================================= */
+
+@keyframes desktop-bokeh-drift {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale3d(0.88, 0.88, 1);
+    opacity: var(--bokeh-min, 0.18);
+  }
+  50% {
+    transform: translate3d(var(--bokeh-dx, 14px), var(--bokeh-dy, -22px), 0) scale3d(1.16, 1.16, 1);
+    opacity: var(--bokeh-max, 0.52);
+  }
+}
+
+.desktop-bokeh-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 42% 42%,
+    rgba(255, 240, 190, 0.92) 0%,
+    rgba(218, 174, 72, 0.45) 48%,
+    rgba(212, 175, 55, 0) 100%
+  );
+  will-change: transform, opacity;
+  animation: desktop-bokeh-drift var(--bokeh-dur, 14s) ease-in-out var(--bokeh-delay, 0s) infinite;
+}
+
+/* Section 0: Peacock Door golden keyhole/ring shimmer pulse & breathing tap cue */
+@keyframes door-ring-shimmer {
+  0%, 100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.92, 0.92, 1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.18, 1.18, 1);
+    opacity: 0.92;
+  }
+}
+
+@keyframes door-tap-breathe {
+  0%, 100% {
+    opacity: 0.68;
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 16px rgba(212, 175, 55, 0.72), 0 0 4px rgba(255, 240, 194, 0.55);
+  }
+}
+
+.door-keyhole-shimmer {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 245, 204, 0.95) 0%,
+    rgba(232, 186, 78, 0.55) 36%,
+    rgba(212, 175, 55, 0) 72%
+  );
+  animation: door-ring-shimmer 2.8s ease-in-out infinite;
+}
+
+.animate-door-tap-breathe {
+  animation: door-tap-breathe 2.6s ease-in-out infinite;
+}
+
+/* Warm golden sunbeams parting during 3D pillar corridor glide */
+.corridor-sunbeams {
+  background:
+    conic-gradient(
+      from 0deg at 50% 48%,
+      rgba(255, 232, 166, 0) 0deg,
+      rgba(255, 234, 172, 0.32) 14deg,
+      rgba(255, 232, 166, 0) 28deg,
+      rgba(255, 224, 148, 0.24) 56deg,
+      rgba(255, 232, 166, 0) 76deg,
+      rgba(255, 234, 172, 0.3) 128deg,
+      rgba(255, 232, 166, 0) 152deg,
+      rgba(255, 224, 148, 0.26) 205deg,
+      rgba(255, 232, 166, 0) 232deg,
+      rgba(255, 234, 172, 0.3) 295deg,
+      rgba(255, 232, 166, 0) 325deg,
+      rgba(255, 232, 166, 0) 360deg
+    ),
+    radial-gradient(
+      ellipse 52% 48% at 50% 48%,
+      rgba(255, 246, 214, 0.72) 0%,
+      rgba(246, 206, 118, 0.28) 44%,
+      rgba(246, 206, 118, 0) 76%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Section 1: Passing metallic-gold shimmer every 3.5s on deep crimson-saffron calligraphy */
+.hero-script-gold-shimmer {
+  background-image: linear-gradient(
+    108deg,
+    #9E3B1E 0%,
+    #9E3B1E 39%,
+    #C67B28 46%,
+    #F3D27A 50%,
+    #C67B28 54%,
+    #9E3B1E 61%,
+    #9E3B1E 100%
+  );
+  background-size: 260% 100%;
+  background-position: 118% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: temple-gold-sheen 3.5s ease-in-out infinite;
+}
+
+/* Section 1: Gentle lotus pond water ripples at bottom of Royal Archway Hero */
+@keyframes lotus-ripple-wave {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale3d(0.92, 1, 1);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(-50%, 0, 0) scale3d(1.08, 1, 1);
+    opacity: 0.46;
+  }
+}
+
+.lotus-water-ripple {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(255, 250, 236, 0.75) 0%,
+    rgba(232, 202, 146, 0.35) 52%,
+    rgba(255, 250, 236, 0) 100%
+  );
+  animation: lotus-ripple-wave var(--ripple-dur, 4.4s) ease-in-out var(--ripple-delay, 0s) infinite;
+}
+
+/* Section 2: Temple-breeze sway (-2deg <-> 2deg) on hanging garlands & bells + slow emblem spin */
+@keyframes section2-garland-breeze {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.animate-section2-breeze-left {
+  animation: section2-garland-breeze 4.8s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-section2-breeze-right {
+  animation: section2-garland-breeze 5.4s ease-in-out 0.6s infinite;
+  transform-origin: top center;
+}
+
+.animate-emblem-slow-spin {
+  animation: mandala-slow-spin 36s linear infinite;
+}
+
+/* Section 3: Subtle floating golden dust motes around the Wedding Patrika */
+@keyframes patrika-dust-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale3d(0.85, 0.85, 1);
+    opacity: 0.2;
+  }
+  45% {
+    transform: translate3d(var(--dust-dx, 8px), var(--dust-dy, -16px), 0) scale3d(1.15, 1.15, 1);
+    opacity: 0.78;
+  }
+  80% {
+    transform: translate3d(calc(var(--dust-dx, 8px) * -0.5), calc(var(--dust-dy, -16px) * 1.4), 0) scale3d(0.9, 0.9, 1);
+    opacity: 0.45;
+  }
+}
+
+.patrika-gold-dust {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 244, 198, 0.95) 0%,
+    rgba(212, 162, 54, 0.55) 55%,
+    rgba(198, 146, 58, 0) 100%
+  );
+  will-change: transform, opacity;
+  animation: patrika-dust-float var(--dust-dur, 7.5s) ease-in-out var(--dust-delay, 0s) infinite;
+}
+
+/* Section 4A & 6A-6C: Slow romantic Ken Burns zoom (1.0 -> 1.05 over 7s) */
+@keyframes ken-burns-romantic {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  100% {
+    transform: scale3d(1.05, 1.05, 1);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-romantic 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Section 4A: Traveling gold light glint sweeping across the double-gold arch frame */
+@keyframes arch-glint-sweep {
+  0%, 58% {
+    transform: translate3d(-120%, -120%, 0) rotate(32deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.85;
+  }
+  92% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(135%, 135%, 0) rotate(32deg);
+    opacity: 0;
+  }
+}
+
+.arch-gold-glint {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 246, 212, 0) 0%,
+    rgba(255, 232, 158, 0.45) 42%,
+    rgba(255, 250, 224, 0.92) 50%,
+    rgba(255, 232, 158, 0.45) 58%,
+    rgba(255, 246, 212, 0) 100%
+  );
+  animation: arch-glint-sweep 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Section 4B: Warm golden aura pulse around the 12:15 PM • Abhijit Lagna badge */
+@keyframes lagna-badge-aura {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(198, 146, 58, 0.16), 0 0 14px rgba(212, 175, 55, 0.18);
+    border-color: rgba(198, 146, 58, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14), 0 0 24px rgba(212, 175, 55, 0.44);
+    border-color: rgba(212, 175, 55, 0.92);
+  }
+}
+
+.animate-lagna-aura {
+  animation: lagna-badge-aura 3.2s ease-in-out infinite;
+}
+
+/* Section 5: Haldi floating yellow marigold petals, Bale Sastra emerald-gold sparkles, Muhurtham twinkling stars */
+@keyframes marigold-petal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.88;
+  }
+  55% {
+    transform: translate3d(var(--mp-dx, 24px), 48%, 0) rotate(160deg);
+    opacity: 0.82;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(calc(var(--mp-dx, 24px) * -0.4), 108%, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.haldi-marigold-petal {
+  position: absolute;
+  border-radius: 70% 30% 65% 35% / 55% 45% 55% 45%;
+  background: radial-gradient(
+    ellipse at 35% 35%,
+    rgba(255, 228, 92, 0.96) 0%,
+    rgba(244, 168, 22, 0.9) 62%,
+    rgba(216, 114, 12, 0.75) 100%
+  );
+  will-change: transform, opacity;
+  animation: marigold-petal-fall var(--mp-dur, 9s) linear var(--mp-delay, 0s) infinite;
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% {
+    transform: scale3d(0.45, 0.45, 1) rotate(0deg);
+    opacity: 0.18;
+  }
+  50% {
+    transform: scale3d(1.15, 1.15, 1) rotate(45deg);
+    opacity: 0.95;
+  }
+}
+
+.bale-emerald-sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 248, 212, 0.98) 0%,
+    rgba(214, 184, 88, 0.82) 44%,
+    rgba(21, 97, 75, 0) 100%
+  );
+  box-shadow: 0 0 8px 1px rgba(229, 198, 115, 0.65);
+  will-change: transform, opacity;
+  animation: sparkle-twinkle var(--sp-dur, 3.2s) ease-in-out var(--sp-delay, 0s) infinite;
+}
+
+.muhurtham-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 250, 230, 1) 0%,
+    rgba(246, 214, 130, 0.72) 55%,
+    rgba(246, 214, 130, 0) 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 236, 178, 0.7);
+  will-change: transform, opacity;
+  animation: sparkle-twinkle var(--star-dur, 3.6s) ease-in-out var(--star-delay, 0s) infinite;
+}
+
 /* Pause all off-screen CSS animations cleanly whenever IntersectionObserver marks a section hidden */
 .section-anim-paused,
 .section-anim-paused * {
@@ -1509,9 +1866,11 @@
   .animate-firefly-5,
   .animate-firefly-6,
   .animate-mandala-spin,
+  .animate-emblem-slow-spin,
   .animate-temple-breath,
   .temple-gold-sheen-text,
   .temple-gold-ampersand-text,
+  .hero-script-gold-shimmer,
   .hero-ember-dot,
   .animate-hero-petal-lr,
   .animate-hero-petal-rl,
@@ -1527,7 +1886,20 @@
   .animate-hero-sun-aura,
   .animate-hero-flame-a,
   .animate-hero-flame-b,
-  .animate-hero-reflection {
+  .animate-hero-reflection,
+  .desktop-bokeh-mote,
+  .door-keyhole-shimmer,
+  .animate-door-tap-breathe,
+  .lotus-water-ripple,
+  .animate-section2-breeze-left,
+  .animate-section2-breeze-right,
+  .patrika-gold-dust,
+  .animate-ken-burns,
+  .arch-gold-glint,
+  .animate-lagna-aura,
+  .haldi-marigold-petal,
+  .bale-emerald-sparkle,
+  .muhurtham-star {
     animation: none;
   }
 }

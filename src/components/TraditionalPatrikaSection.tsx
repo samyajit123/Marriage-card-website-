@@ -1,10 +1,25 @@
 import { RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { WEDDING_IMAGES } from '../data/weddingData';
+import { useInViewVisible } from '../hooks/useInViewVisible';
 import { playPaperTurnSound } from '../utils/soundEffects';
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+// 10 delicate golden dust motes drifting around the margins of the Wedding Patrika
+const PATRIKA_DUST_MOTES = [
+  { id: 1, left: '6%', top: '16%', size: 4.5, dur: '6.8s', delay: '-1.2s', dx: '8px', dy: '-14px' },
+  { id: 2, left: '92%', top: '20%', size: 5.5, dur: '7.6s', delay: '-3.4s', dx: '-9px', dy: '-18px' },
+  { id: 3, left: '4%', top: '44%', size: 4, dur: '8.2s', delay: '-5.1s', dx: '10px', dy: '-16px' },
+  { id: 4, left: '95%', top: '50%', size: 5, dur: '7.1s', delay: '-2.3s', dx: '-8px', dy: '-15px' },
+  { id: 5, left: '8%', top: '76%', size: 5.5, dur: '8.8s', delay: '-4.2s', dx: '7px', dy: '-20px' },
+  { id: 6, left: '91%', top: '80%', size: 4.5, dur: '6.5s', delay: '-0.8s', dx: '-10px', dy: '-14px' },
+  { id: 7, left: '22%', top: '10%', size: 3.5, dur: '7.9s', delay: '-6.0s', dx: '6px', dy: '-12px' },
+  { id: 8, left: '78%', top: '11%', size: 4, dur: '8.4s', delay: '-2.7s', dx: '-6px', dy: '-14px' },
+  { id: 9, left: '16%', top: '91%', size: 4, dur: '7.3s', delay: '-4.9s', dx: '8px', dy: '-16px' },
+  { id: 10, left: '83%', top: '90%', size: 5, dur: '8.0s', delay: '-1.9s', dx: '-8px', dy: '-16px' },
+] as const;
 
 interface PageLeafProps {
   children: React.ReactNode;
@@ -57,12 +72,14 @@ function PageLeaf({
           className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-16 patrika-spine-shadow z-20"
         />
 
-        {/* Dynamic Sweeping Turn Shadow */}
+        {/* Soft Dynamic Spine Shadow & Light Curl Gradient During Page Turns */}
         <motion.div
           aria-hidden="true"
-          animate={{ opacity: isFlipped ? [0, 0.42, 0] : 0 }}
+          animate={{
+            opacity: isFlipped ? [0, 0.56, 0.14] : [0.32, 0.12, 0],
+          }}
           transition={{ duration: 0.9, ease: LUXURY_EASE }}
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/40 via-black/15 to-transparent z-30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#3B1E0A]/55 via-[#5C3114]/22 to-transparent z-30"
         />
       </div>
 
@@ -106,6 +123,12 @@ export function TraditionalPatrikaSection({
   onPageChange,
   frameRef,
 }: TraditionalPatrikaSectionProps = {}) {
+  const prefersReducedMotion = useReducedMotion();
+  const { ref: mergedFrameRef, isVisible } = useInViewVisible<HTMLElement>(
+    frameRef,
+    0.2,
+    false
+  );
   const [internalPage, setInternalPage] = useState(0); // 0 = Cover (Page 1), 1 = Main Invitation (Page 2), 2 = Family & Blessings (Page 3)
   const currentPage = controlledPage ?? internalPage;
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -220,13 +243,37 @@ export function TraditionalPatrikaSection({
 
   return (
     <section
-      ref={frameRef}
+      ref={mergedFrameRef}
       id="patrika"
       aria-labelledby="patrika-heading"
-      className="relative h-[100dvh] w-full flex flex-col items-center justify-between overflow-hidden px-2.5 pt-4 pb-3 paper-texture-parchment border-b border-[#C6923A]/35 snap-start"
+      className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full flex flex-col items-center justify-between overflow-hidden px-2.5 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] paper-texture-parchment border-b border-[#C6923A]/35 snap-start ${
+        !isVisible ? 'section-anim-paused' : ''
+      }`}
     >
+      {/* Subtle floating golden dust motes drifting around the Wedding Patrika */}
+      {!prefersReducedMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          {PATRIKA_DUST_MOTES.map((mote) => {
+            const style = {
+              left: mote.left,
+              top: mote.top,
+              width: `${mote.size}px`,
+              height: `${mote.size}px`,
+              '--dust-dur': mote.dur,
+              '--dust-delay': mote.delay,
+              '--dust-dx': mote.dx,
+              '--dust-dy': mote.dy,
+            } as CSSProperties;
+            return <span key={mote.id} style={style} className="patrika-gold-dust" />;
+          })}
+        </div>
+      )}
+
       {/* Compact Royal Section Header */}
-      <header className="flex flex-col items-center text-center gap-0.5 max-w-lg shrink-0">
+      <header className="relative z-10 flex flex-col items-center text-center gap-0.5 max-w-lg shrink-0">
         <span className="font-kannada text-[11.5px] sm:text-[13px] leading-none tracking-[0.2em] font-semibold text-[#8C5C1C] uppercase">
           ಲಗ್ನ ಪತ್ರಿಕೆ
         </span>
@@ -303,7 +350,7 @@ export function TraditionalPatrikaSection({
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none opacity-45">
                 <span className="font-kannada text-[24px] text-[#8C5C1C]">|| ಶುಭಮಸ್ತು ||</span>
                 <p className="font-display italic text-[14px] text-[#8C5C1C] mt-2">
-                  Pooja &amp; Prasad
+                  Pooja &amp; Prashad
                 </p>
               </div>
             }
@@ -312,7 +359,7 @@ export function TraditionalPatrikaSection({
               <div className="relative overflow-hidden w-[min(100cqw,calc(100cqh*800/1062))] h-[min(100cqh,calc(100cqw*1062/800))]">
                 <img
                   src={WEDDING_IMAGES.patrikaSpread}
-                  alt="Kannada Wedding Invitation - Pooja and Prasad ceremony details"
+                  alt="Kannada Wedding Invitation - Pooja and Prashad ceremony details"
                   className="absolute inset-y-0 right-0 w-[200%] max-w-none h-full object-fill patrika-ink-filter pointer-events-none"
                 />
               </div>
