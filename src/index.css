@@ -698,7 +698,7 @@
   font-variant-caps: small-caps;
 }
 
-/* Serene 28s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
+/* Serene 30s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
 @keyframes mandala-slow-spin {
   from {
     transform: rotate(0deg);
@@ -709,7 +709,7 @@
 }
 
 .animate-mandala-spin {
-  animation: mandala-slow-spin 28s linear infinite;
+  animation: mandala-slow-spin 30s linear infinite;
 }
 
 /* Soft warm golden sun-aura pulse behind the Ganesha crest */
@@ -723,28 +723,28 @@
   );
 }
 
-/* Subtle continuous 7s cinematic camera breath on the Golden-Hour Temple courtyard */
+/* Subtle continuous 8s cinematic breathing zoom (1.0 -> 1.04) following the 1.4s downward camera settle */
 @keyframes temple-camera-breath {
   0% {
     transform: scale(1);
   }
   100% {
-    transform: scale(1.045);
+    transform: scale(1.04);
   }
 }
 
 .animate-temple-breath {
-  animation: temple-camera-breath 7s ease-in-out infinite alternate;
+  animation: temple-camera-breath 8s ease-in-out 1.4s infinite alternate;
   will-change: transform;
 }
 
-/* Subtle passing metallic-gold light sheen sweeping across POOJA & PRASAD every 3.5s */
+/* Subtle passing metallic-gold light sheen sweeping across stacked couple names every 3.5s */
 @keyframes temple-gold-sheen {
-  0%, 58% {
-    background-position: 115% 0;
+  0%, 56% {
+    background-position: 118% 0;
   }
   100% {
-    background-position: -35% 0;
+    background-position: -32% 0;
   }
 }
 
@@ -753,19 +753,38 @@
     110deg,
     #2C1810 0%,
     #2C1810 38%,
-    #8F5B1B 46%,
-    #E6C068 50%,
-    #8F5B1B 54%,
+    #9A641A 46%,
+    #F0CC74 50%,
+    #9A641A 54%,
     #2C1810 62%,
     #2C1810 100%
   );
   background-size: 260% 100%;
-  background-position: 115% 0;
+  background-position: 118% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 1px 10px rgba(245, 239, 228, 0.92));
   animation: temple-gold-sheen 3.5s ease-in-out infinite;
+}
+
+.temple-gold-ampersand-text {
+  background-image: linear-gradient(
+    112deg,
+    #8A5816 0%,
+    #9E6A22 36%,
+    #D6A548 48%,
+    #F8DF96 52%,
+    #C6923A 58%,
+    #8A5816 100%
+  );
+  background-size: 260% 100%;
+  background-position: 118% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 8px rgba(245, 239, 228, 0.9));
+  animation: temple-gold-sheen 3.5s ease-in-out 0.35s infinite;
 }
 
 /* Tight, strictly localized amber-orange glow over the small sacred Agni flame only */
@@ -1189,7 +1208,8 @@
   .animate-firefly-6,
   .animate-mandala-spin,
   .animate-temple-breath,
-  .temple-gold-sheen-text {
+  .temple-gold-sheen-text,
+  .temple-gold-ampersand-text {
     animation: none;
   }
 }

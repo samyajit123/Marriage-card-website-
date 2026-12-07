@@ -53,8 +53,7 @@ export default function App() {
 
   // Dedicated refs for every single 100dvh full-screen frame in the presentation
   const frame1Ref = useRef<HTMLElement | null>(null);
-  const frame2ARef = useRef<HTMLElement | null>(null);
-  const frame2BRef = useRef<HTMLElement | null>(null);
+  const frame2Ref = useRef<HTMLElement | null>(null);
   const frame3Ref = useRef<HTMLElement | null>(null);
   const frame4ARef = useRef<HTMLElement | null>(null);
   const frame4BRef = useRef<HTMLElement | null>(null);
@@ -270,16 +269,12 @@ export default function App() {
       setPatrikaPage(0);
       setActiveCeremonyId('24-dec');
 
-      // FRAME 1 — Temple Save-the-Date Hero: 2.1s staggered entrance reveal + 4.5s admire hold
-      if (!(await wait(6600))) return;
+      // FRAME 1 — Temple Save-the-Date Hero: 2.6s Om-to-Ganesha & ink-sweep reveal + 4.5s admire hold
+      if (!(await wait(7100))) return;
 
-      // FRAME 2A — Garlands & P & P Wreath: Scroll (1.0s) -> Hold 2.5s
-      if (!(await smoothScrollToFrame(frame2ARef, 1000))) return;
-      if (!(await wait(2500))) return;
-
-      // FRAME 2B — Parents' Invitation: Scroll (1.0s) -> Hold 3.5s
-      if (!(await smoothScrollToFrame(frame2BRef, 1000))) return;
-      if (!(await wait(3500))) return;
+      // FRAME 2 — Unified Garlands, || ಓಂ ಗಣೇಶಾಯ ನಮಃ || & Parents' Invitation: Scroll (1.1s) -> Hold 4.5s
+      if (!(await smoothScrollToFrame(frame2Ref, 1100))) return;
+      if (!(await wait(4500))) return;
 
       // FRAME 3 — The Wedding Patrika 3D Flipbook: Scroll (1.0s) -> Page 1 (3s) -> Page 2 + SFX (3s) -> Page 3 + SFX (3s)
       if (!(await smoothScrollToFrame(frame3Ref, 1000))) return;
@@ -389,13 +384,10 @@ export default function App() {
           frameRef={frame1Ref}
         />
 
-        {/* 10 dedicated 100dvh full-screen invitation frames cleanly unlocked after arrival */}
+        {/* Dedicated 100dvh full-screen invitation frames cleanly unlocked after arrival */}
         {phase === 'arrived' && (
           <main className="w-full flex flex-col">
-            <WatercolorMonogramSection
-              garlandFrameRef={frame2ARef}
-              inviteFrameRef={frame2BRef}
-            />
+            <WatercolorMonogramSection frameRef={frame2Ref} />
             <TraditionalPatrikaSection
               currentPage={patrikaPage}
               onPageChange={setPatrikaPage}

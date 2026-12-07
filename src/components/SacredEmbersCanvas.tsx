@@ -74,24 +74,24 @@ function createPetal(
   const fromLeft = index % 2 === 0;
   return {
     x: prewarm
-      ? Math.random() * width
+      ? width * (0.1 + Math.random() * 0.8)
       : fromLeft
       ? -18 - Math.random() * 24
       : width + 18 + Math.random() * 24,
     y: prewarm
-      ? height * (0.08 + Math.random() * 0.72)
-      : height * (0.04 + Math.random() * 0.42),
-    size: 5.5 + Math.random() * 3.8,
-    vx: (fromLeft ? 1 : -1) * (0.28 + Math.random() * 0.24),
-    vy: 0.14 + Math.random() * 0.22,
+      ? height * (0.07 + Math.random() * 0.38)
+      : height * (0.05 + Math.random() * 0.28),
+    size: 5.5 + Math.random() * 3.6,
+    vx: (fromLeft ? 1 : -1) * (0.34 + Math.random() * 0.26),
+    vy: 0.08 + Math.random() * 0.14,
     rot: Math.random() * Math.PI * 2,
     vRot: (Math.random() - 0.5) * 0.016,
     flipPhase: Math.random() * Math.PI * 2,
     flipSpeed: 0.018 + Math.random() * 0.016,
     swayPhase: Math.random() * Math.PI * 2,
-    swayFreq: 0.011 + Math.random() * 0.012,
-    swayAmp: 0.22 + Math.random() * 0.22,
-    alpha: 0.48 + Math.random() * 0.24,
+    swayFreq: 0.013 + Math.random() * 0.012,
+    swayAmp: 0.26 + Math.random() * 0.22,
+    alpha: 0.5 + Math.random() * 0.26,
     isMarigold: index % 2 === 1,
   };
 }
