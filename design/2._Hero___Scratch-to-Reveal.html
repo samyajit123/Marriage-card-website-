@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samyajit &amp; Ananya — Hero &amp; Scratch-to-Reveal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c48059f02ac24d89===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta-maroon': '#7B2C24',
+        'forest-green': '#2C422B',
+        'warm-ivory': '#FAF6EE',
+        'antique-gold': '#D4AF37',
+        'soft-parchment': '#F4F0E8',
+        'primary': '#7B2C24',
+        'on-primary': '#FAF6EE',
+        'primary-container': '#5E1611',
+        'on-primary-container': '#FAF6EE',
+        'secondary': '#D4AF37',
+        'on-secondary': '#241A00',
+        'tertiary': '#2C422B',
+        'on-tertiary': '#FAF6EE',
+        'surface': '#FAF6EE',
+        'on-surface': '#271816',
+        'on-surface-variant': '#554240',
+        'surface-container-low': '#F4F0E8',
+        'surface-container': '#E6E2DA',
+        'outline': '#88726F',
+        'outline-variant': '#C9C6BF',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'script': ['"Great Vibes"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'script-lg': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'script-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '2px', fontWeight: '700' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Great+Vibes&amp;family=Lato:wght@300;400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .paper-texture-ivory {
+      background-image: radial-gradient(rgba(123, 44, 36, 0.04) 1px, transparent 0), radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <main class="min-h-screen w-full max-w-md mx-auto bg-surface paper-texture-ivory flex flex-col items-center justify-between px-page-margin py-gutter-xl gap-gutter-lg border-x border-outline-variant/40">
+
+    <!-- Header text -->
+    <header class="flex flex-col items-center text-center gap-gutter-sm">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">SHUBHA KALYANAM</span>
+      <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface uppercase text-balance">WEDDING CELEBRATIONS OF SAMYAJIT &amp; ANANYA</h1>
+      <p data-design-text-token="script-md" class="font-script text-script-md text-primary text-pretty max-w-xs">
+        We seek your presence &amp; blessings as we begin our new life together.
+      </p>
+    </header>
+
+    <!-- Centerpiece: Temple pavilion arch with circular gold foil SCRATCH TO REVEAL badge -->
+    <section class="relative w-full flex flex-col items-center">
+      <div class="relative w-full max-w-xs rounded-t-full border-2 border-secondary bg-surface-container-low p-gutter-xs overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzlpvzkLMBZm_Y1d0k-6OVo9ggNPYC74kIJRYUvL--A4uXLbbYpJ9q3PfHHbOEMkVAMIgzZ-2dPeiA9j8FGy_Ao5MP6BlShcKVS55-vNo4uEDHVk86El9zu5IHWVA_8RSWRK2LSrC6eyolGlPToDnOkuTA7I1AdimLd_-WVVPhGuAtqLwzsHOEVM6g7es7_2w1i2xzFPfcomK89e6goNuyWkOBjBYrgsH-spj0mATig-J9aSC-kYm1IAAsq_oi1A" alt="Illustrated traditional South Indian temple pavilion framed by banana leaves and white lotuses" class="w-full h-80 object-cover rounded-t-full" data-stitch-original-src="986d41a006ce62b8===../../images/temple_pavilion_hero.jpg">
+
+        <!-- Circular gold foil SCRATCH TO REVEAL badge -->
+        <button id="scratch-badge" type="button" aria-pressed="false" class="absolute inset-0 m-auto w-32 h-32 rounded-full bg-secondary text-on-secondary border-2 border-surface flex flex-col items-center justify-center text-center p-gutter-sm transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-md">
+          <span id="scratch-kicker" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-secondary">TAP OR SCRATCH</span>
+          <span id="scratch-main" data-design-text-token="label-lg" class="font-label text-label-lg uppercase text-on-secondary mt-gutter-xs">SCRATCH TO REVEAL</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Below the arch: + ADD TO CALENDAR, 4-circle live countdown timer, venue name -->
+    <section class="w-full flex flex-col items-center gap-gutter-lg pb-gutter-sm">
+      <button id="calendar-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-surface-container-low text-on-surface border border-secondary px-gutter-lg py-gutter-sm font-label text-label-lg uppercase transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">add</span>
+        <span id="calendar-label" data-design-text-token="label-lg">ADD TO CALENDAR</span>
+      </button>
+
+      <!-- 4-circle live countdown timer -->
+      <div class="grid grid-cols-4 gap-gutter-sm w-full max-w-xs" aria-label="Countdown to 18 December 2026">
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-16 h-16 rounded-full border border-secondary bg-surface-container-low flex items-center justify-center">
+            <span id="cd-days" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">12</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">DAYS</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-16 h-16 rounded-full border border-secondary bg-surface-container-low flex items-center justify-center">
+            <span id="cd-hrs" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">08</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">HRS</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-16 h-16 rounded-full border border-secondary bg-surface-container-low flex items-center justify-center">
+            <span id="cd-min" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">45</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">MIN</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <div class="w-16 h-16 rounded-full border border-secondary bg-surface-container-low flex items-center justify-center">
+            <span id="cd-sec" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">30</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">SEC</span>
+        </div>
+      </div>
+
+      <!-- Venue name in italic serif -->
+      <footer class="text-center flex flex-col items-center gap-gutter-xs">
+        <p data-design-text-token="title-md" class="font-title text-title-md italic text-on-surface">
+          Sri Kapaleeshwarar Heritage Mandapam
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Mylapore, Chennai
+        </p>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const badge = document.getElementById('scratch-badge');
+      const kicker = document.getElementById('scratch-kicker');
+      const mainText = document.getElementById('scratch-main');
+      let revealed = false;
+
+      badge.addEventListener('click', function () {
+        revealed = !revealed;
+        badge.setAttribute('aria-pressed', String(revealed));
+        if (revealed) {
+          badge.classList.remove('bg-secondary', 'text-on-secondary');
+          badge.classList.add('bg-primary', 'text-on-primary');
+          kicker.classList.remove('text-on-secondary');
+          kicker.classList.add('text-on-primary');
+          mainText.classList.remove('text-on-secondary');
+          mainText.classList.add('text-on-primary');
+          kicker.textContent = 'SAVE THE DATE';
+          mainText.textContent = '18 DECEMBER 2026';
+        } else {
+          badge.classList.remove('bg-primary', 'text-on-primary');
+          badge.classList.add('bg-secondary', 'text-on-secondary');
+          kicker.classList.remove('text-on-primary');
+          kicker.classList.add('text-on-secondary');
+          mainText.classList.remove('text-on-primary');
+          mainText.classList.add('text-on-secondary');
+          kicker.textContent = 'TAP OR SCRATCH';
+          mainText.textContent = 'SCRATCH TO REVEAL';
+        }
+      });
+
+      const calBtn = document.getElementById('calendar-btn');
+      const calLabel = document.getElementById('calendar-label');
+      calBtn.addEventListener('click', function () {
+        calLabel.textContent = 'SAVED FOR 18 DEC';
+      });
+
+      const target = new Date('2026-12-18T09:30:00+05:30').getTime();
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = Math.max(0, target - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const min = Math.floor((diff / (1000 * 60)) % 60);
+        const sec = Math.floor((diff / 1000) % 60);
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hrs').textContent = String(hrs).padStart(2, '0');
+        document.getElementById('cd-min').textContent = String(min).padStart(2, '0');
+        document.getElementById('cd-sec').textContent = String(sec).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+
+
+</body></html>

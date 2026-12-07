@@ -1,0 +1,1122 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-green: #B84A1C;
+  --color-forest-deep: #9A3B14;
+  --color-warm-ivory: #F4E6CE;
+  --color-antique-gold: #C6923A;
+  --color-antique-gold-deep: #8C5C1C;
+  --color-soft-parchment: #EBD6B3;
+  --color-saffron: #B84A1C;
+  --color-saffron-deep: #9A3B14;
+  --color-temple-maroon: #5C1D1B;
+  --color-temple-espresso: #2D1810;
+  --color-temple-bronze: #6B4423;
+
+  --color-primary: #B84A1C;
+  --color-on-primary: #FBF4E7;
+  --color-primary-container: #9A3B14;
+  --color-on-primary-container: #FBF4E7;
+  --color-secondary: #C6923A;
+  --color-on-secondary: #2D1810;
+  --color-tertiary: #8C3414;
+  --color-on-tertiary: #FBF4E7;
+
+  --color-surface: #F4E6CE;
+  --color-on-surface: #2D1810;
+  --color-on-surface-variant: #61412B;
+  --color-surface-container-low: #EFE0C4;
+  --color-surface-container: #E7D2AE;
+  --color-outline: #A67E4D;
+  --color-outline-variant: #D6BC93;
+  --color-error: #93000A;
+  --color-on-error: #FFFFFF;
+
+  --font-royal: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-title: "Cormorant Garamond", Georgia, serif;
+  --font-kannada: "Noto Serif Kannada", "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-body: "Cormorant Garamond", Georgia, serif;
+  --font-label: "Lato", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html.scroll-snap-frames {
+    scroll-snap-type: y proximity;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Realistic handmade cotton paper grain via fine SVG fractalNoise */
+.paper-texture-forest {
+  background-color: #1F3A2E;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonForest' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonForest)' opacity='0.12'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 38%, rgba(250, 246, 238, 0.055) 0%, rgba(21, 41, 32, 0.28) 72%, rgba(13, 27, 21, 0.48) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 220px 220px, 100% 100%;
+}
+
+.paper-texture-ivory {
+  background-color: #F4E6CE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonIvory' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonIvory)' opacity='0.07'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 48% at 50% 18%, rgba(217, 119, 6, 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, #F4E6CE 0%, #EFE0C4 52%, #EBD6B3 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 220px 220px, 100% 100%, 100% 100%;
+}
+
+/* Unified sunlit Antique Parchment (#F4E6CE -> #EBD6B3) with warm amber radial glows & fine paper grain */
+.paper-texture-parchment {
+  background-color: #F4E6CE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonParchment' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonParchment)' opacity='0.075'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 78% 42% at 50% 14%, rgba(217, 119, 6, 0.08) 0%, transparent 68%),
+    radial-gradient(ellipse 72% 40% at 50% 88%, rgba(217, 119, 6, 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, #F4E6CE 0%, #EFE0C4 50%, #EBD6B3 100%);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 220px 220px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Warm antique-parchment harmonizing mist for Temple Hero bottom transition */
+.temple-hero-bottom-mist {
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 230, 206, 0) 0%,
+    rgba(232, 190, 132, 0.42) 48%,
+    #F4E6CE 100%
+  );
+}
+
+/* Soft celadon-sky (#DCEEF2) to warm ivory (#FAF6EE) tall watercolor backdrop */
+.watercolor-sky-backdrop {
+  background-color: #FAF6EE;
+  background-image:
+    radial-gradient(ellipse 80% 35% at 22% 18%, rgba(255, 253, 248, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 30% at 82% 32%, rgba(220, 238, 242, 0.72) 0%, transparent 68%),
+    radial-gradient(ellipse 90% 35% at 50% 62%, rgba(236, 245, 243, 0.52) 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      #DCEEF2 0%,
+      #E6F2F2 22%,
+      #F2F4EE 46%,
+      #E4F0EE 58%,
+      #F4F3EB 76%,
+      #FAF6EE 100%
+    );
+}
+
+/* Full-scene realistic handmade cotton paper grain overlay */
+.cotton-paper-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='cottonScene' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23cottonScene)' opacity='0.09'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+
+/* Seamless top-edge watercolor feather mask so temple & panoramas blend naturally into sky */
+.temple-blend-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.28) 14%,
+    rgba(0, 0, 0, 0.78) 32%,
+    #000000 54%,
+    #000000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.28) 14%,
+    rgba(0, 0, 0, 0.78) 32%,
+    #000000 54%,
+    #000000 100%
+  );
+}
+
+/* Warm Ivory watercolor arrival sky (#F5EFE4) with cotton-paper grain */
+.paper-texture-corridor-sky {
+  background-color: #F5EFE4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonArrival' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonArrival)' opacity='0.08'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 55% at 50% 24%, rgba(255, 252, 245, 0.72) 0%, rgba(245, 239, 228, 0.45) 56%, rgba(235, 224, 204, 0.55) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 220px 220px, 100% 100%;
+}
+
+/* Soft radial/edge mask on bottom-right chhatri pavilion so image edges vanish into Warm Ivory */
+.chhatri-corner-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse at 70% 75%,
+    #000000 50%,
+    transparent 90%
+  );
+  mask-image: radial-gradient(
+    ellipse at 70% 75%,
+    #000000 50%,
+    transparent 90%
+  );
+}
+
+/* Warm sunlit sandstone colonnade floor perspective wash */
+.sandstone-floor-perspective {
+  background: linear-gradient(
+    to top,
+    rgba(202, 166, 114, 0.42) 0%,
+    rgba(222, 194, 148, 0.26) 36%,
+    rgba(238, 220, 188, 0.12) 70%,
+    rgba(245, 239, 228, 0) 100%
+  );
+}
+
+/* Clean borderless arch planes so pillar bases plant firmly into the 3D sandstone floor */
+.corridor-arch-mask {
+  border: none;
+  outline: none;
+}
+
+/* True CSS 3D perspective stage & corridor Z-axis spacing (5 thickened masonry arch pairs, 35px depth) */
+.corridor-3d-stage {
+  perspective: 800px;
+  perspective-origin: 50% 50%;
+}
+
+.corridor-3d-track {
+  transform-style: preserve-3d;
+}
+
+.corridor-arch-z-1 {
+  transform: translateZ(-200px);
+}
+.corridor-arch-z-1-back {
+  transform: translateZ(-235px);
+}
+
+.corridor-arch-z-2 {
+  transform: translateZ(-600px);
+}
+.corridor-arch-z-2-back {
+  transform: translateZ(-635px);
+}
+
+.corridor-arch-z-3 {
+  transform: translateZ(-1000px);
+}
+.corridor-arch-z-3-back {
+  transform: translateZ(-1035px);
+}
+
+.corridor-arch-z-4 {
+  transform: translateZ(-1400px);
+}
+.corridor-arch-z-4-back {
+  transform: translateZ(-1435px);
+}
+
+.corridor-arch-z-5 {
+  transform: translateZ(-1800px);
+}
+.corridor-arch-z-5-back {
+  transform: translateZ(-1835px);
+}
+
+/* =========================================================================
+   TRUE 3D ENCLOSED SANDSTONE CORRIDOR PLANES (z = 0px to z = -2000px)
+   Full viewport width/height, 2000px depth past Arch 5, backface-visibility: hidden
+   ========================================================================= */
+
+.corridor-wall-left {
+  transform-origin: left center;
+  transform: translateZ(0px) rotateY(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.corridor-wall-right {
+  transform-origin: right center;
+  transform: translateZ(0px) rotateY(-90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.corridor-ceiling-plane {
+  transform-origin: top center;
+  transform: translateZ(0px) rotateX(-90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.corridor-floor-plane {
+  transform-origin: bottom center;
+  transform: translateZ(0px) rotateX(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Warm sandstone corridor walls matched directly to #C9A982 outer pillar edges with 400px recessed wall niches */
+.corridor-wall-surface-left {
+  background-color: #C9A982;
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(248, 232, 206, 0.1) 0%,
+      rgba(164, 126, 82, 0.14) 55%,
+      rgba(78, 52, 26, 0.34) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='plaster' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23BC9870'/%3E%3Cstop offset='18%25' stop-color='%23C9A982'/%3E%3Cstop offset='78%25' stop-color='%23C5A37B'/%3E%3Cstop offset='100%25' stop-color='%23AE8A62'/%3E%3C/linearGradient%3E%3ClinearGradient id='niche' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%239C7750' stop-opacity='0.78'/%3E%3Cstop offset='55%25' stop-color='%23BC9972' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%23DBBE9A' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='600' fill='url(%23plaster)'/%3E%3Crect x='0' y='0' width='400' height='46' fill='%23A8845D' opacity='0.72'/%3E%3Cline x1='0' y1='46' x2='400' y2='46' stroke='%23E2C8A4' stroke-width='2.2' opacity='0.62'/%3E%3Cline x1='0' y1='52' x2='400' y2='52' stroke='%23825E3A' stroke-width='1.5' opacity='0.48'/%3E%3Crect x='0' y='46' width='24' height='458' fill='%23B08B62' opacity='0.6'/%3E%3Crect x='376' y='46' width='24' height='458' fill='%23B08B62' opacity='0.6'/%3E%3Cpath d='M92 430 L92 225 C92 175 135 148 164 134 C178 127 190 118 200 106 C210 118 222 127 236 134 C265 148 308 175 308 225 L308 430 Z' fill='url(%23niche)' stroke='%23E1C7A3' stroke-width='2.2' opacity='0.88'/%3E%3Cpath d='M108 422 L108 232 C108 188 144 164 170 152 C182 146 192 138 200 128 C208 138 218 146 230 152 C256 164 292 188 292 232 L292 422 Z' fill='none' stroke='%238B6640' stroke-width='1.6' opacity='0.48'/%3E%3Crect x='0' y='496' width='400' height='104' fill='%23AE8962' opacity='0.78'/%3E%3Cline x1='0' y1='496' x2='400' y2='496' stroke='%23E4CCA9' stroke-width='2.2' opacity='0.68'/%3E%3Crect x='34' y='514' width='332' height='58' fill='none' stroke='%23825E3A' stroke-width='1.5' opacity='0.45'/%3E%3Crect x='0' y='580' width='400' height='20' fill='%2387633E' opacity='0.62'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat-x;
+  background-size: 100% 100%, 400px 100%;
+}
+
+.corridor-wall-surface-right {
+  background-color: #C9A982;
+  background-image:
+    linear-gradient(
+      to left,
+      rgba(248, 232, 206, 0.1) 0%,
+      rgba(164, 126, 82, 0.14) 55%,
+      rgba(78, 52, 26, 0.34) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='plasterR' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23BC9870'/%3E%3Cstop offset='18%25' stop-color='%23C9A982'/%3E%3Cstop offset='78%25' stop-color='%23C5A37B'/%3E%3Cstop offset='100%25' stop-color='%23AE8A62'/%3E%3C/linearGradient%3E%3ClinearGradient id='nicheR' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%239C7750' stop-opacity='0.78'/%3E%3Cstop offset='55%25' stop-color='%23BC9972' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%23DBBE9A' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='600' fill='url(%23plasterR)'/%3E%3Crect x='0' y='0' width='400' height='46' fill='%23A8845D' opacity='0.72'/%3E%3Cline x1='0' y1='46' x2='400' y2='46' stroke='%23E2C8A4' stroke-width='2.2' opacity='0.62'/%3E%3Cline x1='0' y1='52' x2='400' y2='52' stroke='%23825E3A' stroke-width='1.5' opacity='0.48'/%3E%3Crect x='0' y='46' width='24' height='458' fill='%23B08B62' opacity='0.6'/%3E%3Crect x='376' y='46' width='24' height='458' fill='%23B08B62' opacity='0.6'/%3E%3Cpath d='M92 430 L92 225 C92 175 135 148 164 134 C178 127 190 118 200 106 C210 118 222 127 236 134 C265 148 308 175 308 225 L308 430 Z' fill='url(%23nicheR)' stroke='%23E1C7A3' stroke-width='2.2' opacity='0.88'/%3E%3Cpath d='M108 422 L108 232 C108 188 144 164 170 152 C182 146 192 138 200 128 C208 138 218 146 230 152 C256 164 292 188 292 232 L292 422 Z' fill='none' stroke='%238B6640' stroke-width='1.6' opacity='0.48'/%3E%3Crect x='0' y='496' width='400' height='104' fill='%23AE8962' opacity='0.78'/%3E%3Cline x1='0' y1='496' x2='400' y2='496' stroke='%23E4CCA9' stroke-width='2.2' opacity='0.68'/%3E%3Crect x='34' y='514' width='332' height='58' fill='none' stroke='%23825E3A' stroke-width='1.5' opacity='0.45'/%3E%3Crect x='0' y='580' width='400' height='20' fill='%2387633E' opacity='0.62'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat-x;
+  background-size: 100% 100%, 400px 100%;
+}
+
+/* Warm shaded carved sandstone coffered ceiling (#C8A882 -> #A8865F) with 400px transverse architectural ribs */
+.corridor-ceiling-surface {
+  background-color: #BA9871;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(255, 245, 224, 0.14) 0%,
+      rgba(130, 96, 58, 0.16) 55%,
+      rgba(74, 48, 22, 0.36) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='400' viewBox='0 0 480 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='coffer' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23A8865F'/%3E%3Cstop offset='50%25' stop-color='%23C8A882'/%3E%3Cstop offset='100%25' stop-color='%23B28E66'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='480' height='400' fill='url(%23coffer)'/%3E%3Crect x='0' y='0' width='480' height='30' fill='%238F6B46' opacity='0.82'/%3E%3Cline x1='0' y1='30' x2='480' y2='30' stroke='%23E3C8A0' stroke-width='2.5' opacity='0.78'/%3E%3Crect x='0' y='374' width='480' height='26' fill='%238F6B46' opacity='0.78'/%3E%3Crect x='44' y='58' width='392' height='286' fill='%23A3805A' fill-opacity='0.48' stroke='%23DFC39B' stroke-width='2'/%3E%3Crect x='76' y='88' width='328' height='226' fill='%2399754E' fill-opacity='0.45' stroke='%23D6B88E' stroke-width='1.5'/%3E%3Ccircle cx='240' cy='201' r='36' fill='none' stroke='%23E2C69E' stroke-width='1.6' opacity='0.65'/%3E%3Ccircle cx='240' cy='201' r='12' fill='%23DFC298' opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat-y;
+  background-size: 100% 100%, 100% 400px;
+}
+
+/* Warm cream-sandstone palace flagstones (#EDE0C8 / #DFC9A6) with pillar contact shadows along left/right edges */
+.corridor-floor-surface {
+  background-color: #E7D6B8;
+  background-image:
+    /* Warm contact shadow grounding pillar bases along left & right edges */
+    linear-gradient(
+      to right,
+      rgba(86, 56, 26, 0.58) 0%,
+      rgba(126, 88, 48, 0.34) 11%,
+      rgba(248, 238, 218, 0.14) 24%,
+      rgba(255, 250, 238, 0.44) 50%,
+      rgba(248, 238, 218, 0.14) 76%,
+      rgba(126, 88, 48, 0.34) 89%,
+      rgba(86, 56, 26, 0.58) 100%
+    ),
+    repeating-linear-gradient(
+      to top,
+      rgba(154, 114, 68, 0.36) 0px,
+      rgba(154, 114, 68, 0.24) 84px,
+      rgba(255, 249, 234, 0.62) 168px,
+      rgba(255, 249, 234, 0.66) 272px,
+      rgba(154, 114, 68, 0.36) 400px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='%23B5946B' stroke-width='1.1' opacity='0.34'%3E%3Crect x='0' y='0' width='120' height='100'/%3E%3Crect x='120' y='0' width='120' height='100'/%3E%3Crect x='60' y='100' width='120' height='100'/%3E%3Cline x1='0' y1='100' x2='240' y2='100'/%3E%3Cline x1='0' y1='200' x2='240' y2='200'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(
+      to top,
+      #DFC9A6 0%,
+      #EDE0C8 56%,
+      #F5EFE4 100%
+    );
+  background-repeat: no-repeat, repeat-y, repeat, no-repeat;
+  background-size: 100% 100%, 100% 400px, 160px 133px, 100% 100%;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 80%,
+    transparent 100%
+  );
+}
+
+/* Subtle warm interior depth vignette inside the sandstone tunnel that fades out into the sunlit courtyard */
+.corridor-depth-vignette {
+  background: radial-gradient(
+    ellipse 68% 72% at 50% 50%,
+    rgba(255, 248, 232, 0) 42%,
+    rgba(138, 96, 52, 0.16) 76%,
+    rgba(78, 48, 22, 0.34) 100%
+  );
+}
+
+/* Warm golden palace light pouring through the swinging wooden doorway */
+.doorway-warm-light {
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 54%,
+    rgba(255, 244, 214, 0.92) 0%,
+    rgba(246, 222, 166, 0.48) 46%,
+    rgba(245, 239, 228, 0) 78%
+  );
+}
+
+.panorama-seam-left {
+  -webkit-mask-image: linear-gradient(to right, #000000 0%, #000000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, #000000 0%, #000000 92%, transparent 100%);
+}
+
+.panorama-seam-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000000 8%, #000000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000000 8%, #000000 100%);
+}
+
+.brass-seal-gradient {
+  background: radial-gradient(
+    circle at 32% 26%,
+    #f6e3a8 0%,
+    #d4b054 42%,
+    #a87e28 82%,
+    #7a5714 100%
+  );
+}
+
+@keyframes garland-sway-left {
+  0%, 100% {
+    transform: rotate(-1.3deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes garland-sway-right {
+  0%, 100% {
+    transform: rotate(1.2deg);
+  }
+  50% {
+    transform: rotate(-1.4deg);
+  }
+}
+
+.animate-sway-left {
+  animation: garland-sway-left 6.5s ease-in-out infinite;
+  transform-origin: top left;
+}
+
+.animate-sway-right {
+  animation: garland-sway-right 7.5s ease-in-out infinite;
+  transform-origin: top right;
+}
+
+@keyframes editorial-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(200, 162, 74, 0.18);
+    border-color: rgba(200, 162, 74, 0.75);
+  }
+  50% {
+    transform: scale(1.025);
+    box-shadow: 0 0 26px 2px rgba(200, 162, 74, 0.34);
+    border-color: rgba(246, 227, 168, 0.98);
+  }
+}
+
+.animate-editorial-breathe {
+  animation: editorial-breathe 3.4s ease-in-out infinite;
+}
+
+/* =========================================================================
+   ROYAL CEREMONY ARCH SHOWCASE BACKDROPS & AMBIENT ANIMATIONS
+   ========================================================================= */
+
+/* Scene 1 — Haldi: Warm sunlit turmeric-yellow subtle floral damask (#F5E39B -> #FAF0C5) */
+.ceremony-bg-haldi {
+  background-color: #F5E39B;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='%23FFFDF2' fill-opacity='0.24' stroke='%23C6962C' stroke-width='0.65' stroke-opacity='0.14'%3E%3Cpath d='M56 12 C66 26 78 30 56 48 C34 30 46 26 56 12 Z'/%3E%3Cpath d='M56 100 C66 86 78 82 56 64 C34 82 46 86 56 100 Z'/%3E%3Cpath d='M12 56 C26 46 30 34 48 56 C30 78 26 66 12 56 Z'/%3E%3Cpath d='M100 56 C86 46 82 34 64 56 C82 78 86 66 100 56 Z'/%3E%3Ccircle cx='56' cy='56' r='5'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 84% 58% at 50% 42%, rgba(255, 252, 232, 0.72) 0%, rgba(250, 240, 197, 0.5) 55%, rgba(242, 220, 138, 0.78) 100%),
+    linear-gradient(180deg, #F5E39B 0%, #FAF0C5 46%, #F3DF90 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 112px 112px, 100% 100%, 100% 100%;
+}
+
+/* Scene 2 — Bale Sastra: Luminous pastel sky (#87C7EE -> #D7F0FA) with morning mist */
+.ceremony-bg-bale {
+  background-color: #87C7EE;
+  background-image:
+    radial-gradient(ellipse 90% 46% at 50% 24%, rgba(255, 255, 255, 0.42) 0%, rgba(215, 240, 250, 0.35) 52%, transparent 82%),
+    radial-gradient(ellipse 95% 40% at 50% 88%, rgba(226, 245, 252, 0.72) 0%, transparent 72%),
+    linear-gradient(180deg, #74BCE9 0%, #87C7EE 28%, #B2DEF6 64%, #D7F0FA 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Scene 3 — Muhurtham: Deep royal midnight-indigo damask (#19346B -> #0E2048) */
+.ceremony-bg-muhurtham {
+  background-color: #122755;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116' viewBox='0 0 116 116'%3E%3Cg fill='none' stroke='%235B7EC2' stroke-width='1.05' opacity='0.22'%3E%3Cpath d='M58 10 C70 26 82 32 58 50 C34 32 46 26 58 10 Z'/%3E%3Cpath d='M58 106 C70 90 82 84 58 66 C34 84 46 90 58 106 Z'/%3E%3Cpath d='M10 58 C26 46 32 34 50 58 C32 82 26 70 10 58 Z'/%3E%3Cpath d='M106 58 C90 46 84 34 66 58 C84 82 90 70 106 58 Z'/%3E%3Ccircle cx='58' cy='58' r='5'/%3E%3Cpath d='M0 0 L16 16 M116 0 L100 16 M0 116 L16 100 M116 116 L100 100' opacity='0.6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 76% 52% at 50% 34%, rgba(44, 82, 158, 0.56) 0%, rgba(25, 52, 107, 0.72) 55%, rgba(14, 32, 72, 0.96) 100%),
+    linear-gradient(180deg, #19346B 0%, #152C5C 52%, #0E2048 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 116px 116px, 100% 100%, 100% 100%;
+}
+
+/* Warm golden candlelight glow halos behind Muhurtham lanterns */
+.lantern-glow-halo {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 224, 140, 0.72) 0%,
+    rgba(246, 156, 56, 0.34) 42%,
+    rgba(214, 92, 32, 0.1) 70%,
+    transparent 100%
+  );
+}
+
+/* Soft drifting ethereal mist wash for midnight Muhurtham */
+.midnight-mist-band {
+  background: radial-gradient(
+    ellipse 64% 48% at 50% 50%,
+    rgba(218, 232, 255, 0.22) 0%,
+    rgba(196, 214, 248, 0.1) 48%,
+    transparent 100%
+  );
+}
+
+/* Realistic drifting translucent white sky clouds for Bale Sastra */
+.morning-cloud-puff {
+  background:
+    radial-gradient(ellipse 42% 38% at 32% 58%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.52) 48%, transparent 78%),
+    radial-gradient(ellipse 46% 44% at 56% 48%, rgba(255, 255, 255, 0.95) 0%, rgba(244, 251, 255, 0.58) 52%, transparent 80%),
+    radial-gradient(ellipse 36% 32% at 74% 60%, rgba(255, 255, 255, 0.85) 0%, rgba(240, 249, 255, 0.4) 50%, transparent 78%);
+}
+
+@keyframes toran-pendulum {
+  0%, 100% {
+    transform: rotate(-1.55deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.55deg) translateY(2px);
+  }
+}
+
+@keyframes lantern-pendulum {
+  0%, 100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes foliage-breeze {
+  0%, 100% {
+    transform: rotate(-0.95deg) scale(1);
+  }
+  50% {
+    transform: rotate(0.95deg) scale(1.018);
+  }
+}
+
+@keyframes cloud-drift-slow {
+  0% {
+    transform: translateX(-28%);
+  }
+  50% {
+    transform: translateX(26%);
+  }
+  100% {
+    transform: translateX(-28%);
+  }
+}
+
+@keyframes cloud-drift-alt {
+  0% {
+    transform: translateX(24%);
+  }
+  50% {
+    transform: translateX(-24%);
+  }
+  100% {
+    transform: translateX(24%);
+  }
+}
+
+@keyframes bird-glide {
+  0% {
+    transform: translate3d(-60px, 12px, 0) scale(0.88);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  52% {
+    transform: translate3d(160px, -14px, 0) scale(1.04);
+    opacity: 0.86;
+  }
+  88% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(340px, -28px, 0) scale(0.86);
+    opacity: 0;
+  }
+}
+
+@keyframes mist-drift {
+  0%, 100% {
+    transform: translateX(-10%) scale(1);
+    opacity: 0.56;
+  }
+  50% {
+    transform: translateX(10%) scale(1.08);
+    opacity: 0.88;
+  }
+}
+
+@keyframes candle-flicker {
+  0%, 100% {
+    opacity: 0.74;
+    transform: scale(0.95);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  65% {
+    opacity: 0.82;
+    transform: scale(0.99);
+  }
+  85% {
+    opacity: 0.96;
+    transform: scale(1.06);
+  }
+}
+
+.animate-toran-pendulum {
+  animation: toran-pendulum 5.8s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-lantern-sway {
+  animation: lantern-pendulum 6.8s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-foliage-sway {
+  animation: foliage-breeze 6.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-cloud-drift-slow {
+  animation: cloud-drift-slow 24s ease-in-out infinite;
+}
+
+.animate-cloud-drift-alt {
+  animation: cloud-drift-alt 30s ease-in-out infinite;
+}
+
+.animate-bird-glide-1 {
+  animation: bird-glide 14s linear infinite;
+}
+
+.animate-bird-glide-2 {
+  animation: bird-glide 18s linear 4s infinite;
+}
+
+.animate-bird-glide-3 {
+  animation: bird-glide 21s linear 8.5s infinite;
+}
+
+.animate-mist-drift {
+  animation: mist-drift 13s ease-in-out infinite;
+}
+
+.animate-candle-flicker {
+  animation: candle-flicker 3.1s ease-in-out infinite;
+}
+
+.animate-candle-flicker-alt {
+  animation: candle-flicker 3.8s ease-in-out 1.1s infinite;
+}
+
+/* =========================================================================
+   GOLDEN-HOUR TEMPLE SAVE-THE-DATE CLARITY, LOCALIZED FIRELIGHT & TYPE
+   ========================================================================= */
+
+.temple-crisp-clarity {
+  filter: contrast(1.06) saturate(1.05);
+}
+
+.temple-parchment-text-shadow {
+  text-shadow:
+    0 1px 10px rgba(245, 239, 228, 0.92),
+    0 0 24px rgba(245, 239, 228, 0.68);
+}
+
+.temple-subtle-parchment-shadow {
+  text-shadow: 0 1px 8px rgba(245, 239, 228, 0.85);
+}
+
+.temple-small-caps {
+  font-variant-caps: small-caps;
+}
+
+/* Tight, strictly localized amber-orange glow over the small sacred Agni flame only */
+.agni-fire-glow {
+  background: radial-gradient(
+    ellipse 46% 52% at 50% 54%,
+    rgba(255, 214, 122, 0.82) 0%,
+    rgba(248, 148, 42, 0.45) 38%,
+    rgba(218, 86, 18, 0.14) 68%,
+    rgba(190, 64, 12, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Soft-feathered overlay patch for localized pendulum sway of the two brass bells */
+.temple-bell-patch {
+  -webkit-mask-image: radial-gradient(
+    ellipse 50% 50% at 50% 52%,
+    #000 54%,
+    rgba(0, 0, 0, 0.85) 72%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 50% 50% at 50% 52%,
+    #000 54%,
+    rgba(0, 0, 0, 0.85) 72%,
+    transparent 100%
+  );
+}
+
+/* Exact inverse-percentage crops aligning 1:1 with the full-bleed object-cover temple background */
+.temple-bell-crop-left {
+  width: 833.3333%;
+  height: 526.3158%;
+  max-width: none;
+  top: -13.1579%;
+  left: -91.6667%;
+}
+
+.temple-bell-crop-right {
+  width: 833.3333%;
+  height: 526.3158%;
+  max-width: none;
+  top: -13.1579%;
+  right: -91.6667%;
+}
+
+/* Subtle warm golden specular shimmer glint on the swaying brass bell */
+.temple-bell-shimmer {
+  background: radial-gradient(
+    ellipse 50% 42% at 50% 50%,
+    rgba(255, 240, 184, 0.85) 0%,
+    rgba(255, 200, 92, 0.38) 45%,
+    rgba(255, 168, 42, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Living organic Agni flame tongues (#FF6B00 saffron, #FFA726 amber, #FFE082 gold) */
+.agni-flame-saffron {
+  background: radial-gradient(
+    ellipse 52% 66% at 50% 72%,
+    rgba(255, 167, 38, 0.88) 0%,
+    rgba(255, 107, 0, 0.78) 44%,
+    rgba(230, 74, 0, 0.28) 74%,
+    rgba(255, 107, 0, 0) 100%
+  );
+  border-radius: 50% 50% 38% 38% / 76% 76% 24% 24%;
+  mix-blend-mode: screen;
+  filter: blur(2.5px);
+}
+
+.agni-flame-amber {
+  background: radial-gradient(
+    ellipse 50% 68% at 50% 74%,
+    rgba(255, 224, 130, 0.92) 0%,
+    rgba(255, 167, 38, 0.82) 46%,
+    rgba(255, 107, 0, 0.25) 78%,
+    rgba(255, 107, 0, 0) 100%
+  );
+  border-radius: 56% 44% 40% 40% / 78% 74% 26% 22%;
+  mix-blend-mode: screen;
+  filter: blur(1.8px);
+}
+
+.agni-flame-gold {
+  background: radial-gradient(
+    ellipse 48% 66% at 50% 76%,
+    rgba(255, 248, 214, 0.96) 0%,
+    rgba(255, 224, 130, 0.86) 44%,
+    rgba(255, 167, 38, 0.22) 78%,
+    rgba(255, 167, 38, 0) 100%
+  );
+  border-radius: 44% 56% 38% 38% / 74% 80% 20% 26%;
+  mix-blend-mode: screen;
+  filter: blur(1.2px);
+}
+
+/* Pulsing warm amber reflection on the wet stone floor directly below the Agni fire pit */
+.agni-stone-reflection {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 224, 130, 0.26) 0px,
+      rgba(255, 167, 38, 0.08) 4px,
+      rgba(255, 107, 0, 0.22) 8px,
+      transparent 13px
+    ),
+    radial-gradient(
+      ellipse 48% 54% at 50% 42%,
+      rgba(255, 214, 112, 0.72) 0%,
+      rgba(255, 152, 34, 0.44) 44%,
+      rgba(235, 92, 16, 0.14) 74%,
+      rgba(235, 92, 16, 0) 100%
+    );
+  mix-blend-mode: screen;
+  filter: blur(3px);
+}
+
+/* Pinpoint glowing aura strictly over each tiny carved pillar diya flame */
+.pillar-diya-glow {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 230, 152, 0.82) 0%,
+    rgba(248, 158, 52, 0.4) 40%,
+    rgba(216, 94, 24, 0) 76%
+  );
+  mix-blend-mode: screen;
+}
+
+@keyframes agni-fire-flicker {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  24% {
+    opacity: 0.58;
+    transform: scale(1.04);
+  }
+  48% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+  72% {
+    opacity: 0.62;
+    transform: scale(1.05);
+  }
+  88% {
+    opacity: 0.36;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes diya-soft-flicker {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  32% {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+  58% {
+    opacity: 0.42;
+    transform: scale(0.97);
+  }
+  82% {
+    opacity: 0.58;
+    transform: scale(1.04);
+  }
+}
+
+.animate-agni-flicker {
+  animation: agni-fire-flicker 3.2s ease-in-out infinite;
+}
+
+.animate-diya-flicker-a {
+  animation: diya-soft-flicker 2.9s ease-in-out infinite;
+}
+
+.animate-diya-flicker-b {
+  animation: diya-soft-flicker 3.5s ease-in-out 0.85s infinite;
+}
+
+/* =========================================================================
+   TRADITIONAL WEDDING BOOK / PATRIKA FLIPBOOK STYLES
+   ========================================================================= */
+
+/* Rich sunlit Antique Parchment paper surface (#F5E6CC to #EAD4AE) with subtle cotton paper grain */
+.patrika-paper-surface {
+  background-color: #F5E6CC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonPatrika' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonPatrika)' opacity='0.08'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 65% at 50% 25%, rgba(255, 248, 230, 0.45) 0%, transparent 75%),
+    linear-gradient(180deg, #F5E6CC 0%, #EFE0C2 50%, #EAD4AE 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 220px 220px, 100% 100%, 100% 100%;
+}
+
+/* Authentic antique bronze & vermilion ink blending onto handmade paper */
+.patrika-ink-filter {
+  mix-blend-mode: multiply;
+  filter: sepia(0.22) contrast(1.08) brightness(0.98);
+}
+
+/* Seamless feathered parchment patch covering the empty top-left box on Page 1 */
+.patrika-cover-patch {
+  background-color: #EFE0C2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='cottonPatch' x='0%25' y='0%25' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cottonPatch)' opacity='0.07'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #F1E2C4 0%, #EFE0C2 100%);
+  box-shadow: 0 0 10px 4px #EFE0C2;
+}
+
+/* Authentic letterpress multiply blending for Lord Ganesha woodcut emblem */
+.patrika-ganesha-ink {
+  mix-blend-mode: multiply;
+  filter: sepia(0.18) contrast(1.14) brightness(1.03);
+}
+
+/* Realistic vertical book-spine crease shadow along the left edge */
+.patrika-spine-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(64, 32, 12, 0.38) 0%,
+    rgba(90, 48, 18, 0.16) 3%,
+    rgba(255, 244, 220, 0.35) 5.5%,
+    rgba(90, 48, 18, 0.08) 9%,
+    transparent 15%
+  );
+}
+
+/* Outer page paper thickness and bevel shadow */
+.patrika-page-bevel {
+  box-shadow:
+    inset -1px 0 2px rgba(64, 32, 12, 0.2),
+    inset 0 1px 2px rgba(255, 248, 230, 0.4),
+    inset 0 -1px 2px rgba(64, 32, 12, 0.25);
+}
+
+/* Double gold hairline decorative frame inside each book page */
+.patrika-gold-border {
+  border: 1px solid rgba(198, 146, 58, 0.95);
+  outline: 1px solid rgba(198, 146, 58, 0.55);
+  outline-offset: -4px;
+}
+
+/* Subtle vertical fade mask for single-digit mechanical countdown reel slots */
+.countdown-reel-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 84%,
+    transparent 100%
+  );
+}
+
+/* Off-screen 1x1 hidden container for pre-initialized YouTube IFrame background music */
+.yt-hidden-audio-host {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   WATERCOLOR TEMPLE & TREES FOOTER — MASKED FOLIAGE SWAY & GOLDEN FIREFLIES
+   ========================================================================= */
+
+@keyframes footer-banana-sway {
+  0% {
+    transform: skewX(-1.8deg) translateX(-3px);
+  }
+  100% {
+    transform: skewX(1.8deg) translateX(3px);
+  }
+}
+
+@keyframes footer-palm-sway {
+  0% {
+    transform: skewX(1.5deg) translateX(2.5px);
+  }
+  100% {
+    transform: skewX(-1.5deg) translateX(-2.5px);
+  }
+}
+
+@keyframes footer-firefly-drift-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(0.85);
+    opacity: 0.25;
+  }
+  30% {
+    transform: translate3d(9px, -11px, 0) scale(1.15);
+    opacity: 0.92;
+  }
+  65% {
+    transform: translate3d(-6px, -17px, 0) scale(0.95);
+    opacity: 0.55;
+  }
+  85% {
+    transform: translate3d(-11px, -6px, 0) scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes footer-firefly-drift-b {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(0.9);
+    opacity: 0.3;
+  }
+  35% {
+    transform: translate3d(-10px, -9px, 0) scale(1.2);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate3d(7px, -15px, 0) scale(0.88);
+    opacity: 0.45;
+  }
+}
+
+/* Feathered masks isolate ONLY the lower tree/foliage zone while stone temples above stay rock-solid */
+.footer-foliage-left {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, transparent 32%, black 52%, black 100%),
+    linear-gradient(to right, black 0%, black 54%, transparent 68%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, transparent 32%, black 52%, black 100%),
+    linear-gradient(to right, black 0%, black 54%, transparent 68%);
+  mask-composite: intersect;
+  transform-origin: 25% 100%;
+  animation: footer-banana-sway 5.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.footer-foliage-right {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, transparent 32%, black 52%, black 100%),
+    linear-gradient(to right, transparent 42%, black 56%, black 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, transparent 32%, black 52%, black 100%),
+    linear-gradient(to right, transparent 42%, black 56%, black 100%);
+  mask-composite: intersect;
+  transform-origin: 78% 100%;
+  animation: footer-palm-sway 6.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.footer-firefly {
+  border-radius: 9999px;
+  background-color: #FFF0B3;
+  box-shadow:
+    0 0 6px 2px rgba(255, 214, 102, 0.78),
+    0 0 12px 3px rgba(246, 174, 52, 0.36);
+}
+
+.animate-firefly-1 {
+  animation: footer-firefly-drift-a 6.4s ease-in-out infinite;
+}
+
+.animate-firefly-2 {
+  animation: footer-firefly-drift-b 7.8s ease-in-out 1.2s infinite;
+}
+
+.animate-firefly-3 {
+  animation: footer-firefly-drift-a 5.9s ease-in-out 2.6s infinite;
+}
+
+.animate-firefly-4 {
+  animation: footer-firefly-drift-b 8.2s ease-in-out 0.7s infinite;
+}
+
+.animate-firefly-5 {
+  animation: footer-firefly-drift-a 7.1s ease-in-out 3.4s infinite;
+}
+
+.animate-firefly-6 {
+  animation: footer-firefly-drift-b 6.6s ease-in-out 1.9s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-editorial-breathe,
+  .animate-sway-left,
+  .animate-sway-right,
+  .animate-toran-pendulum,
+  .animate-lantern-sway,
+  .animate-foliage-sway,
+  .animate-cloud-drift-slow,
+  .animate-cloud-drift-alt,
+  .animate-bird-glide-1,
+  .animate-bird-glide-2,
+  .animate-bird-glide-3,
+  .animate-mist-drift,
+  .animate-candle-flicker,
+  .animate-candle-flicker-alt,
+  .animate-agni-flicker,
+  .animate-diya-flicker-a,
+  .animate-diya-flicker-b,
+  .animate-diya-flicker-c,
+  .footer-foliage-left,
+  .footer-foliage-right,
+  .animate-firefly-1,
+  .animate-firefly-2,
+  .animate-firefly-3,
+  .animate-firefly-4,
+  .animate-firefly-5,
+  .animate-firefly-6 {
+    animation: none;
+  }
+}

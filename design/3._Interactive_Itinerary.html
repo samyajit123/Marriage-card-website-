@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samyajit &amp; Ananya — Interactive Itinerary</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c48059f02ac24d89===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'terracotta-maroon': '#7B2C24',
+        'forest-green': '#2C422B',
+        'warm-ivory': '#FAF6EE',
+        'antique-gold': '#D4AF37',
+        'soft-parchment': '#F4F0E8',
+        'primary': '#7B2C24',
+        'on-primary': '#FAF6EE',
+        'primary-container': '#5E1611',
+        'on-primary-container': '#FAF6EE',
+        'secondary': '#D4AF37',
+        'on-secondary': '#241A00',
+        'tertiary': '#2C422B',
+        'on-tertiary': '#FAF6EE',
+        'surface': '#FAF6EE',
+        'on-surface': '#271816',
+        'on-surface-variant': '#554240',
+        'surface-container-low': '#F4F0E8',
+        'surface-container': '#E6E2DA',
+        'outline': '#88726F',
+        'outline-variant': '#C9C6BF',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'script': ['"Great Vibes"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'script-lg': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'script-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '2px', fontWeight: '700' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Great+Vibes&amp;family=Lato:wght@300;400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .paper-texture-ivory {
+      background-image: radial-gradient(rgba(123, 44, 36, 0.04) 1px, transparent 0), radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <main class="min-h-screen w-full max-w-md mx-auto bg-surface paper-texture-ivory flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-lg border-x border-outline-variant/40">
+
+    <!-- Section Header -->
+    <header class="flex flex-col items-center text-center gap-gutter-xs">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">CELEBRATION SCHEDULE</span>
+      <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface uppercase">THE ITINERARY</h1>
+    </header>
+
+    <!-- Top horizontal segmented pill tabs: 16 DEC | 17 DEC | 18 DEC -->
+    <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full flex flex-col gap-gutter-lg">
+      <div role="tablist" aria-label="Wedding celebration dates" class="grid grid-cols-3 rounded-full bg-surface-container-low border border-secondary p-gutter-xs">
+        <button role="tab" id="tab-16-dec" aria-selected="false" aria-controls="panel-16-dec" tabindex="-1" class="tab-btn rounded-full text-on-surface py-gutter-sm px-gutter-sm font-label text-label-lg uppercase transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span data-design-text-token="label-lg">16 DEC</span>
+        </button>
+        <button role="tab" id="tab-17-dec" aria-selected="false" aria-controls="panel-17-dec" tabindex="-1" class="tab-btn rounded-full text-on-surface py-gutter-sm px-gutter-sm font-label text-label-lg uppercase transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span data-design-text-token="label-lg">17 DEC</span>
+        </button>
+        <button role="tab" id="tab-18-dec" aria-selected="true" aria-controls="panel-18-dec" tabindex="0" class="tab-btn rounded-full bg-primary text-on-primary py-gutter-sm px-gutter-sm font-label text-label-lg uppercase transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span data-design-text-token="label-lg">18 DEC</span>
+        </button>
+      </div>
+
+      <!-- Panel: 16 DEC (Haldi & Mehendi) -->
+      <div role="tabpanel" id="panel-16-dec" aria-labelledby="tab-16-dec" tabindex="0" hidden class="flex flex-col items-center gap-gutter-lg">
+        <div class="grid grid-cols-4 gap-gutter-sm w-full" aria-label="2x4 grid of floral arched alcoves">
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive white lotus motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive jasmine garland motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive floral motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive lotus alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive floral motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive lotus motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive jasmine motif" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive lotus alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+        </div>
+        <div class="flex flex-col items-center text-center gap-gutter-sm">
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase tracking-widest text-on-surface">HALDI &amp; MEHENDI</h2>
+          <p data-design-text-token="script-md" class="font-script text-script-md text-primary text-pretty">Turmeric, henna, and sunlit courtyard songs</p>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase text-on-surface-variant">11:00 AM ONWARDS</span>
+        </div>
+      </div>
+
+      <!-- Panel: 17 DEC (Sangeet) -->
+      <div role="tabpanel" id="panel-17-dec" aria-labelledby="tab-17-dec" tabindex="0" hidden class="flex flex-col items-center gap-gutter-lg">
+        <div class="grid grid-cols-4 gap-gutter-sm w-full" aria-label="2x4 grid of glowing brass diya alcoves">
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+        </div>
+        <div class="flex flex-col items-center text-center gap-gutter-sm">
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase tracking-widest text-on-surface">SANGEET NIGHT</h2>
+          <p data-design-text-token="script-md" class="font-script text-script-md text-primary text-pretty">An evening of classical ragas &amp; joyful dance</p>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase text-on-surface-variant">7:00 PM ONWARDS</span>
+        </div>
+      </div>
+
+      <!-- Panel: 18 DEC (Muhurtham - Active) -->
+      <div role="tabpanel" id="panel-18-dec" aria-labelledby="tab-18-dec" tabindex="0" class="flex flex-col items-center gap-gutter-lg">
+        <!-- 2x4 grid of arched alcoves -->
+        <div class="grid grid-cols-4 gap-gutter-sm w-full" aria-label="2x4 grid of ceremonial arched alcoves">
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive white lotus in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive white lotus in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive white lotus in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD5W9unyPVkkbZ-G4DqYqPYFQh91ABee_K2xKysGN-VBw137YFO_jJx7VBcbfPjWSlSoV_ZlYIWFj7k71hiPNluJ_ue-CK7fOiwen9P9-vrpnV_ccKNCCJV18QkxCZcMYdPX9tkEDmMrr8BAMt9XeML71n8w51GdZ6PMEh14alUedUysm4q27_sM1gqrdbUCsVc2twPLW9UUlXv-PYPWxbyt7dxubUMRPsHcZeClZlLeA8edLPi8UqlfBZC4g" alt="Glowing brass diya in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="bfe1b71514b2ac4e===../../images/brass_diya_alcove.jpg"></div>
+          <div class="aspect-square rounded-t-full border border-secondary/70 bg-surface-container-low overflow-hidden p-gutter-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCB7MQSGRQiDeDkbZxuGEVpDOwRfGDhx1b6zsiVCH8wEIm0j2tdksXbhwVjLTneAW6mnZqrTG5DLOHWpDZA8dwy3Mb93R86q651Io_11BY1HJXfqaUOw_2xexX2rJqvN7a0H_hEB2M9bkV0S16fXmvebQBOzxdJE5l0wV8B1xs23ci3O2dbssoI5UCtUAtL13UpYBFJBBKhKLXPQ91_XlcQZDIHLlSgeo0vl2BGV9OSpt6SMyp0P2jIOoDB7txT" alt="Festive white lotus in alcove" class="w-full h-full object-cover rounded-t-full" data-stitch-original-src="72d11755f45d64aa===../../images/floral_lotus_alcove.jpg"></div>
+        </div>
+
+        <div class="flex flex-col items-center text-center gap-gutter-sm">
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase tracking-widest text-on-surface">MUHURTHAM</h2>
+          <p data-design-text-token="script-md" class="font-script text-script-md text-primary text-pretty">
+            Beneath sacred chants, two souls unite as one
+          </p>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase text-on-surface-variant">9:30 AM ONWARDS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive "click for attire ↑" trigger -->
+    <footer class="flex flex-col items-center pt-gutter-md border-t border-outline-variant/60">
+      <button type="button" onclick="window.location.href=&#39;../attire-guide/AttireGuideOverlay.html&#39;" class="inline-flex items-center gap-gutter-xs rounded-full border border-secondary bg-surface-container-low px-gutter-lg py-gutter-sm text-primary hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">click for attire ↑</span>
+      </button>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[role="tab"]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('bg-primary', 'text-on-primary');
+            t.classList.add('text-on-surface');
+          });
+          panels.forEach(function (p) {
+            p.setAttribute('hidden', '');
+          });
+
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('bg-primary', 'text-on-primary');
+          tab.classList.remove('text-on-surface');
+
+          const targetId = tab.getAttribute('aria-controls');
+          const targetPanel = document.getElementById(targetId);
+          if (targetPanel) targetPanel.removeAttribute('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
