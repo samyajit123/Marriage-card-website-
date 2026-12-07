@@ -86,15 +86,22 @@ export default function App() {
     };
   }, [phase]);
 
-  // Enable subtle CSS scroll-snapping (snap-y snap-proximity) ONLY after the auto-tour completes or is cancelled manually
+  // Disable CSS scroll-snap & smooth scroll during active auto-tour; enable snap-y snap-proximity ONLY after tour completes or manual override
   useEffect(() => {
     const html = document.documentElement;
-    if (phase === 'arrived' && !tourActive) {
-      html.classList.add('scroll-snap-frames');
-    } else {
+    if (tourActive) {
+      html.classList.add('tour-scrolling');
       html.classList.remove('scroll-snap-frames');
+    } else {
+      html.classList.remove('tour-scrolling');
+      if (phase === 'arrived') {
+        html.classList.add('scroll-snap-frames');
+      } else {
+        html.classList.remove('scroll-snap-frames');
+      }
     }
     return () => {
+      html.classList.remove('tour-scrolling');
       html.classList.remove('scroll-snap-frames');
     };
   }, [phase, tourActive]);
@@ -125,10 +132,8 @@ export default function App() {
     let resolvePendingScroll: ((ok: boolean) => void) | null = null;
 
     setTourActive(true);
-
-    const restoreScrollBehavior = () => {
-      document.documentElement.style.scrollBehavior = '';
-    };
+    document.documentElement.classList.add('tour-scrolling');
+    document.documentElement.classList.remove('scroll-snap-frames');
 
     const cancelTour = () => {
       if (cancelled) return;
@@ -154,7 +159,6 @@ export default function App() {
         fn(false);
       }
 
-      restoreScrollBehavior();
       removeOverrideGuards();
     };
 
@@ -204,6 +208,7 @@ export default function App() {
       ref: React.RefObject<HTMLElement | null>,
       durationMs = 1000
     ): Promise<boolean> => {
+      // Compute startScrollTop and targetOffsetTop ONCE before entering requestAnimationFrame (zero layout thrashing)
       const targetY = getExactFrameOffsetTop(ref.current);
       if (cancelled || targetY === null) return Promise.resolve(!cancelled);
 
@@ -219,21 +224,17 @@ export default function App() {
       ).matches;
 
       if (prefersReducedMotion) {
-        document.documentElement.style.scrollBehavior = 'auto';
-        window.scrollTo(0, targetY);
-        restoreScrollBehavior();
+        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
         return Promise.resolve(true);
       }
 
       return new Promise((resolve) => {
         resolvePendingScroll = resolve;
         const startTime = performance.now();
-        document.documentElement.style.scrollBehavior = 'auto';
 
         const step = (now: number) => {
           if (cancelled) {
             rafId = 0;
-            restoreScrollBehavior();
             if (resolvePendingScroll) {
               const fn = resolvePendingScroll;
               resolvePendingScroll = null;
@@ -244,14 +245,13 @@ export default function App() {
 
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / durationMs);
-          const eased = easeInOutCubic(progress);
-          window.scrollTo(0, startY + distance * eased);
+          const nextY = startY + distance * easeInOutCubic(progress);
+          window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
 
           if (progress < 1) {
             rafId = window.requestAnimationFrame(step);
           } else {
             rafId = 0;
-            restoreScrollBehavior();
             if (resolvePendingScroll) {
               const fn = resolvePendingScroll;
               resolvePendingScroll = null;
@@ -269,8 +269,8 @@ export default function App() {
       setPatrikaPage(0);
       setActiveCeremonyId('24-dec');
 
-      // FRAME 1 — Temple Save-the-Date Hero: 2.6s Om-to-Ganesha & ink-sweep reveal + 4.5s admire hold
-      if (!(await wait(7100))) return;
+      // FRAME 1 — Royal Palace Archway Hero: 3.5s calligraphy & archway choreography + 4.5s admire hold
+      if (!(await wait(8000))) return;
 
       // FRAME 2 — Unified Garlands, || ಓಂ ಗಣೇಶಾಯ ನಮಃ || & Parents' Invitation: Scroll (1.1s) -> Hold 4.5s
       if (!(await smoothScrollToFrame(frame2Ref, 1100))) return;

@@ -149,14 +149,25 @@ export function FallingPetalsCanvas({
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
+    const isMobileViewport = window.innerWidth < 768;
+    const effectivePetalCount = isMobileViewport
+      ? Math.min(petalCount, 5)
+      : petalCount;
+    const effectiveSparkleCount = isMobileViewport
+      ? Math.min(sparkleCount, 10)
+      : sparkleCount;
+
     let width = canvas.clientWidth || window.innerWidth;
     let height = canvas.clientHeight || window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.5 : 2);
 
     const resize = () => {
       width = canvas.clientWidth || window.innerWidth;
       height = canvas.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(
+        window.devicePixelRatio || 1,
+        window.innerWidth < 768 ? 1.5 : 2
+      );
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -165,11 +176,12 @@ export function FallingPetalsCanvas({
     resize();
     window.addEventListener('resize', resize);
 
-    const petals: Petal[] = Array.from({ length: petalCount }, () =>
+    const petals: Petal[] = Array.from({ length: effectivePetalCount }, () =>
       createPetal(width, height, false)
     );
-    const fireflies: Firefly[] = Array.from({ length: sparkleCount }, () =>
-      createFirefly(width, height)
+    const fireflies: Firefly[] = Array.from(
+      { length: effectiveSparkleCount },
+      () => createFirefly(width, height)
     );
 
     if (prefersReducedMotion) {

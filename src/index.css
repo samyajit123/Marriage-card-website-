@@ -44,7 +44,8 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
     font-family: var(--font-body);
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -52,6 +53,11 @@
 
   html.scroll-snap-frames {
     scroll-snap-type: y proximity;
+  }
+
+  html.tour-scrolling {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
   }
 
   html::-webkit-scrollbar,
@@ -698,7 +704,7 @@
   font-variant-caps: small-caps;
 }
 
-/* Serene 30s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
+/* Serene 32s continuous rotation for the outer antique-gold Ganesha lotus mandala halo */
 @keyframes mandala-slow-spin {
   from {
     transform: rotate(0deg);
@@ -709,7 +715,7 @@
 }
 
 .animate-mandala-spin {
-  animation: mandala-slow-spin 30s linear infinite;
+  animation: mandala-slow-spin 32s linear infinite;
 }
 
 /* Soft warm golden sun-aura pulse behind the Ganesha crest */
@@ -748,6 +754,14 @@
   }
 }
 
+/* GPU-composited layer promotion helper for 60fps mobile entry & 3D transforms */
+.gpu-layer {
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 .temple-gold-sheen-text {
   background-image: linear-gradient(
     110deg,
@@ -764,7 +778,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 10px rgba(245, 239, 228, 0.92));
   animation: temple-gold-sheen 3.5s ease-in-out infinite;
 }
 
@@ -783,8 +796,291 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 8px rgba(245, 239, 228, 0.9));
   animation: temple-gold-sheen 3.5s ease-in-out 0.35s infinite;
+}
+
+/* Pure CSS GPU-composited Hero particles (rising golden embers + drifting upper-arch petals) */
+@keyframes hero-ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale3d(0.75, 0.75, 1);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.92;
+  }
+  52% {
+    transform: translate3d(var(--ember-dx, 10px), calc(var(--ember-rise, -46dvh) * 0.52), 0) scale3d(1.08, 1.08, 1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--ember-dx, 10px) * -0.7), var(--ember-rise, -46dvh), 0) scale3d(0.55, 0.55, 1);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-petal-drift-lr {
+  0% {
+    transform: translate3d(-8vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.76;
+  }
+  55% {
+    transform: translate3d(52vw, 7dvh, 0) rotate(135deg);
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(108vw, 15dvh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-petal-drift-rl {
+  0% {
+    transform: translate3d(108vw, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.76;
+  }
+  55% {
+    transform: translate3d(48vw, 8dvh, 0) rotate(-135deg);
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-8vw, 16dvh, 0) rotate(-260deg);
+    opacity: 0;
+  }
+}
+
+.hero-ember-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 248, 214, 0.98) 0%,
+    rgba(248, 180, 62, 0.85) 45%,
+    rgba(224, 114, 24, 0) 100%
+  );
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  animation: hero-ember-rise var(--ember-dur, 4.6s) linear var(--ember-delay, 0s) infinite;
+}
+
+.hero-petal-el {
+  position: absolute;
+  border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.hero-petal-marigold {
+  background: radial-gradient(
+    ellipse at 35% 35%,
+    rgba(255, 224, 128, 0.95) 0%,
+    rgba(240, 162, 46, 0.86) 60%,
+    rgba(208, 108, 24, 0.65) 100%
+  );
+}
+
+.hero-petal-rose {
+  background: radial-gradient(
+    ellipse at 35% 35%,
+    rgba(252, 214, 216, 0.95) 0%,
+    rgba(226, 134, 142, 0.86) 60%,
+    rgba(184, 84, 96, 0.65) 100%
+  );
+}
+
+.animate-hero-petal-lr {
+  animation: hero-petal-drift-lr var(--petal-dur, 12s) linear var(--petal-delay, 0s) infinite;
+}
+
+.animate-hero-petal-rl {
+  animation: hero-petal-drift-rl var(--petal-dur, 13s) linear var(--petal-delay, 0s) infinite;
+}
+
+/* Pure CSS GPU-composited Hero bell pendulums (-3.5deg <-> 3.5deg), Ganesha aura pulse, hummingbirds & rose petals */
+@keyframes hero-bell-swing-left {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3.5deg);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(3.5deg);
+  }
+}
+
+@keyframes hero-bell-swing-right {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(3.5deg);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(-3.5deg);
+  }
+}
+
+@keyframes hero-hummingbird-left {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(-3deg);
+  }
+  28% {
+    transform: translate3d(18px, -10px, 0) rotate(2deg);
+  }
+  55% {
+    transform: translate3d(28px, 4px, 0) rotate(-1deg);
+  }
+  80% {
+    transform: translate3d(10px, 8px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes hero-hummingbird-right {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(3deg);
+  }
+  30% {
+    transform: translate3d(-20px, -8px, 0) rotate(-2deg);
+  }
+  58% {
+    transform: translate3d(-28px, 5px, 0) rotate(1.5deg);
+  }
+  82% {
+    transform: translate3d(-10px, 9px, 0) rotate(4deg);
+  }
+}
+
+@keyframes hero-hummingbird-wing {
+  0%, 100% {
+    transform: rotate(-18deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(22deg) scaleY(0.56);
+  }
+}
+
+@keyframes hero-sun-aura-pulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale3d(0.92, 0.92, 1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale3d(1.12, 1.12, 1);
+    opacity: 0.86;
+  }
+}
+
+@keyframes hero-flame-dance-a {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale3d(1.03, 0.93, 1);
+    opacity: 0.7;
+  }
+  33% {
+    transform: translate3d(-50%, 0, 0) scale3d(0.95, 1.12, 1);
+    opacity: 0.92;
+  }
+  66% {
+    transform: translate3d(-50%, 0, 0) scale3d(1.01, 0.98, 1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes hero-flame-dance-b {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale3d(0.96, 1.08, 1);
+    opacity: 0.76;
+  }
+  40% {
+    transform: translate3d(-50%, 0, 0) scale3d(1.03, 0.94, 1);
+    opacity: 0.94;
+  }
+  75% {
+    transform: translate3d(-50%, 0, 0) scale3d(0.97, 1.13, 1);
+    opacity: 0.84;
+  }
+}
+
+@keyframes hero-water-reflection {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale3d(0.96, 1, 1);
+    opacity: 0.32;
+  }
+  50% {
+    transform: translate3d(-50%, 0, 0) scale3d(1.05, 1, 1);
+    opacity: 0.6;
+  }
+}
+
+.animate-hero-bell-left {
+  animation: hero-bell-swing-left 3.6s ease-in-out infinite;
+}
+
+.animate-hero-bell-left-offset {
+  animation: hero-bell-swing-left 3.85s ease-in-out 0.35s infinite;
+}
+
+.animate-hero-bell-left-inner {
+  animation: hero-bell-swing-left 4.1s ease-in-out 0.7s infinite;
+}
+
+.animate-hero-bell-right-inner {
+  animation: hero-bell-swing-right 4.1s ease-in-out 0.55s infinite;
+}
+
+.animate-hero-bell-right-offset {
+  animation: hero-bell-swing-right 3.85s ease-in-out 0.25s infinite;
+}
+
+.animate-hero-bell-right {
+  animation: hero-bell-swing-right 3.6s ease-in-out 0.45s infinite;
+}
+
+.animate-hero-hummingbird-left {
+  animation: hero-hummingbird-left 8.5s ease-in-out infinite;
+}
+
+.animate-hero-hummingbird-right {
+  animation: hero-hummingbird-right 9.2s ease-in-out 1.2s infinite;
+}
+
+.animate-hero-hummingbird-wing {
+  animation: hero-hummingbird-wing 0.16s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 20% 85%;
+}
+
+.animate-hero-sun-aura {
+  animation: hero-sun-aura-pulse 4.2s ease-in-out infinite;
+}
+
+.animate-hero-flame-a {
+  animation: hero-flame-dance-a 1.25s ease-in-out infinite;
+}
+
+.animate-hero-flame-b {
+  animation: hero-flame-dance-b 1.02s ease-in-out infinite;
+}
+
+.animate-hero-reflection {
+  animation: hero-water-reflection 1.75s ease-in-out infinite;
+}
+
+/* Soft parchment blend along the very bottom of the Royal Palace Archway into Section 2 */
+.hero-parchment-bottom-mist {
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 230, 206, 0) 0%,
+    rgba(244, 230, 206, 0.55) 65%,
+    #F4E6CE 100%
+  );
 }
 
 /* Tight, strictly localized amber-orange glow over the small sacred Agni flame only */
@@ -1179,6 +1475,12 @@
   animation: footer-firefly-drift-b 6.6s ease-in-out 1.9s infinite;
 }
 
+/* Pause all off-screen CSS animations cleanly whenever IntersectionObserver marks a section hidden */
+.section-anim-paused,
+.section-anim-paused * {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-editorial-breathe,
   .animate-sway-left,
@@ -1209,7 +1511,23 @@
   .animate-mandala-spin,
   .animate-temple-breath,
   .temple-gold-sheen-text,
-  .temple-gold-ampersand-text {
+  .temple-gold-ampersand-text,
+  .hero-ember-dot,
+  .animate-hero-petal-lr,
+  .animate-hero-petal-rl,
+  .animate-hero-bell-left,
+  .animate-hero-bell-left-offset,
+  .animate-hero-bell-left-inner,
+  .animate-hero-bell-right-inner,
+  .animate-hero-bell-right,
+  .animate-hero-bell-right-offset,
+  .animate-hero-hummingbird-left,
+  .animate-hero-hummingbird-right,
+  .animate-hero-hummingbird-wing,
+  .animate-hero-sun-aura,
+  .animate-hero-flame-a,
+  .animate-hero-flame-b,
+  .animate-hero-reflection {
     animation: none;
   }
 }

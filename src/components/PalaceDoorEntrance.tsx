@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
-import { COUPLE_DETAILS, WEDDING_IMAGES } from '../data/weddingData';
-import { extractHollowArchPng } from '../utils/hollowArchPng';
-import { SacredEmbersCanvas } from './SacredEmbersCanvas';
+import { type CSSProperties, useEffect, useState } from 'react';
+import { WEDDING_IMAGES } from '../data/weddingData';
+import { useInViewVisible } from '../hooks/useInViewVisible';
+import { extractHollowArchPng, extractWhiteBgPng } from '../utils/hollowArchPng';
 
 export type EntrancePhase = 'closed' | 'flying' | 'arrived';
 
@@ -66,69 +66,80 @@ const CORRIDOR_ARCHES = [
   },
 ] as const;
 
-const INVOCATION_AKSHARAS = [
-  '||',
-  '\u00A0',
-  'ಶ್ರೀ',
-  '\u00A0',
-  'ಯ',
-  'ಲ್ಲ',
-  'ಮ್ಮ',
-  '\u00A0',
-  'ದೇ',
-  'ವಿ',
-  '\u00A0',
-  'ಪ್ರ',
-  'ಸ',
-  'ನ್ನ',
-  '\u00A0',
-  '||',
-] as const;
-
-const CASCADING_BELLS = [
+// 6 symmetrical antique-brass temple bells curving smoothly along the upper scalloped palace arch (0.6s -> 1.5s)
+const ARCH_TEMPLE_BELLS = [
   {
     id: 'left-outer',
-    positionClass: 'left-[4.5%] sm:left-[6%]',
-    chainHeightClass: 'h-[62px] sm:h-[92px]',
-    bellSizeClass: 'w-[18px] h-[22px] sm:w-[23px] sm:h-[28px]',
-    dropDelay: 0.08,
-    swayDuration: 3.4,
-    swayDelay: 0.0,
-    swayRange: [-4, 4, -4] as number[],
+    positionClass: 'left-[12.5%] sm:left-[18%]',
+    chainHeightClass: 'h-[58px] sm:h-[82px]',
+    bellSizeClass: 'w-[17px] h-[21px] sm:w-[21px] sm:h-[26px]',
+    dropDelay: 0.6,
+    dropDuration: 0.72,
+    swayClass: 'animate-hero-bell-left',
+  },
+  {
+    id: 'left-mid',
+    positionClass: 'left-[24%] sm:left-[28.5%]',
+    chainHeightClass: 'h-[38px] sm:h-[56px]',
+    bellSizeClass: 'w-[15px] h-[19px] sm:w-[19px] sm:h-[23px]',
+    dropDelay: 0.72,
+    dropDuration: 0.68,
+    swayClass: 'animate-hero-bell-left-offset',
   },
   {
     id: 'left-inner',
-    positionClass: 'left-[13.5%] sm:left-[16%]',
-    chainHeightClass: 'h-[36px] sm:h-[54px]',
-    bellSizeClass: 'w-[15px] h-[19px] sm:w-[19px] sm:h-[23px]',
-    dropDelay: 0.18,
-    swayDuration: 3.55,
-    swayDelay: 0.28,
-    swayRange: [-3.6, 4, -3.6] as number[],
+    positionClass: 'left-[36.5%] sm:left-[39.5%]',
+    chainHeightClass: 'h-[24px] sm:h-[34px]',
+    bellSizeClass: 'w-[14px] h-[17px] sm:w-[17px] sm:h-[21px]',
+    dropDelay: 0.82,
+    dropDuration: 0.66,
+    swayClass: 'animate-hero-bell-left-inner',
   },
   {
     id: 'right-inner',
-    positionClass: 'right-[13.5%] sm:right-[16%]',
-    chainHeightClass: 'h-[36px] sm:h-[54px]',
+    positionClass: 'right-[36.5%] sm:right-[39.5%]',
+    chainHeightClass: 'h-[24px] sm:h-[34px]',
+    bellSizeClass: 'w-[14px] h-[17px] sm:w-[17px] sm:h-[21px]',
+    dropDelay: 0.84,
+    dropDuration: 0.66,
+    swayClass: 'animate-hero-bell-right-inner',
+  },
+  {
+    id: 'right-mid',
+    positionClass: 'right-[24%] sm:right-[28.5%]',
+    chainHeightClass: 'h-[38px] sm:h-[56px]',
     bellSizeClass: 'w-[15px] h-[19px] sm:w-[19px] sm:h-[23px]',
-    dropDelay: 0.22,
-    swayDuration: 3.55,
-    swayDelay: 0.45,
-    swayRange: [4, -3.6, 4] as number[],
+    dropDelay: 0.74,
+    dropDuration: 0.68,
+    swayClass: 'animate-hero-bell-right-offset',
   },
   {
     id: 'right-outer',
-    positionClass: 'right-[4.5%] sm:right-[6%]',
-    chainHeightClass: 'h-[62px] sm:h-[92px]',
-    bellSizeClass: 'w-[18px] h-[22px] sm:w-[23px] sm:h-[28px]',
-    dropDelay: 0.12,
-    swayDuration: 3.4,
-    swayDelay: 0.35,
-    swayRange: [4, -4, 4] as number[],
+    positionClass: 'right-[12.5%] sm:right-[18%]',
+    chainHeightClass: 'h-[58px] sm:h-[82px]',
+    bellSizeClass: 'w-[17px] h-[21px] sm:w-[21px] sm:h-[26px]',
+    dropDelay: 0.62,
+    dropDuration: 0.72,
+    swayClass: 'animate-hero-bell-right',
   },
 ] as const;
 
-function CascadingTempleBells({
+const GANESHA_SHLOKA_LINES = [
+  { text: '|| ಶ್ರೀ ಗಣೇಶಾಯ ನಮಃ ||', delay: 1.3 },
+  { text: 'ವಕ್ರತುಂಡ ಮಹಾಕಾಯ ಸೂರ್ಯಕೋಟಿ ಸಮಪ್ರಭ |', delay: 1.54 },
+  { text: 'ನಿರ್ವಿಘ್ನಂ ಕುರು ಮೇ ದೇವ ಸರ್ವಕಾರ್ಯೇಷು ಸರ್ವದಾ ||', delay: 1.78 },
+] as const;
+
+// 5 soft pink rose petals drifting across the upper royal archway (pure CSS GPU transform + opacity)
+const ARCH_ROSE_PETALS = [
+  { id: 1, top: '12%', width: 10, height: 6.5, dir: 'lr', dur: '13.5s', delay: '-2.2s' },
+  { id: 2, top: '19%', width: 8.5, height: 5.5, dir: 'rl', dur: '15.2s', delay: '-6.8s' },
+  { id: 3, top: '27%', width: 11, height: 7, dir: 'lr', dur: '14.4s', delay: '-9.1s' },
+  { id: 4, top: '33%', width: 9, height: 5.8, dir: 'rl', dur: '16.0s', delay: '-4.5s' },
+  { id: 5, top: '39%', width: 9.5, height: 6.2, dir: 'lr', dur: '15.0s', delay: '-11.6s' },
+] as const;
+
+function DescendingArchBells({
   visible,
   prefersReducedMotion,
 }: {
@@ -138,50 +149,39 @@ function CascadingTempleBells({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[34%] overflow-visible"
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[28%] overflow-visible"
     >
-      {CASCADING_BELLS.map((bell) => (
+      {ARCH_TEMPLE_BELLS.map((bell) => (
         <motion.div
           key={bell.id}
           initial={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: -35 }
+            prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -28 }
           }
           animate={
             visible
               ? { opacity: 1, y: 0 }
               : prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, y: -35 }
+              : { opacity: 0, y: -28 }
           }
           transition={{
             delay: visible && !prefersReducedMotion ? bell.dropDelay : 0,
-            duration: prefersReducedMotion ? 0.25 : 0.95,
+            duration: prefersReducedMotion ? 0.25 : bell.dropDuration,
             ease: LUXURY_EASE,
           }}
-          className={`absolute top-0 ${bell.positionClass}`}
+          className={`absolute top-0 ${bell.positionClass} gpu-layer`}
         >
-          <motion.div
-            animate={
-              prefersReducedMotion || !visible
-                ? undefined
-                : { rotate: bell.swayRange }
-            }
-            transition={{
-              duration: bell.swayDuration,
-              delay: bell.swayDelay,
-              ease: 'easeInOut',
-              repeat: Infinity,
-            }}
-            className="flex flex-col items-center origin-top will-change-transform"
+          <div
+            className={`flex flex-col items-center origin-top gpu-layer ${
+              visible && !prefersReducedMotion ? bell.swayClass : ''
+            }`}
           >
             {/* Slender antique-gold beaded temple chain */}
             <svg
               viewBox="0 0 10 90"
               fill="none"
               preserveAspectRatio="none"
-              className={`w-[6px] ${bell.chainHeightClass} drop-shadow-[0_1px_3px_rgba(68,38,10,0.35)]`}
+              className={`w-[5.5px] ${bell.chainHeightClass} drop-shadow-[0_1px_2px_rgba(88,52,18,0.28)]`}
             >
               <line
                 x1="5"
@@ -189,30 +189,30 @@ function CascadingTempleBells({
                 x2="5"
                 y2="88"
                 stroke="#B8832E"
-                strokeWidth="1.25"
+                strokeWidth="1.2"
               />
               {[12, 26, 40, 54, 68, 82].map((cy) => (
                 <circle
                   key={cy}
                   cx="5"
                   cy={cy}
-                  r="1.45"
-                  fill="#E4BA62"
+                  r="1.4"
+                  fill="#E8C26A"
                   stroke="#8C5916"
-                  strokeWidth="0.6"
+                  strokeWidth="0.55"
                 />
               ))}
             </svg>
 
-            {/* Finely sculpted brass temple bell */}
+            {/* Finely sculpted antique-brass temple bell */}
             <svg
               viewBox="0 0 32 38"
               fill="none"
-              className={`${bell.bellSizeClass} -mt-[2px] drop-shadow-[0_3px_5px_rgba(64,34,10,0.42)]`}
+              className={`${bell.bellSizeClass} -mt-[2px] drop-shadow-[0_3px_4px_rgba(78,46,16,0.34)]`}
             >
               <defs>
                 <linearGradient
-                  id={`brassBell-${bell.id}`}
+                  id={`archBrassBell-${bell.id}`}
                   x1="12%"
                   y1="0%"
                   x2="88%"
@@ -225,7 +225,6 @@ function CascadingTempleBells({
                   <stop offset="100%" stopColor="#6D410E" />
                 </linearGradient>
               </defs>
-              {/* Top hanging loop & kalasha finial */}
               <circle
                 cx="16"
                 cy="3.2"
@@ -236,16 +235,14 @@ function CascadingTempleBells({
               />
               <path
                 d="M13 7.5 C13.5 5.2 18.5 5.2 19 7.5 Z"
-                fill={`url(#brassBell-${bell.id})`}
+                fill={`url(#archBrassBell-${bell.id})`}
               />
-              {/* Main sculpted temple bell dome & flared rim */}
               <path
                 d="M11.5 8.5 C9.2 11.5 8.2 18.5 5.6 24.5 C4.5 26.8 3.2 28.2 2.4 29.2 C6.5 31.2 25.5 31.2 29.6 29.2 C28.8 28.2 27.5 26.8 26.4 24.5 C23.8 18.5 22.8 11.5 20.5 8.5 C18.5 7.2 13.5 7.2 11.5 8.5 Z"
-                fill={`url(#brassBell-${bell.id})`}
+                fill={`url(#archBrassBell-${bell.id})`}
                 stroke="#7A4B12"
                 strokeWidth="0.9"
               />
-              {/* Carved horizontal brass bands */}
               <path
                 d="M9.4 17.5 C13.2 18.7 18.8 18.7 22.6 17.5"
                 stroke="#74440E"
@@ -258,7 +255,6 @@ function CascadingTempleBells({
                 strokeWidth="0.9"
                 opacity="0.65"
               />
-              {/* Brass clapper bead */}
               <circle
                 cx="16"
                 cy="33.2"
@@ -268,7 +264,7 @@ function CascadingTempleBells({
                 strokeWidth="0.8"
               />
             </svg>
-          </motion.div>
+          </div>
         </motion.div>
       ))}
     </div>
@@ -288,221 +284,103 @@ function GaneshaMandalaCrest({
   ];
 
   return (
-    <div className="relative flex items-center justify-center w-[66px] h-[66px] sm:w-[86px] sm:h-[86px] mb-1 sm:mb-1.5 shrink-0">
-      {/* Soft warm golden sun-aura pulsing gently behind Om -> Ganesha */}
-      <motion.span
+    <motion.div
+      initial={
+        prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }
+      }
+      animate={
+        visible
+          ? { opacity: 1, scale: 1 }
+          : prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, scale: 0.85 }
+      }
+      transition={{
+        delay: visible && !prefersReducedMotion ? 0.4 : 0,
+        duration: prefersReducedMotion ? 0.25 : 1.0,
+        ease: LUXURY_EASE,
+      }}
+      className="relative flex items-center justify-center w-[62px] h-[62px] sm:w-[78px] sm:h-[78px] mb-1.5 sm:mb-2 shrink-0 gpu-layer"
+    >
+      {/* Soft warm golden sun-aura pulsing gently behind the Ganesha mandala */}
+      <span
         aria-hidden="true"
-        initial={{ opacity: 0, scale: 0.7 }}
-        animate={
-          !visible
-            ? { opacity: 0, scale: 0.7 }
-            : prefersReducedMotion
-            ? { opacity: 0.65, scale: 1 }
-            : { opacity: [0.42, 0.88, 0.42], scale: [0.9, 1.14, 0.9] }
-        }
-        transition={
-          !visible || prefersReducedMotion
-            ? { duration: 0.3 }
-            : {
-                duration: 4.2,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }
-        }
-        className="pointer-events-none absolute -inset-3 rounded-full ganesha-sun-aura"
+        className={`pointer-events-none absolute -inset-3 rounded-full ganesha-sun-aura gpu-layer transition-opacity duration-500 ${
+          visible
+            ? prefersReducedMotion
+              ? 'opacity-55'
+              : 'opacity-90 animate-hero-sun-aura'
+            : 'opacity-0'
+        }`}
       />
 
-      {/* Circular filigree lotus mandala halo unfolding smoothly as Om morphs into Ganesha, then rotating 360deg over 30s */}
-      <motion.div
+      {/* Circular lotus-filigree mandala halo rotating serenely (360deg over 32s linear loop) */}
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
         aria-hidden="true"
-        initial={
-          prefersReducedMotion
-            ? { opacity: 0 }
-            : { opacity: 0, scale: 0.62, rotate: -24 }
-        }
-        animate={
-          visible
-            ? { opacity: 1, scale: 1, rotate: 0 }
-            : prefersReducedMotion
-            ? { opacity: 0 }
-            : { opacity: 0, scale: 0.62, rotate: -24 }
-        }
-        transition={{
-          delay: visible && !prefersReducedMotion ? 0.52 : 0,
-          duration: prefersReducedMotion ? 0.25 : 0.85,
-          ease: LUXURY_EASE,
-        }}
-        className="pointer-events-none absolute inset-0 w-full h-full"
+        className="pointer-events-none absolute inset-0 w-full h-full animate-mandala-spin gpu-layer"
       >
-        <svg
-          viewBox="0 0 120 120"
-          fill="none"
-          className="w-full h-full animate-mandala-spin drop-shadow-[0_1px_6px_rgba(245,239,228,0.85)]"
-        >
-          <defs>
-            <linearGradient
-              id="ganeshaMandalaGold"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#9A641A" />
-              <stop offset="48%" stopColor="#C89336" />
-              <stop offset="100%" stopColor="#8A5516" />
-            </linearGradient>
-          </defs>
+        <defs>
+          <linearGradient
+            id="ganeshaMandalaGold"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#9A641A" />
+            <stop offset="48%" stopColor="#C89336" />
+            <stop offset="100%" stopColor="#8A5516" />
+          </linearGradient>
+        </defs>
 
-          {/* Fine outer dotted filigree ring */}
-          <circle
-            cx="60"
-            cy="60"
-            r="55.5"
-            stroke="url(#ganeshaMandalaGold)"
-            strokeWidth="0.85"
-            strokeDasharray="1.8 3.2"
-            opacity="0.86"
-          />
-          {/* Primary ornate circular rim */}
-          <circle
-            cx="60"
-            cy="60"
-            r="50.5"
-            stroke="url(#ganeshaMandalaGold)"
-            strokeWidth="1.05"
-            opacity="0.92"
-          />
-          <circle
-            cx="60"
-            cy="60"
-            r="35.5"
-            stroke="url(#ganeshaMandalaGold)"
-            strokeWidth="0.8"
-            opacity="0.72"
-          />
+        <circle
+          cx="60"
+          cy="60"
+          r="55.5"
+          stroke="url(#ganeshaMandalaGold)"
+          strokeWidth="0.9"
+          strokeDasharray="1.8 3.2"
+          opacity="0.88"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="50.5"
+          stroke="url(#ganeshaMandalaGold)"
+          strokeWidth="1.1"
+          opacity="0.94"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="35.5"
+          stroke="url(#ganeshaMandalaGold)"
+          strokeWidth="0.85"
+          opacity="0.75"
+        />
 
-          {/* 16 delicate lotus petals & scalloped finials radiating around Ganesha */}
-          {petalAngles.map((angle) => (
-            <g key={angle} transform={`rotate(${angle} 60 60)`}>
-              <path
-                d="M60 9.5 C63 14.5 64 19.5 60 24 C56 19.5 57 14.5 60 9.5 Z"
-                stroke="url(#ganeshaMandalaGold)"
-                strokeWidth="0.95"
-                fill="rgba(232, 190, 102, 0.14)"
-              />
-              <circle cx="60" cy="6.2" r="1.15" fill="#B67E26" opacity="0.9" />
-            </g>
-          ))}
-        </svg>
-      </motion.div>
+        {petalAngles.map((angle) => (
+          <g key={angle} transform={`rotate(${angle} 60 60)`}>
+            <path
+              d="M60 9.5 C63 14.5 64 19.5 60 24 C56 19.5 57 14.5 60 9.5 Z"
+              stroke="url(#ganeshaMandalaGold)"
+              strokeWidth="0.95"
+              fill="rgba(232, 190, 102, 0.16)"
+            />
+            <circle cx="60" cy="6.2" r="1.15" fill="#B67E26" opacity="0.92" />
+          </g>
+        ))}
+      </svg>
 
-      {/* Phase 1 (0.0s -> 0.55s): Antique-gold fine-line ॐ (Om) drawing itself in, then morphing cleanly into Ganesha */}
-      {!prefersReducedMotion && (
-        <motion.svg
-          viewBox="0 0 100 100"
-          fill="none"
-          aria-hidden="true"
-          initial={{ opacity: 0, scale: 0.84 }}
-          animate={
-            visible
-              ? {
-                  opacity: [0, 1, 1, 0],
-                  scale: [0.84, 1, 1.03, 1.12],
-                }
-              : { opacity: 0, scale: 0.84 }
-          }
-          transition={{
-            duration: 1.05,
-            times: [0, 0.22, 0.58, 1],
-            ease: LUXURY_EASE,
-          }}
-          className="pointer-events-none absolute z-10 w-[56%] h-[56%] drop-shadow-[0_1px_5px_rgba(245,239,228,0.92)]"
-        >
-          <defs>
-            <linearGradient
-              id="omMorphGold"
-              x1="15%"
-              y1="5%"
-              x2="85%"
-              y2="95%"
-            >
-              <stop offset="0%" stopColor="#8A5516" />
-              <stop offset="50%" stopColor="#C89234" />
-              <stop offset="100%" stopColor="#6D3F10" />
-            </linearGradient>
-          </defs>
-
-          {/* Calligraphic Devanagari ॐ body */}
-          <motion.path
-            d="M25 36 C32 27 49 27 52 37 C54 44 46 49 38 50 C50 51 58 60 53 71 C48 81 32 82 22 72 C17 67 17 62 20 58"
-            stroke="url(#omMorphGold)"
-            strokeWidth="3.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={visible ? { pathLength: 1 } : { pathLength: 0 }}
-            transition={{ duration: 0.48, ease: LUXURY_EASE }}
-          />
-          {/* Sweeping right sacred plume */}
-          <motion.path
-            d="M49 50 C60 44 73 46 78 56 C82 65 76 77 66 77 C60 77 57 73 59 68"
-            stroke="url(#omMorphGold)"
-            strokeWidth="2.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={visible ? { pathLength: 1 } : { pathLength: 0 }}
-            transition={{ delay: 0.16, duration: 0.36, ease: LUXURY_EASE }}
-          />
-          {/* Chandrabindu crescent */}
-          <motion.path
-            d="M47 22 C54 29 67 29 74 22"
-            stroke="url(#omMorphGold)"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={visible ? { pathLength: 1 } : { pathLength: 0 }}
-            transition={{ delay: 0.28, duration: 0.26, ease: LUXURY_EASE }}
-          />
-          {/* Sacred Bindu */}
-          <motion.circle
-            cx="60.5"
-            cy="17"
-            r="2.6"
-            fill="url(#omMorphGold)"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={
-              visible ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }
-            }
-            transition={{ delay: 0.36, duration: 0.2, ease: 'easeOut' }}
-          />
-        </motion.svg>
-      )}
-
-      {/* Phase 2 (0.52s -> 1.15s): Finely detailed antique-gold line-art Lord Ganesha unfolding out of the Om */}
-      <motion.svg
+      {/* Finely detailed antique-gold line-art Lord Ganesha emblem */}
+      <svg
         viewBox="0 0 100 100"
         fill="none"
         role="img"
-        aria-label="Auspicious antique-gold line-art emblem of Lord Ganesha unfolding from Om"
-        initial={
-          prefersReducedMotion
-            ? { opacity: 0 }
-            : { opacity: 0, scale: 0.86 }
-        }
-        animate={
-          visible
-            ? { opacity: 1, scale: 1 }
-            : prefersReducedMotion
-            ? { opacity: 0 }
-            : { opacity: 0, scale: 0.86 }
-        }
-        transition={{
-          delay: visible && !prefersReducedMotion ? 0.5 : 0,
-          duration: prefersReducedMotion ? 0.25 : 0.65,
-          ease: LUXURY_EASE,
-        }}
-        className="relative z-10 w-[56%] h-[56%] drop-shadow-[0_1px_5px_rgba(245,239,228,0.92)]"
+        aria-label="Auspicious antique-gold line-art emblem of Lord Ganesha"
+        className="relative z-10 w-[56%] h-[56%] drop-shadow-[0_1px_3px_rgba(245,235,214,0.9)]"
       >
         <defs>
           <linearGradient
@@ -523,100 +401,65 @@ function GaneshaMandalaCrest({
           d="M50 10 C52 14 53 16 50 19 C47 16 48 14 50 10 Z"
           fill="url(#ganeshaInkGold)"
         />
-        <motion.path
+        <path
           d="M42 23 C45 19.5 55 19.5 58 23"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.1"
           strokeLinecap="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.55 : 0,
-            duration: 0.45,
-            ease: LUXURY_EASE,
-          }}
         />
-        <motion.path
+        <path
           d="M38 28.5 C43 24.5 57 24.5 62 28.5"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.2"
           strokeLinecap="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.58 : 0,
-            duration: 0.48,
-            ease: LUXURY_EASE,
-          }}
         />
-        <motion.path
+        <path
           d="M35 34.5 C42 30.5 58 30.5 65 34.5"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.1"
           strokeLinecap="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.62 : 0,
-            duration: 0.48,
-            ease: LUXURY_EASE,
-          }}
         />
 
-        {/* Tilak / Sacred forehead mark */}
+        {/* Sacred vermilion tilak */}
         <path
           d="M50 35.5 L50 40.5"
-          stroke="#9E3B18"
+          stroke="#9E3B1E"
           strokeWidth="1.9"
           strokeLinecap="round"
         />
-        <circle cx="50" cy="43.5" r="1.25" fill="#9E3B18" />
+        <circle cx="50" cy="43.5" r="1.25" fill="#9E3B1E" />
 
         {/* Graceful left & right fanned elephant ears */}
-        <motion.path
+        <path
           d="M35 39 C22 36 16 45 20 55 C23 62 31 62 36 57"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.56 : 0,
-            duration: 0.58,
-            ease: LUXURY_EASE,
-          }}
         />
         <path
           d="M31 44 C24 44 22 50 25 54"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="1.2"
           strokeLinecap="round"
-          opacity="0.8"
+          opacity="0.82"
         />
-        <motion.path
+        <path
           d="M65 39 C78 36 84 45 80 55 C77 62 69 62 64 57"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.56 : 0,
-            duration: 0.58,
-            ease: LUXURY_EASE,
-          }}
         />
         <path
           d="M69 44 C76 44 78 50 75 54"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="1.2"
           strokeLinecap="round"
-          opacity="0.8"
+          opacity="0.82"
         />
 
-        {/* Serene arched brows & closed contemplative eyes */}
+        {/* Serene arched brows */}
         <path
           d="M38 44.5 C41 42 44.5 42.5 46.5 44.5"
           stroke="url(#ganeshaInkGold)"
@@ -630,55 +473,34 @@ function GaneshaMandalaCrest({
           strokeLinecap="round"
         />
 
-        {/* Iconic sweeping curved trunk (unfolding directly out of Om's central curve) */}
-        <motion.path
+        {/* Iconic curved trunk */}
+        <path
           d="M46 47 C48.5 54 49 62 45 68 C41.5 73 35 73 33.5 68.5 C32.5 65.5 35.5 63 38 64.5"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.5 : 0,
-            duration: 0.62,
-            ease: LUXURY_EASE,
-          }}
         />
-        <motion.path
+        <path
           d="M54 47 C56 54 55.5 63.5 50.5 70 C45.5 76.5 35.5 77 31 71.5"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="1.7"
           strokeLinecap="round"
           opacity="0.85"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.54 : 0,
-            duration: 0.6,
-            ease: LUXURY_EASE,
-          }}
         />
 
-        {/* Delicate tusk & radiant lotus seat arc */}
+        {/* Delicate tusk & lotus seat arc */}
         <path
           d="M57 54.5 C60.5 56 62 59 60.5 61.5"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
-        <motion.path
+        <path
           d="M31 82 C39 76.5 61 76.5 69 82"
           stroke="url(#ganeshaInkGold)"
           strokeWidth="2"
           strokeLinecap="round"
-          initial={{ pathLength: prefersReducedMotion ? 1 : 0 }}
-          animate={{ pathLength: visible ? 1 : 0 }}
-          transition={{
-            delay: visible && !prefersReducedMotion ? 0.65 : 0,
-            duration: 0.45,
-            ease: LUXURY_EASE,
-          }}
         />
         <path
           d="M37 86.5 C44 82.5 56 82.5 63 86.5"
@@ -688,7 +510,182 @@ function GaneshaMandalaCrest({
           opacity="0.85"
         />
         <circle cx="50" cy="90" r="1.6" fill="url(#ganeshaInkGold)" />
-      </motion.svg>
+      </svg>
+    </motion.div>
+  );
+}
+
+function JewelHummingbird({
+  id,
+  flipped = false,
+}: {
+  id: string;
+  flipped?: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 64 46"
+      fill="none"
+      aria-hidden="true"
+      className={`w-full h-full drop-shadow-[0_2px_4px_rgba(48,30,16,0.22)] ${
+        flipped ? '-scale-x-100' : ''
+      }`}
+    >
+      <defs>
+        <linearGradient id={`hbEmerald-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#1B7A62" />
+          <stop offset="52%" stopColor="#2A9D8F" />
+          <stop offset="100%" stopColor="#134E4A" />
+        </linearGradient>
+        <linearGradient id={`hbRuby-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#E15A64" />
+          <stop offset="60%" stopColor="#A8293A" />
+          <stop offset="100%" stopColor="#6E1624" />
+        </linearGradient>
+        <linearGradient id={`hbWing-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#38B2A6" stopOpacity="0.92" />
+          <stop offset="55%" stopColor="#1E6B7B" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#143D52" stopOpacity="0.9" />
+        </linearGradient>
+      </defs>
+
+      {/* Rear translucent fluttering wing */}
+      <g className="animate-hero-hummingbird-wing">
+        <path
+          d="M28 21 C20 9 11 5 6 7 C10 14 17 20 25 24 Z"
+          fill={`url(#hbWing-${id})`}
+          opacity="0.72"
+        />
+      </g>
+
+      {/* Forked iridescent tail feathers */}
+      <path
+        d="M20 28 C13 33 7 37 4 42 C10 40 16 37 22 32 Z"
+        fill="#154D5E"
+      />
+      <path
+        d="M22 30 C16 36 12 40 10 44 C15 41 21 37 25 32 Z"
+        fill="#237A7E"
+      />
+
+      {/* Emerald body & warm golden-cream belly */}
+      <path
+        d="M20 28 C25 22 34 19 42 20 C45 20.5 47 22 46 25 C43 31 33 34 22 32 Z"
+        fill={`url(#hbEmerald-${id})`}
+      />
+      <path
+        d="M26 30 C32 32 39 30 43 26 C38 28 32 28.5 26 30 Z"
+        fill="#E8C98F"
+        opacity="0.75"
+      />
+
+      {/* Jewel ruby throat gorget */}
+      <path
+        d="M39 22 C43 22 46 23.5 45 26.5 C42.5 28 39.5 27.5 38 25.5 Z"
+        fill={`url(#hbRuby-${id})`}
+      />
+
+      {/* Head, bright eye & slender curved nectar beak */}
+      <circle cx="43.5" cy="20.5" r="4.2" fill={`url(#hbEmerald-${id})`} />
+      <circle cx="44.8" cy="19.8" r="0.95" fill="#1C120C" />
+      <circle cx="45.1" cy="19.5" r="0.32" fill="#FFF8E8" />
+      <path
+        d="M47.3 20.2 C52.5 20.6 57.5 22.2 61.5 24.4 C57.2 23.2 52.2 22.1 47.2 21.8 Z"
+        fill="#3B2416"
+      />
+
+      {/* Foreground fluttering iridescent wing */}
+      <g className="animate-hero-hummingbird-wing">
+        <path
+          d="M31 23 C25 11 16 4 10 4 C13 12 20 19 28 25 Z"
+          fill={`url(#hbWing-${id})`}
+        />
+      </g>
+    </svg>
+  );
+}
+
+function ArchwayAmbientFlora({
+  visible,
+  prefersReducedMotion,
+}: {
+  visible: boolean;
+  prefersReducedMotion: boolean | null;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 z-15 overflow-hidden transition-opacity duration-700 ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      {/* 5 soft pink rose petals drifting gently across the upper archway */}
+      {!prefersReducedMotion &&
+        ARCH_ROSE_PETALS.map((petal) => {
+          const petalStyle = {
+            top: petal.top,
+            left: '0%',
+            width: `${petal.width}px`,
+            height: `${petal.height}px`,
+            '--petal-dur': petal.dur,
+            '--petal-delay': petal.delay,
+          } as CSSProperties;
+
+          return (
+            <span
+              key={petal.id}
+              style={petalStyle}
+              className={`hero-petal-el hero-petal-rose ${
+                petal.dir === 'lr'
+                  ? 'animate-hero-petal-lr'
+                  : 'animate-hero-petal-rl'
+              }`}
+            />
+          );
+        })}
+
+      {/* 2 small jewel-toned hummingbirds hovering gracefully near the upper climbing roses */}
+      <motion.div
+        initial={{ opacity: 0, x: -16 }}
+        animate={visible ? { opacity: 0.94, x: 0 } : { opacity: 0, x: -16 }}
+        transition={{
+          delay: visible && !prefersReducedMotion ? 0.9 : 0,
+          duration: prefersReducedMotion ? 0.25 : 0.9,
+          ease: LUXURY_EASE,
+        }}
+        className="absolute top-[19%] left-[7%] sm:left-[12%] w-[36px] h-[26px] sm:w-[46px] sm:h-[34px] gpu-layer"
+      >
+        <div
+          className={`w-full h-full gpu-layer ${
+            visible && !prefersReducedMotion
+              ? 'animate-hero-hummingbird-left'
+              : ''
+          }`}
+        >
+          <JewelHummingbird id="left" />
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, x: 16 }}
+        animate={visible ? { opacity: 0.94, x: 0 } : { opacity: 0, x: 16 }}
+        transition={{
+          delay: visible && !prefersReducedMotion ? 1.05 : 0,
+          duration: prefersReducedMotion ? 0.25 : 0.9,
+          ease: LUXURY_EASE,
+        }}
+        className="absolute top-[25%] right-[7%] sm:right-[12%] w-[34px] h-[25px] sm:w-[44px] sm:h-[32px] gpu-layer"
+      >
+        <div
+          className={`w-full h-full gpu-layer ${
+            visible && !prefersReducedMotion
+              ? 'animate-hero-hummingbird-right'
+              : ''
+          }`}
+        >
+          <JewelHummingbird id="right" flipped />
+        </div>
+      </motion.div>
     </div>
   );
 }
@@ -700,11 +697,33 @@ export function PalaceDoorEntrance({
   frameRef,
 }: PalaceDoorEntranceProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { ref: mergedFrameRef, isVisible: isHeroVisible } =
+    useInViewVisible<HTMLElement>(frameRef, 0.15, true);
   const [hollowArchUrl, setHollowArchUrl] = useState<string | null>(null);
   const [hollowPalaceUrl, setHollowPalaceUrl] = useState<string | null>(null);
-  const [petalsStarted, setPetalsStarted] = useState(false);
+  const [elephantsPondUrl, setElephantsPondUrl] = useState<string | null>(null);
 
-  // Extract true alpha-transparent hollow center PNGs once on mount
+  // Preload & GPU-decode Peacock Door, 3D Pillar, and Royal Palace Archway Hero textures on mount
+  // so mobile browsers never stall decoding large textures mid-animation.
+  useEffect(() => {
+    const entrySources = [
+      WEDDING_IMAGES.palaceFacade,
+      WEDDING_IMAGES.carvedDoors,
+      WEDDING_IMAGES.sandstoneArch,
+      WEDDING_IMAGES.heroRoyalArchway,
+      WEDDING_IMAGES.heroElephantsLotus,
+    ];
+    entrySources.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
+
+  // Extract true alpha-transparent hollow center PNGs & elephants foreground cutout once on mount
   useEffect(() => {
     let active = true;
 
@@ -731,36 +750,41 @@ export function PalaceDoorEntrance({
       if (active) setHollowPalaceUrl(url);
     });
 
+    // Clear the pure-white upper backdrop and pale off-white sky behind the ceremonial elephants & bridge arch
+    // while keeping warm sandstone bridge tones and blooming pink lotuses 100% opaque.
+    void extractWhiteBgPng(
+      WEDDING_IMAGES.heroElephantsLotus,
+      44,
+      true,
+      222,
+      22
+    ).then((url) => {
+      if (active) setElephantsPondUrl(url);
+    });
+
     return () => {
       active = false;
     };
   }, []);
 
-  // Overlap petals at 1.95s while final arch clears, and unmount Door + #corridor-track cleanly at 2.9s
+  // Unmount Door + #corridor-track cleanly at 2.9s when the 3D fly-through completes
   useEffect(() => {
     if (phase !== 'flying') return;
 
     if (prefersReducedMotion) {
-      setPetalsStarted(true);
       const t = window.setTimeout(() => onArrived(), 450);
       return () => window.clearTimeout(t);
     }
-
-    const petalTimer = window.setTimeout(() => {
-      setPetalsStarted(true);
-    }, 1950);
 
     const arriveTimer = window.setTimeout(() => {
       onArrived();
     }, 2900);
 
     return () => {
-      window.clearTimeout(petalTimer);
       window.clearTimeout(arriveTimer);
     };
   }, [phase, prefersReducedMotion, onArrived]);
 
-  const isFlyingOrArrived = phase === 'flying' || phase === 'arrived';
   const isArrived = phase === 'arrived';
   const showEntranceOverlays = phase !== 'arrived';
 
@@ -771,310 +795,137 @@ export function PalaceDoorEntrance({
 
   return (
     <section
-      ref={frameRef}
-      aria-label="Palace entrance and Save the Date arrival"
-      className="relative min-h-[100dvh] h-[100dvh] w-full overflow-hidden select-none snap-start"
+      ref={mergedFrameRef}
+      aria-label="Palace entrance and Royal Archway wedding invitation hero"
+      className={`relative min-h-[100dvh] h-[100dvh] w-full overflow-hidden select-none snap-start ${
+        !isHeroVisible ? 'section-anim-paused' : ''
+      }`}
     >
       {/* =====================================================================
-          LAYER 1 (GOLDEN-HOUR TEMPLE SAVE-THE-DATE LANDING SCREEN — Z-INDEX 0)
-          Full-bleed antique South Indian temple & sacred Agni fire courtyard.
-          Performs a downward camera settle (y: -22 -> 0, scale: 1.06 -> 1.0 over 1.4s)
-          as the 3D pillars finish parting, followed by an 8s breathing zoom (1.0 -> 1.04).
+          LAYER 1 (ROYAL PALACE ARCHWAY HERO — Z-INDEX 0)
+          Full-bleed warm antique-parchment (#F5EBD6) Indian palace archway with
+          top sandstone chhatri dome panning smoothly upward (translate3d 0 -> -14%
+          over 1.4s), blooming pink & peach climbing roses, 6 arched brass bells,
+          Lord Ganesha mandala crest, Kannada shloka, flowing "Pooja & Prashad"
+          calligraphy ink-wipe, 2 jewel hummingbirds, 5 drifting rose petals,
+          and two ceremonial welcome elephants on a stone bridge above a lotus pond.
       ===================================================================== */}
-      <div className="absolute inset-0 z-0 min-h-[100dvh] w-full overflow-hidden bg-[#F5EFE4]">
-        {/* Parallax Temple Courtyard Artwork + Downward Camera Settle + 8s Breath + Bells + Live Flame */}
+      <div className="absolute inset-0 z-0 min-h-[100dvh] w-full overflow-hidden bg-[#F5EBD6]">
+        {/* 0.0s -> 1.4s: Royal Palace Archway & Chhatri Dome panning smoothly upward into frame */}
         <motion.div
-          initial={
-            prefersReducedMotion ? { y: 0, scale: 1 } : { y: -22, scale: 1.06 }
-          }
+          initial={prefersReducedMotion ? { y: '-14%' } : { y: '0%' }}
           animate={
             isArrived
-              ? { y: 0, scale: 1 }
+              ? { y: '-14%' }
               : prefersReducedMotion
-              ? { y: 0, scale: 1 }
-              : { y: -22, scale: 1.06 }
+              ? { y: '-14%' }
+              : { y: '0%' }
           }
           transition={{
-            duration: prefersReducedMotion ? 0.3 : 1.4,
+            duration: prefersReducedMotion ? 0.25 : 1.4,
             ease: LUXURY_EASE,
           }}
-          className={`pointer-events-none absolute inset-0 w-full h-full origin-center ${
-            phase === 'flying' || isArrived ? 'will-change-transform' : ''
-          }`}
+          className="pointer-events-none absolute -left-[2%] top-0 w-[104%] h-[118%] gpu-layer"
         >
-          <div
-            className={`relative w-full h-full origin-center ${
-              isArrived ? 'animate-temple-breath' : ''
-            }`}
-          >
+          <img
+            src={WEDDING_IMAGES.heroRoyalArchway}
+            alt="Ornate carved sandstone Indian palace archway with domed chhatri and climbing pink and peach garden roses on warm antique parchment"
+            referrerPolicy="no-referrer"
+            decoding="async"
+            className="w-full h-full object-cover object-top border-0 outline-none gpu-layer"
+          />
+        </motion.div>
+
+        {/* Bottom foreground: Symmetrical ceremonial welcome elephants on stone bridge above blooming pink lotus pond */}
+        <motion.div
+          initial={prefersReducedMotion ? { y: 0, opacity: 1 } : { y: 16, opacity: 0.92 }}
+          animate={
+            isArrived
+              ? { y: 0, opacity: 1 }
+              : prefersReducedMotion
+              ? { y: 0, opacity: 1 }
+              : { y: 16, opacity: 0.92 }
+          }
+          transition={{
+            duration: prefersReducedMotion ? 0.25 : 1.35,
+            ease: LUXURY_EASE,
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-center gpu-layer"
+        >
+          <div className="relative w-full max-w-[460px] sm:max-w-[540px] md:max-w-[580px] h-[30dvh] sm:h-[33dvh] md:h-[35dvh] flex items-end justify-center md:[mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
             <img
-              src={WEDDING_IMAGES.saveTheDateTemple}
-              alt="Antique South Indian temple courtyard at golden hour with hanging brass bells, carved stone pillars, and the couple beside the sacred Agni fire"
+              src={elephantsPondUrl ?? WEDDING_IMAGES.heroElephantsLotus}
+              alt="Two caparisoned royal ceremonial elephants facing each other with trunks raised in welcome on a carved stone palace bridge over a blooming pink lotus pond"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center border-0 outline-none temple-crisp-clarity"
-            />
-
-            {/* Left Hanging Brass Bell — localized soft-feathered pendulum sway (-4deg <-> 4deg, 3.4s) */}
-            <motion.div
-              aria-hidden="true"
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : { rotate: [-4, 4, -4] }
-              }
-              transition={{
-                duration: 3.4,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }}
-              className="pointer-events-none absolute top-[2.5%] left-[11%] w-[12%] h-[19%] origin-top overflow-hidden temple-bell-patch"
-            >
-              <img
-                src={WEDDING_IMAGES.saveTheDateTemple}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="absolute object-cover object-center border-0 outline-none temple-crisp-clarity temple-bell-crop-left"
-              />
-              <motion.span
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : { opacity: [0.22, 0.72, 0.22], scale: [0.9, 1.15, 0.9] }
-                }
-                transition={{
-                  duration: 3.4,
-                  ease: 'easeInOut',
-                  repeat: Infinity,
-                }}
-                className="absolute top-[60%] left-1/2 -translate-x-1/2 w-[54%] h-[22%] rounded-full temple-bell-shimmer"
-              />
-            </motion.div>
-
-            {/* Right Hanging Brass Bell — offset pendulum breeze sway (4deg <-> -4deg, 3.6s) */}
-            <motion.div
-              aria-hidden="true"
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : { rotate: [4, -4, 4] }
-              }
-              transition={{
-                duration: 3.6,
-                delay: 0.4,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }}
-              className="pointer-events-none absolute top-[2.5%] right-[11%] w-[12%] h-[19%] origin-top overflow-hidden temple-bell-patch"
-            >
-              <img
-                src={WEDDING_IMAGES.saveTheDateTemple}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="absolute object-cover object-center border-0 outline-none temple-crisp-clarity temple-bell-crop-right"
-              />
-              <motion.span
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : { opacity: [0.24, 0.75, 0.24], scale: [0.92, 1.14, 0.92] }
-                }
-                transition={{
-                  duration: 3.6,
-                  delay: 0.4,
-                  ease: 'easeInOut',
-                  repeat: Infinity,
-                }}
-                className="absolute top-[60%] left-1/2 -translate-x-1/2 w-[54%] h-[22%] rounded-full temple-bell-shimmer"
-              />
-            </motion.div>
-
-          {/* Living, Burning Sacred Fire (Agni) — 3 overlapping organic flame tongues */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[13.5%] left-1/2 -translate-x-1/2 w-[14%] sm:w-[10.5%] h-[12.5%]"
-          >
-            {/* Soft warm ambient ember aura hugging the flames */}
-            <div className="absolute inset-0 rounded-full agni-fire-glow animate-agni-flicker" />
-
-            {/* Flame Tongue 1: Outer Warm Saffron (#FF6B00) */}
-            <motion.span
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      scaleY: [0.92, 1.14, 0.96, 1.08, 0.92],
-                      scaleX: [1.04, 0.94, 1.02, 0.97, 1.04],
-                      skewX: [-3, 3, -1.5, 2, -3],
-                      opacity: [0.68, 0.92, 0.74, 0.88, 0.68],
-                    }
-              }
-              transition={{
-                duration: 1.25,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }}
-              className="absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[78%] h-[82%] origin-bottom agni-flame-saffron"
-            />
-
-            {/* Flame Tongue 2: Mid Radiant Amber (#FFA726) */}
-            <motion.span
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      scaleY: [0.96, 1.12, 0.92, 1.14, 0.96],
-                      scaleX: [0.94, 1.04, 0.98, 1.02, 0.94],
-                      skewX: [2.5, -3, 2, -2.5, 2.5],
-                      opacity: [0.72, 0.95, 0.78, 0.92, 0.72],
-                    }
-              }
-              transition={{
-                duration: 1.05,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }}
-              className="absolute bottom-[10%] left-[47%] -translate-x-1/2 w-[58%] h-[74%] origin-bottom agni-flame-amber"
-            />
-
-            {/* Flame Tongue 3: Inner Bright Gold (#FFE082) */}
-            <motion.span
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      scaleY: [0.92, 1.14, 0.98, 1.08, 0.92],
-                      scaleX: [1.02, 0.94, 1.04, 0.96, 1.02],
-                      skewX: [-2, 3, -2.5, 1.5, -2],
-                      opacity: [0.76, 0.98, 0.82, 0.94, 0.76],
-                    }
-              }
-              transition={{
-                duration: 0.92,
-                ease: 'easeInOut',
-                repeat: Infinity,
-              }}
-              className="absolute bottom-[10%] left-[53%] -translate-x-1/2 w-[42%] h-[62%] origin-bottom agni-flame-gold"
-            />
-          </div>
-
-          {/* Pulsing Warm Amber Reflection on Wet Stone Floor Below Fire Pit (bottom 2% to 12%) */}
-          <motion.div
-            aria-hidden="true"
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    opacity: [0.3, 0.6, 0.38, 0.56, 0.3],
-                    scaleX: [0.96, 1.05, 0.98, 1.03, 0.96],
-                  }
-            }
-            transition={{
-              duration: 1.75,
-              ease: 'easeInOut',
-              repeat: Infinity,
-            }}
-            className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 w-[24%] sm:w-[18%] h-[10%] rounded-full agni-stone-reflection"
-          />
-
-          {/* Pinpoint Carved Pillar Diya Flame Glows — Left Pillar */}
-          <div
-            aria-hidden="true"
-            className="absolute left-[1.6%] sm:left-[2.4%] bottom-[57%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-a"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute left-[1.6%] sm:left-[2.4%] bottom-[45%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-b"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute left-[1.9%] sm:left-[2.7%] bottom-[34.5%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-c"
-          />
-
-          {/* Pinpoint Carved Pillar Diya Flame Glows — Right Pillar */}
-          <div
-            aria-hidden="true"
-            className="absolute right-[1.6%] sm:right-[2.4%] bottom-[57%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-b"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute right-[1.6%] sm:right-[2.4%] bottom-[45%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-c"
-          />
-            <div
-              aria-hidden="true"
-              className="absolute right-[1.9%] sm:right-[2.7%] bottom-[34.5%] w-5 h-5 sm:w-6 sm:h-6 rounded-full pillar-diya-glow animate-diya-flicker-a"
+              decoding="async"
+              className="w-full h-full object-contain object-bottom border-0 outline-none gpu-layer"
             />
           </div>
         </motion.div>
 
-        {/* Rising Golden Fire Embers (17) + Drifting Rose & Marigold Petals across the upper arch (5) */}
-        <SacredEmbersCanvas
-          active={petalsStarted || phase === 'arrived'}
-          emberCount={17}
-          petalCount={5}
-          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        {/* Subtle warm parchment mist along the very bottom edge blending cleanly into Section 2 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[22px] hero-parchment-bottom-mist"
         />
 
-        {/* Cascading Hanging Brass Temple Bells dropping smoothly on golden chains */}
-        <CascadingTempleBells
+        {/* 2 small jewel-toned hummingbirds + 5 drifting pink rose petals across the upper archway */}
+        <ArchwayAmbientFlora
           visible={isArrived}
           prefersReducedMotion={prefersReducedMotion}
         />
 
-        {/* Soft warm golden mist blending bottom of Temple Hero seamlessly into Antique Parchment (#F4E6CE) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[64px] temple-hero-bottom-mist"
+        {/* 0.6s -> 1.5s: 6 Descending & Swaying Brass Temple Bells curved along the upper scalloped arch */}
+        <DescendingArchBells
+          visible={isArrived}
+          prefersReducedMotion={prefersReducedMotion}
         />
 
-        {/* Om -> Ganesha Mandala Crest + Choreographed Character-by-Character Mantra & Stacked 3-Line Ink Reveal */}
+        {/* Centered Archway Typography & Ganesha Mandala Choreography */}
         <div
           aria-hidden={!isArrived}
-          className={`absolute inset-x-0 top-[4.5%] bottom-[44.5%] z-20 max-w-2xl mx-auto flex flex-col items-center justify-center text-center px-10 sm:px-14 ${
+          className={`absolute inset-x-0 top-[10.5%] sm:top-[11.5%] bottom-[30%] sm:bottom-[32.5%] z-20 max-w-xl mx-auto flex flex-col items-center justify-center text-center px-8 sm:px-14 ${
             phase === 'closed' ? 'opacity-0 invisible pointer-events-none' : ''
           }`}
         >
-          {/* 0.0s: Golden ॐ drawing in and morphing smoothly into Lord Ganesha inside 30s rotating mandala halo */}
+          {/* 0.4s -> 1.4s: Golden Lord Ganesha Mandala Crest (32s serene outer filigree rotation) */}
           <GaneshaMandalaCrest
             visible={isArrived}
             prefersReducedMotion={prefersReducedMotion}
           />
 
-          {/* 0.3s: Character-by-character Kannada mantra reveal right below Ganesha */}
-          <p
+          {/* 1.3s -> 2.2s: Kannada Ganesha Shloka fading in line-by-line (#6E4720, Noto Serif Kannada) */}
+          <div
             lang="kn"
-            aria-label={COUPLE_DETAILS.invocation}
-            className="mt-0.5 font-kannada text-[11px] sm:text-[13px] tracking-[0.06em] text-[#8A5A1C] font-medium temple-subtle-parchment-shadow"
+            className="flex flex-col items-center gap-[2px] sm:gap-1 font-kannada text-[10.5px] sm:text-[13px] md:text-[13.5px] leading-[1.42] tracking-[0.02em] text-[#6E4720] font-medium"
           >
-            {INVOCATION_AKSHARAS.map((cluster, idx) => (
-              <motion.span
-                key={`${cluster}-${idx}`}
-                aria-hidden="true"
+            {GANESHA_SHLOKA_LINES.map((line, index) => (
+              <motion.p
+                key={index}
                 initial={
-                  prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }
+                  prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }
                 }
                 animate={
                   isArrived
                     ? { opacity: 1, y: 0 }
                     : prefersReducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, y: 3 }
+                    : { opacity: 0, y: 6 }
                 }
                 transition={{
                   delay:
-                    isArrived && !prefersReducedMotion
-                      ? 0.3 + idx * 0.036
-                      : 0,
-                  duration: prefersReducedMotion ? 0.2 : 0.34,
+                    isArrived && !prefersReducedMotion ? line.delay : 0,
+                  duration: prefersReducedMotion ? 0.2 : 0.44,
                   ease: LUXURY_EASE,
                 }}
-                className="inline-block"
+                className="gpu-layer"
               >
-                {cluster}
-              </motion.span>
+                {line.text}
+              </motion.p>
             ))}
-          </p>
+          </div>
 
-          {/* 0.7s: SAVE the DATE left-to-right calligraphy ink wipe (0.75s) */}
+          {/* 2.1s: Tracked uppercase header — WEDDING INVITATION (#8A5A2B) */}
           <motion.p
             initial={
               prefersReducedMotion
@@ -1089,25 +940,20 @@ export function PalaceDoorEntrance({
                 : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
             }
             transition={{
-              delay: isArrived && !prefersReducedMotion ? 0.7 : 0,
-              duration: prefersReducedMotion ? 0.25 : 0.75,
+              delay: isArrived && !prefersReducedMotion ? 2.1 : 0,
+              duration: prefersReducedMotion ? 0.25 : 0.48,
               ease: LUXURY_EASE,
             }}
-            className="mt-1.5 sm:mt-2 font-display text-[15px] sm:text-[21px] leading-none tracking-[0.22em] text-[#5C1D1B] font-medium temple-subtle-parchment-shadow"
+            className="mt-2.5 sm:mt-3.5 font-royal text-[10px] sm:text-[12px] tracking-[0.28em] pl-[0.28em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
           >
-            <span>SAVE</span>
-            <span className="italic font-normal tracking-normal lowercase text-[#6B3320] mx-2 text-[18px] sm:text-[25px]">
-              the
-            </span>
-            <span>DATE</span>
+            WEDDING INVITATION
           </motion.p>
 
-          {/* 1.05s: Centered Editorial 3-Line Vertical Stack — POOJA / & / PRASHAD with sequential L->R ink sweep */}
+          {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal — Pooja / & / Prashad */}
           <h1
             aria-label="Pooja and Prashad"
-            className="mt-2 sm:mt-2.5 flex flex-col items-center justify-center"
+            className="mt-1 sm:mt-1.5 flex flex-col items-center justify-center"
           >
-            {/* Line 1: POOJA — large Cinzel display serif, wide tracking, L->R ink sweep (0.7s) */}
             <motion.span
               initial={
                 prefersReducedMotion
@@ -1122,40 +968,38 @@ export function PalaceDoorEntrance({
                   : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
               }
               transition={{
-                delay: isArrived && !prefersReducedMotion ? 1.05 : 0,
-                duration: prefersReducedMotion ? 0.25 : 0.7,
+                delay: isArrived && !prefersReducedMotion ? 2.3 : 0,
+                duration: prefersReducedMotion ? 0.25 : 0.54,
                 ease: LUXURY_EASE,
               }}
-              className="block font-royal font-semibold text-[28px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[0.22em] pl-[0.22em] uppercase temple-gold-sheen-text"
+              className="block px-4 font-script text-[42px] sm:text-[58px] md:text-[64px] leading-[0.98] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
             >
-              POOJA
+              Pooja
             </motion.span>
 
-            {/* Line 2: & — ornate Cormorant italic ampersand in warm antique gold, center bloom (0.4s) */}
             <motion.span
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.65 }
+                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, scale: 1 }
+                  ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.65 }
+                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
               }
               transition={{
-                delay: isArrived && !prefersReducedMotion ? 1.48 : 0,
-                duration: prefersReducedMotion ? 0.2 : 0.4,
+                delay: isArrived && !prefersReducedMotion ? 2.66 : 0,
+                duration: prefersReducedMotion ? 0.2 : 0.34,
                 ease: LUXURY_EASE,
               }}
-              className="block font-display italic font-medium text-[22px] sm:text-[31px] md:text-[34px] leading-[0.95] my-0.5 sm:my-1 temple-gold-ampersand-text"
+              className="block px-3 -my-1 sm:-my-1.5 font-script text-[24px] sm:text-[32px] md:text-[34px] leading-none text-[#A86524] gpu-layer"
             >
               &amp;
             </motion.span>
 
-            {/* Line 3: PRASHAD — matching large Cinzel display serif, wide tracking, L->R ink sweep (0.7s) */}
             <motion.span
               initial={
                 prefersReducedMotion
@@ -1170,17 +1014,17 @@ export function PalaceDoorEntrance({
                   : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
               }
               transition={{
-                delay: isArrived && !prefersReducedMotion ? 1.62 : 0,
-                duration: prefersReducedMotion ? 0.25 : 0.7,
+                delay: isArrived && !prefersReducedMotion ? 2.82 : 0,
+                duration: prefersReducedMotion ? 0.25 : 0.56,
                 ease: LUXURY_EASE,
               }}
-              className="block font-royal font-semibold text-[28px] sm:text-[42px] md:text-[46px] leading-[1.02] tracking-[0.22em] pl-[0.22em] uppercase temple-gold-sheen-text"
+              className="block px-4 font-script text-[42px] sm:text-[58px] md:text-[64px] leading-[0.98] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
             >
-              PRASHAD
+              Prashad
             </motion.span>
           </h1>
 
-          {/* 1.8s: Ornamental diamond divider drawing outward from center */}
+          {/* 3.05s: Subtle antique-gold ornamental divider */}
           <motion.div
             aria-hidden="true"
             initial={
@@ -1194,32 +1038,36 @@ export function PalaceDoorEntrance({
                 : { opacity: 0, scaleX: 0 }
             }
             transition={{
-              delay: isArrived && !prefersReducedMotion ? 1.8 : 0,
-              duration: prefersReducedMotion ? 0.2 : 0.65,
+              delay: isArrived && !prefersReducedMotion ? 3.06 : 0,
+              duration: prefersReducedMotion ? 0.2 : 0.42,
               ease: LUXURY_EASE,
             }}
-            className="flex items-center gap-3 my-2 sm:my-2.5 origin-center"
+            className="flex items-center gap-2.5 my-1.5 sm:my-2 origin-center gpu-layer"
           >
-            <span className="w-10 sm:w-14 h-px bg-gradient-to-r from-transparent via-[#9A6826] to-[#7A4F25]" />
-            <span className="w-1.5 h-1.5 rotate-45 bg-[#9E6A22] ring-1 ring-[#C6923A]/60" />
-            <span className="w-10 sm:w-14 h-px bg-gradient-to-l from-transparent via-[#9A6826] to-[#7A4F25]" />
+            <span className="w-9 sm:w-14 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#B47E30] ring-1 ring-[#C89336]/55" />
+            <span className="w-9 sm:w-14 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
           </motion.div>
 
-          {/* 1.95s: 24TH – 27TH DECEMBER, 2026 • SINDAGI fading up cleanly below */}
+          {/* 3.15s -> 3.5s: Crisp tracked date & location footer (#5C3A1E) */}
           <motion.p
-            initial={{ opacity: 0, y: 8 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
             animate={
-              isArrived ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }
+              isArrived
+                ? { opacity: 1, y: 0 }
+                : prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 6 }
             }
             transition={{
-              delay: isArrived && !prefersReducedMotion ? 1.95 : 0,
-              duration: prefersReducedMotion ? 0.25 : 0.65,
+              delay: isArrived && !prefersReducedMotion ? 3.14 : 0,
+              duration: prefersReducedMotion ? 0.2 : 0.36,
               ease: LUXURY_EASE,
             }}
-            className="font-display font-semibold text-[12px] sm:text-[15.5px] leading-snug tracking-[0.15em] text-[#4A2E1B] temple-small-caps temple-subtle-parchment-shadow tabular-nums"
+            className="font-display font-semibold text-[11px] sm:text-[14px] leading-snug tracking-[0.17em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
           >
-            24TH – 27TH DECEMBER, 2026
-            <span aria-hidden="true" className="mx-2 text-[#8B5A24]">
+            24TH – 27TH DECEMBER 2026
+            <span aria-hidden="true" className="mx-1.5 sm:mx-2 text-[#9A6826]">
               •
             </span>
             SINDAGI
@@ -1329,13 +1177,14 @@ export function PalaceDoorEntrance({
                       duration: prefersReducedMotion ? 0.25 : arch.fadeDuration,
                       ease: 'easeOut',
                     }}
-                    className="relative w-full h-full corridor-arch-mask"
+                    className="relative w-full h-full corridor-arch-mask gpu-layer"
                   >
                     <img
                       src={hollowArchUrl ?? WEDDING_IMAGES.sandstoneArch}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className={`absolute left-0 -top-[2%] w-full h-[106%] max-w-none object-fill border-0 outline-none ${arch.backBrightness} ${
+                      decoding="async"
+                      className={`absolute left-0 -top-[2%] w-full h-[106%] max-w-none object-fill border-0 outline-none gpu-layer ${arch.backBrightness} ${
                         hollowArchUrl ? '' : 'mix-blend-multiply'
                       }`}
                     />
@@ -1355,13 +1204,14 @@ export function PalaceDoorEntrance({
                       duration: prefersReducedMotion ? 0.25 : arch.fadeDuration,
                       ease: 'easeOut',
                     }}
-                    className="relative w-full h-full corridor-arch-mask"
+                    className="relative w-full h-full corridor-arch-mask gpu-layer"
                   >
                     <img
                       src={hollowArchUrl ?? WEDDING_IMAGES.sandstoneArch}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className={`absolute left-0 -top-[2%] w-full h-[106%] max-w-none object-fill border-0 outline-none ${arch.frontBrightness} ${
+                      decoding="async"
+                      className={`absolute left-0 -top-[2%] w-full h-[106%] max-w-none object-fill border-0 outline-none gpu-layer ${arch.frontBrightness} ${
                         hollowArchUrl ? '' : 'mix-blend-multiply'
                       }`}
                     />
@@ -1406,7 +1256,7 @@ export function PalaceDoorEntrance({
             duration: prefersReducedMotion ? 0.3 : 0.55,
             ease: GLIDE_EASE,
           }}
-          className={`absolute inset-0 z-30 isolate flex items-center justify-center origin-center will-change-transform ${
+          className={`absolute inset-0 z-30 isolate flex items-center justify-center origin-center gpu-layer ${
             phase === 'flying' ? 'pointer-events-none' : ''
           }`}
         >
@@ -1428,7 +1278,8 @@ export function PalaceDoorEntrance({
                 src={hollowPalaceUrl ?? WEDDING_IMAGES.palaceFacade}
                 alt="Ornate hand-painted Indian palace entrance with peacock-feather arch and pink lotus side panels"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10 gpu-layer"
               />
 
               {/* Arched Doorway Opening Recess + 3D Double Wooden Doors (perspective: 1400px) */}
@@ -1461,13 +1312,14 @@ export function PalaceDoorEntrance({
                       duration: prefersReducedMotion ? 0.3 : 0.9,
                       ease: LUXURY_EASE,
                     }}
-                    className="relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] will-change-transform [transform-style:preserve-3d]"
+                    className="relative w-1/2 h-full origin-left overflow-hidden rounded-tl-[16%] bg-[#4B2C1B] shadow-[inset_-3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
                   >
                     <img
                       src={WEDDING_IMAGES.carvedDoors}
                       alt="Left carved teakwood palace door"
                       referrerPolicy="no-referrer"
-                      className="absolute top-0 left-0 w-[200%] max-w-none h-full object-cover"
+                      decoding="async"
+                      className="absolute top-0 left-0 w-[200%] max-w-none h-full object-cover gpu-layer"
                     />
                   </motion.div>
 
@@ -1486,13 +1338,14 @@ export function PalaceDoorEntrance({
                       duration: prefersReducedMotion ? 0.3 : 0.9,
                       ease: LUXURY_EASE,
                     }}
-                    className="relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] will-change-transform [transform-style:preserve-3d]"
+                    className="relative w-1/2 h-full origin-right overflow-hidden rounded-tr-[16%] bg-[#4B2C1B] shadow-[inset_3px_0_10px_rgba(20,10,5,0.52)] gpu-layer [transform-style:preserve-3d]"
                   >
                     <img
                       src={WEDDING_IMAGES.carvedDoors}
                       alt="Right carved teakwood palace door"
                       referrerPolicy="no-referrer"
-                      className="absolute top-0 right-0 w-[200%] max-w-none h-full object-cover"
+                      decoding="async"
+                      className="absolute top-0 right-0 w-[200%] max-w-none h-full object-cover gpu-layer"
                     />
                   </motion.div>
                 </div>

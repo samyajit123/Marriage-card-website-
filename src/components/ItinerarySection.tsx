@@ -5,6 +5,7 @@ import {
   ITINERARY_DAYS,
   WEDDING_IMAGES,
 } from '../data/weddingData';
+import { useInViewVisible } from '../hooks/useInViewVisible';
 import { extractHollowArchPng, extractWhiteBgPng } from '../utils/hollowArchPng';
 import { FallingPetalsCanvas } from './FallingPetalsCanvas';
 
@@ -134,13 +135,11 @@ function RoyalScallopedPlaque({
     ? { opacity: 0 }
     : {
         opacity: 0,
-        filter: 'blur(8px)',
         clipPath: 'inset(0 100% 0 0)',
       };
 
   const wipeAnimate = {
     opacity: 1,
-    filter: 'blur(0px)',
     clipPath: 'inset(0 0% 0 0)',
   };
 
@@ -149,15 +148,15 @@ function RoyalScallopedPlaque({
       initial={
         prefersReducedMotion
           ? { opacity: 0 }
-          : { opacity: 0, scale: 0.86, filter: 'blur(6px)' }
+          : { opacity: 0, scale: 0.88 }
       }
-      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      animate={{ opacity: 1, scale: 1 }}
       transition={{
-        duration: prefersReducedMotion ? 0.25 : 0.68,
-        delay: prefersReducedMotion ? 0 : 0.16,
+        duration: prefersReducedMotion ? 0.25 : 0.65,
+        delay: prefersReducedMotion ? 0 : 0.14,
         ease: LUXURY_EASE,
       }}
-      className="relative inline-flex items-center justify-center w-[246px] sm:w-[274px] h-[94px] sm:h-[104px] select-none"
+      className="relative inline-flex items-center justify-center w-[246px] sm:w-[274px] h-[94px] sm:h-[104px] select-none gpu-layer"
     >
       <svg
         viewBox="0 0 280 112"
@@ -260,6 +259,11 @@ export function ItinerarySection({
   frameRef,
 }: ItinerarySectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { ref: mergedFrameRef, isVisible } = useInViewVisible<HTMLElement>(
+    frameRef,
+    0.2,
+    false
+  );
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
   const [swipeResetCount, setSwipeResetCount] = useState(0);
@@ -333,10 +337,9 @@ export function ItinerarySection({
   const activeDay = ITINERARY_DAYS[activeIndex] ?? ITINERARY_DAYS[0];
   const ceremonyKey = activeDay.emblem;
 
-  // Automatic continuous loop when not being stepped by the master guided tour.
-  // Resets cleanly whenever the user manually swipes so it never double-jumps.
+  // Automatic continuous loop ONLY when visible in viewport and not stepped by the master guided tour.
   useEffect(() => {
-    if (tourControlled) return;
+    if (tourControlled || !isVisible) return;
 
     const timer = window.setTimeout(() => {
       const nextIndex = (activeIndex + 1) % ITINERARY_DAYS.length;
@@ -344,7 +347,7 @@ export function ItinerarySection({
     }, 6000);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, swipeResetCount, onSelectCeremony, tourControlled]);
+  }, [activeIndex, swipeResetCount, onSelectCeremony, tourControlled, isVisible]);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
@@ -370,18 +373,16 @@ export function ItinerarySection({
     touchStartYRef.current = null;
   };
 
-  // Horizontal wipe + blur-to-sharp dissolve tuned to settle cleanly within the 6s slide cycle
+  // GPU-composited horizontal wipe tuned to settle cleanly within the 6s slide cycle
   const wipeInitial = prefersReducedMotion
     ? { opacity: 0 }
     : {
         opacity: 0,
-        filter: 'blur(6px)',
         clipPath: 'inset(0 100% 0 0)',
       };
 
   const wipeAnimate = {
     opacity: 1,
-    filter: 'blur(0px)',
     clipPath: 'inset(0 0% 0 0)',
   };
 
@@ -394,13 +395,15 @@ export function ItinerarySection({
 
   return (
     <section
-      ref={frameRef}
+      ref={mergedFrameRef}
       id="itinerary"
       aria-label="Wedding ceremony scenes"
       aria-roledescription="carousel"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative left-1/2 -translate-x-1/2 w-[100vw] h-[100dvh] min-h-[100dvh] p-0 my-0 overflow-hidden select-none snap-start"
+      className={`relative left-1/2 -translate-x-1/2 w-[100vw] h-[100dvh] min-h-[100dvh] p-0 my-0 overflow-hidden select-none snap-start ${
+        !isVisible ? 'section-anim-paused' : ''
+      }`}
     >
       {/* FULL-BLEED 4-LAYER THEATRICAL CEREMONY STAGE (100vw x 100dvh edge-to-edge) */}
       <div
@@ -435,9 +438,9 @@ export function ItinerarySection({
                 className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
                 aria-hidden="true"
               >
-                {/* Gentle sunlit golden dust shimmer */}
+                {/* Gentle sunlit golden dust shimmer — active ONLY when section is visible */}
                 <FallingPetalsCanvas
-                  active
+                  active={isVisible}
                   petalCount={0}
                   sparkleCount={24}
                   className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
@@ -471,9 +474,9 @@ export function ItinerarySection({
                 <div className="absolute top-[34%] -left-[18%] w-[136%] h-[34%] midnight-mist-band animate-mist-drift" />
                 <div className="absolute bottom-[18%] -left-[12%] w-[124%] h-[28%] midnight-mist-band animate-mist-drift opacity-80" />
 
-                {/* Glowing golden firefly bokeh sparkles */}
+                {/* Glowing golden firefly bokeh sparkles — active ONLY when section is visible */}
                 <FallingPetalsCanvas
-                  active
+                  active={isVisible}
                   petalCount={0}
                   sparkleCount={36}
                   className="pointer-events-none absolute inset-0 h-full w-full"

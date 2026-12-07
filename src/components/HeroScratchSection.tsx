@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Ref } from 'react';
 import { useEffect, useState } from 'react';
 import { WEDDING_IMAGES } from '../data/weddingData';
+import { useInViewVisible } from '../hooks/useInViewVisible';
 import { ResilientImage } from './ResilientImage';
 
 const REEL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -72,13 +73,18 @@ export function HeroScratchSection({
 }: HeroScratchSectionProps = {}) {
   const prefersReducedMotion = useReducedMotion();
   const [countdown, setCountdown] = useState(getCountdownParts);
+  const { ref: mergedCountdownRef, isVisible: isCountdownVisible } =
+    useInViewVisible<HTMLElement>(countdownFrameRef, 0.2, false);
 
+  // Only tick the live countdown reels when Frame 4B is actually scrolled into view
   useEffect(() => {
+    if (!isCountdownVisible) return;
+    setCountdown(getCountdownParts());
     const interval = window.setInterval(() => {
       setCountdown(getCountdownParts());
     }, 1000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [isCountdownVisible]);
 
   return (
     <>
@@ -122,10 +128,12 @@ export function HeroScratchSection({
 
       {/* FRAME 4B — Dedicated 100dvh Frame: Muhurtham Plaque, Rolling Jackpot Countdown & Actions */}
       <section
-        ref={countdownFrameRef}
+        ref={mergedCountdownRef}
         id="invitation-countdown-bottom"
         aria-label="Muhurtham schedule and live countdown"
-        className="relative h-[100dvh] w-full overflow-hidden py-8 px-6 paper-texture-parchment flex flex-col items-center justify-center gap-7 sm:gap-9 border-b border-[#C6923A]/35 snap-start"
+        className={`relative h-[100dvh] w-full overflow-hidden py-8 px-6 paper-texture-parchment flex flex-col items-center justify-center gap-7 sm:gap-9 border-b border-[#C6923A]/35 snap-start ${
+          !isCountdownVisible ? 'section-anim-paused' : ''
+        }`}
       >
         {/* Centered Muhurtham Plaque with Thin Gold Filigree Dividers */}
         <div className="w-full max-w-md flex flex-col items-center text-center gap-3.5 px-4 py-1">

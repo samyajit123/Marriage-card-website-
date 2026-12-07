@@ -27,6 +27,8 @@ export const WEDDING_IMAGES = {
   patrikaCover: '/assets/aistudio/image_5c1a3ed2.png',
   patrikaSpread: '/assets/aistudio/image_1b1ef589.png',
   patrikaGanesha: '/src/assets/images/patrika_ganesha_emblem_1796651737353.jpg',
+  heroRoyalArchway: '/src/assets/images/hero_royal_archway_palace_1796664338107.jpg',
+  heroElephantsLotus: '/src/assets/images/hero_elephants_lotus_pond_1796664334271.jpg',
   rsvpTempleFooter:
     'https://lh3.googleusercontent.com/aida/ALJJyrD_e8AS9BvR104aXc4IVWV8yemMrX7ULW5yO7TyrxAhqoAOM2OqcNyThIgbD50fECjKJa6VB_ofETROu1YoM5XtNFBVianpy4ISD45sJZPcodKja_I_2u8AffD9WT-18vxTlvtVg4W_9qOl8k8a9CN2yr9amvwnXOuuAZBnr6_XpzClz4bxfg9_2askvDpB385_XzxQFTSwhdlXDyw5uZPN4rqi62XqFJGm2C5b0lriWovZJn4b8zFIZKQJOg',
 } as const;

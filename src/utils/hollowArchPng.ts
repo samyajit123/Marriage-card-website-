@@ -168,9 +168,11 @@ export function extractHollowArchPng(
 export function extractWhiteBgPng(
   src: string,
   tolerance = 34,
-  clearEnclosedPureWhite = false
+  clearEnclosedPureWhite = false,
+  enclosedThreshold = 238,
+  enclosedMaxSat = 18
 ): Promise<string> {
-  const key = `whitebg|${src}|${tolerance}|${clearEnclosedPureWhite}`;
+  const key = `whitebg|${src}|${tolerance}|${clearEnclosedPureWhite}|${enclosedThreshold}|${enclosedMaxSat}`;
   const existing = cache.get(key);
   if (existing) return existing;
 
@@ -242,7 +244,7 @@ export function extractWhiteBgPng(
           trySeed(x, y - 1);
         }
 
-        // Optional: also clear tiny enclosed pure-white gaps trapped between overlapping leaves/fronds
+        // Optional: also clear enclosed near-white gaps trapped between overlapping elements
         if (clearEnclosedPureWhite) {
           for (let i = 0; i < w * h; i += 1) {
             if (cleared[i]) continue;
@@ -251,7 +253,12 @@ export function extractWhiteBgPng(
             const g = data[o + 1];
             const b = data[o + 2];
             const sat = Math.max(r, g, b) - Math.min(r, g, b);
-            if (r > 238 && g > 238 && b > 238 && sat < 18) {
+            if (
+              r > enclosedThreshold &&
+              g > enclosedThreshold &&
+              b > enclosedThreshold &&
+              sat < enclosedMaxSat
+            ) {
               cleared[i] = 1;
             }
           }

@@ -6,6 +6,7 @@ import {
   downloadWeddingCalendarEvent,
   WEDDING_IMAGES,
 } from '../data/weddingData';
+import { useInViewVisible } from '../hooks/useInViewVisible';
 import { ResilientImage } from './ResilientImage';
 
 interface RsvpSectionProps {
@@ -14,6 +15,11 @@ interface RsvpSectionProps {
 
 export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
   const [calendarSaved, setCalendarSaved] = useState(false);
+  const { ref: mergedFrameRef, isVisible } = useInViewVisible<HTMLElement>(
+    frameRef,
+    0.2,
+    false
+  );
 
   const handleAddToCalendar = () => {
     downloadWeddingCalendarEvent();
@@ -22,10 +28,12 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
 
   return (
     <section
-      ref={frameRef}
+      ref={mergedFrameRef}
       id="blessings"
       aria-labelledby="family-contact-heading"
-      className="relative h-[100dvh] w-full overflow-hidden pt-4 sm:pt-8 paper-texture-parchment flex flex-col justify-between snap-start"
+      className={`relative h-[100dvh] w-full overflow-hidden pt-4 sm:pt-8 paper-texture-parchment flex flex-col justify-between snap-start ${
+        !isVisible ? 'section-anim-paused' : ''
+      }`}
     >
       {/* Refined Family Contact, Blessings & Event Actions Card centered cleanly above the swaying temple footer */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-6 w-full max-w-lg mx-auto min-h-0">

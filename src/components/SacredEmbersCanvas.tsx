@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SacredEmbersCanvasProps {
   active: boolean;
@@ -7,291 +8,124 @@ interface SacredEmbersCanvasProps {
   className?: string;
 }
 
-interface Ember {
-  x: number;
-  y: number;
-  startY: number;
-  endY: number;
-  radius: number;
-  vx: number;
-  vy: number;
-  swayAmp: number;
-  swayFreq: number;
-  phase: number;
-  flickerSpeed: number;
-  maxAlpha: number;
-  warmTint: number;
-}
-
-interface DriftingPetal {
-  x: number;
-  y: number;
+interface EmberSpec {
+  id: number;
+  left: string;
+  bottom: string;
   size: number;
-  vx: number;
-  vy: number;
-  rot: number;
-  vRot: number;
-  flipPhase: number;
-  flipSpeed: number;
-  swayPhase: number;
-  swayFreq: number;
-  swayAmp: number;
-  alpha: number;
+  dx: string;
+  rise: string;
+  dur: string;
+  delay: string;
+}
+
+interface PetalSpec {
+  id: number;
+  top: string;
+  width: number;
+  height: number;
+  dur: string;
+  delay: string;
   isMarigold: boolean;
+  leftToRight: boolean;
 }
 
-function createEmber(width: number, height: number, prewarm: boolean): Ember {
-  // Spawn right around the sacred Agni fire in the lower center of the courtyard
-  const spreadX = Math.min(width * 0.17, 92);
-  const startY = height * (0.76 + Math.random() * 0.08);
-  const endY = height * (0.14 + Math.random() * 0.22);
-  const progress = prewarm ? Math.random() : 0;
+const EMBER_SPECS: readonly EmberSpec[] = [
+  { id: 1, left: '48%', bottom: '17%', size: 5, dx: '12px', rise: '-52dvh', dur: '4.6s', delay: '-0.8s' },
+  { id: 2, left: '52%', bottom: '16%', size: 4, dx: '-14px', rise: '-48dvh', dur: '5.1s', delay: '-2.2s' },
+  { id: 3, left: '45%', bottom: '18%', size: 3.5, dx: '16px', rise: '-56dvh', dur: '4.9s', delay: '-3.4s' },
+  { id: 4, left: '55%', bottom: '17%', size: 4.5, dx: '-10px', rise: '-44dvh', dur: '4.2s', delay: '-1.5s' },
+  { id: 5, left: '50%', bottom: '15%', size: 5, dx: '8px', rise: '-58dvh', dur: '5.5s', delay: '-4.1s' },
+  { id: 6, left: '43%', bottom: '19%', size: 3.5, dx: '-16px', rise: '-46dvh', dur: '4.8s', delay: '-2.7s' },
+  { id: 7, left: '57%', bottom: '18%', size: 4, dx: '14px', rise: '-50dvh', dur: '5.3s', delay: '-0.3s' },
+  { id: 8, left: '49%', bottom: '16%', size: 3, dx: '-12px', rise: '-54dvh', dur: '4.5s', delay: '-3.9s' },
+  { id: 9, left: '46%', bottom: '17%', size: 4.5, dx: '10px', rise: '-49dvh', dur: '5.0s', delay: '-1.1s' },
+  { id: 10, left: '54%', bottom: '16%', size: 3.5, dx: '-15px', rise: '-55dvh', dur: '5.4s', delay: '-2.9s' },
+  { id: 11, left: '42%', bottom: '18%', size: 4, dx: '18px', rise: '-45dvh', dur: '4.7s', delay: '-4.4s' },
+  { id: 12, left: '58%', bottom: '17%', size: 3.5, dx: '-11px', rise: '-51dvh', dur: '4.4s', delay: '-1.9s' },
+  { id: 13, left: '51%', bottom: '19%', size: 5, dx: '13px', rise: '-57dvh', dur: '5.6s', delay: '-3.1s' },
+  { id: 14, left: '44%', bottom: '16%', size: 3, dx: '-9px', rise: '-47dvh', dur: '4.3s', delay: '-0.5s' },
+  { id: 15, left: '56%', bottom: '18%', size: 4, dx: '15px', rise: '-53dvh', dur: '5.2s', delay: '-3.7s' },
+  { id: 16, left: '47%', bottom: '15%', size: 3.5, dx: '-13px', rise: '-49dvh', dur: '4.8s', delay: '-2.4s' },
+  { id: 17, left: '53%', bottom: '17%', size: 4, dx: '11px', rise: '-54dvh', dur: '5.0s', delay: '-1.6s' },
+];
 
-  return {
-    x: width * 0.5 + (Math.random() - 0.5) * spreadX * (1 + progress * 1.3),
-    y: startY - progress * (startY - endY),
-    startY,
-    endY,
-    // Soft-focus 1.8px–3.4px warm golden embers
-    radius: 0.9 + Math.random() * 0.85,
-    vx: (Math.random() - 0.5) * 0.18,
-    vy: -0.24 - Math.random() * 0.34,
-    swayAmp: 0.18 + Math.random() * 0.28,
-    swayFreq: 0.014 + Math.random() * 0.016,
-    phase: Math.random() * Math.PI * 2,
-    flickerSpeed: 0.045 + Math.random() * 0.045,
-    maxAlpha: 0.65 + Math.random() * 0.32,
-    warmTint: Math.random(),
-  };
-}
-
-function createPetal(
-  width: number,
-  height: number,
-  prewarm: boolean,
-  index: number
-): DriftingPetal {
-  const fromLeft = index % 2 === 0;
-  return {
-    x: prewarm
-      ? width * (0.1 + Math.random() * 0.8)
-      : fromLeft
-      ? -18 - Math.random() * 24
-      : width + 18 + Math.random() * 24,
-    y: prewarm
-      ? height * (0.07 + Math.random() * 0.38)
-      : height * (0.05 + Math.random() * 0.28),
-    size: 5.5 + Math.random() * 3.6,
-    vx: (fromLeft ? 1 : -1) * (0.34 + Math.random() * 0.26),
-    vy: 0.08 + Math.random() * 0.14,
-    rot: Math.random() * Math.PI * 2,
-    vRot: (Math.random() - 0.5) * 0.016,
-    flipPhase: Math.random() * Math.PI * 2,
-    flipSpeed: 0.018 + Math.random() * 0.016,
-    swayPhase: Math.random() * Math.PI * 2,
-    swayFreq: 0.013 + Math.random() * 0.012,
-    swayAmp: 0.26 + Math.random() * 0.22,
-    alpha: 0.5 + Math.random() * 0.26,
-    isMarigold: index % 2 === 1,
-  };
-}
-
-function drawEmber(ctx: CanvasRenderingContext2D, e: Ember, frame: number) {
-  const travel = Math.max(1, e.startY - e.endY);
-  const progress = Math.min(1, Math.max(0, (e.startY - e.y) / travel));
-
-  // Smooth fade-in as ember rises from flame, graceful dissolve into the sunset sky
-  const fadeIn = Math.min(1, progress / 0.14);
-  const fadeOut = progress > 0.54 ? Math.max(0, 1 - (progress - 0.54) / 0.46) : 1;
-  const flicker =
-    0.58 + 0.42 * (0.5 + 0.5 * Math.sin(frame * e.flickerSpeed + e.phase));
-  const alpha = e.maxAlpha * fadeIn * fadeOut * flicker;
-
-  if (alpha <= 0.01) return;
-
-  const haloR = e.radius * 2.8;
-  const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, haloR);
-
-  if (e.warmTint > 0.45) {
-    // Bright soft-focus golden-amber spark
-    grad.addColorStop(0, 'rgba(255, 246, 206, 0.98)');
-    grad.addColorStop(0.4, 'rgba(248, 184, 68, 0.72)');
-    grad.addColorStop(1, 'rgba(224, 118, 28, 0)');
-  } else {
-    // Deep warm ember orange-gold
-    grad.addColorStop(0, 'rgba(255, 232, 174, 0.96)');
-    grad.addColorStop(0.42, 'rgba(242, 146, 46, 0.72)');
-    grad.addColorStop(1, 'rgba(196, 82, 20, 0)');
-  }
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(e.x, e.y, haloR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(255, 250, 228, 0.92)';
-  ctx.beginPath();
-  ctx.arc(e.x, e.y, Math.max(0.55, e.radius * 0.58), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawPetal(
-  ctx: CanvasRenderingContext2D,
-  p: DriftingPetal,
-  frame: number
-) {
-  const tumbleScale = 0.45 + 0.55 * Math.abs(Math.cos(frame * p.flipSpeed + p.flipPhase));
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(p.rot);
-  ctx.scale(1, tumbleScale);
-  ctx.globalAlpha = p.alpha;
-
-  const grad = ctx.createRadialGradient(
-    -p.size * 0.18,
-    -p.size * 0.15,
-    0.5,
-    0,
-    0,
-    p.size
-  );
-
-  if (p.isMarigold) {
-    // Soft saffron-marigold petal
-    grad.addColorStop(0, 'rgba(255, 220, 122, 0.95)');
-    grad.addColorStop(0.55, 'rgba(240, 162, 46, 0.86)');
-    grad.addColorStop(1, 'rgba(208, 108, 24, 0.68)');
-  } else {
-    // Soft watercolor rose petal
-    grad.addColorStop(0, 'rgba(252, 214, 216, 0.94)');
-    grad.addColorStop(0.55, 'rgba(226, 134, 142, 0.85)');
-    grad.addColorStop(1, 'rgba(184, 84, 96, 0.66)');
-  }
-
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.moveTo(0, -p.size);
-  ctx.bezierCurveTo(
-    p.size * 0.85,
-    -p.size * 0.55,
-    p.size * 0.75,
-    p.size * 0.6,
-    0,
-    p.size * 0.9
-  );
-  ctx.bezierCurveTo(
-    -p.size * 0.75,
-    p.size * 0.6,
-    -p.size * 0.85,
-    -p.size * 0.55,
-    0,
-    -p.size
-  );
-  ctx.fill();
-  ctx.restore();
-}
+const PETAL_SPECS: readonly PetalSpec[] = [
+  { id: 1, top: '11%', width: 11, height: 7, dur: '12.5s', delay: '-2.0s', isMarigold: false, leftToRight: true },
+  { id: 2, top: '21%', width: 10, height: 6.5, dur: '14s', delay: '-6.5s', isMarigold: true, leftToRight: false },
+  { id: 3, top: '31%', width: 9.5, height: 6, dur: '13.2s', delay: '-9.4s', isMarigold: false, leftToRight: true },
+  { id: 4, top: '16%', width: 10.5, height: 6.5, dur: '15s', delay: '-4.2s', isMarigold: true, leftToRight: false },
+  { id: 5, top: '27%', width: 9, height: 6, dur: '11.8s', delay: '-8.1s', isMarigold: false, leftToRight: true },
+];
 
 export function SacredEmbersCanvas({
   active,
   emberCount = 16,
   petalCount = 5,
-  className = 'pointer-events-none absolute inset-0 z-10 h-full w-full',
+  className = 'pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden',
 }: SacredEmbersCanvasProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : true
+  );
 
   useEffect(() => {
-    if (!active) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    let width = canvas.clientWidth || window.innerWidth;
-    let height = canvas.clientHeight || window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      width = canvas.clientWidth || window.innerWidth;
-      height = canvas.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const embers: Ember[] = Array.from({ length: emberCount }, () =>
-      createEmber(width, height, true)
-    );
-    const petals: DriftingPetal[] = Array.from({ length: petalCount }, (_, i) =>
-      createPetal(width, height, true, i)
-    );
-
-    if (prefersReducedMotion) {
-      ctx.clearRect(0, 0, width, height);
-      embers.forEach((e) => drawEmber(ctx, e, 12));
-      petals.forEach((p) => drawPetal(ctx, p, 12));
-      return () => {
-        window.removeEventListener('resize', resize);
-      };
-    }
-
-    let rafId = 0;
-    let frame = 0;
-
-    const render = () => {
-      frame += 1;
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < embers.length; i += 1) {
-        const e = embers[i];
-        e.x += e.vx + Math.sin(frame * e.swayFreq + e.phase) * e.swayAmp;
-        e.y += e.vy;
-
-        if (e.y <= e.endY) {
-          embers[i] = createEmber(width, height, false);
-          continue;
-        }
-
-        drawEmber(ctx, e, frame);
-      }
-
-      for (let i = 0; i < petals.length; i += 1) {
-        const p = petals[i];
-        p.x += p.vx + Math.sin(frame * p.swayFreq + p.swayPhase) * p.swayAmp;
-        p.y += p.vy + Math.cos(frame * p.swayFreq * 0.8 + p.swayPhase) * 0.08;
-        p.rot += p.vRot;
-
-        if (p.x < -36 || p.x > width + 36 || p.y > height + 30) {
-          petals[i] = createPetal(width, height, false, i);
-          continue;
-        }
-
-        drawPetal(ctx, p, frame);
-      }
-
-      rafId = window.requestAnimationFrame(render);
-    };
-
-    rafId = window.requestAnimationFrame(render);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-    };
-  }, [active, emberCount, petalCount]);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   if (!active) return null;
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={className} />;
+  const visibleEmberCount = isMobile
+    ? Math.min(emberCount, 8)
+    : Math.min(emberCount, EMBER_SPECS.length);
+  const visiblePetalCount = isMobile
+    ? Math.min(petalCount, 3)
+    : Math.min(petalCount, PETAL_SPECS.length);
+
+  return (
+    <div aria-hidden="true" className={`${className} overflow-hidden`}>
+      {EMBER_SPECS.slice(0, visibleEmberCount).map((e) => (
+        <span
+          key={`ember-${e.id}`}
+          className="hero-ember-dot"
+          style={
+            {
+              left: e.left,
+              bottom: e.bottom,
+              width: `${e.size}px`,
+              height: `${e.size}px`,
+              '--ember-dx': e.dx,
+              '--ember-rise': e.rise,
+              '--ember-dur': e.dur,
+              '--ember-delay': e.delay,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {PETAL_SPECS.slice(0, visiblePetalCount).map((p) => (
+        <span
+          key={`petal-${p.id}`}
+          className={`hero-petal-el ${
+            p.isMarigold ? 'hero-petal-marigold' : 'hero-petal-rose'
+          } ${
+            p.leftToRight ? 'animate-hero-petal-lr' : 'animate-hero-petal-rl'
+          }`}
+          style={
+            {
+              top: p.top,
+              left: 0,
+              width: `${p.width}px`,
+              height: `${p.height}px`,
+              '--petal-dur': p.dur,
+              '--petal-delay': p.delay,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
 }
