@@ -149,7 +149,13 @@ export function extractHollowArchPng(
         }
 
         ctx.putImageData(imgData, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            resolve(blob ? URL.createObjectURL(blob) : src);
+          }, 'image/png');
+        } else {
+          resolve(canvas.toDataURL('image/png'));
+        }
       } catch {
         resolve(src);
       }
@@ -291,7 +297,13 @@ export function extractWhiteBgPng(
         }
 
         ctx.putImageData(imgData, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            resolve(blob ? URL.createObjectURL(blob) : src);
+          }, 'image/png');
+        } else {
+          resolve(canvas.toDataURL('image/png'));
+        }
       } catch {
         resolve(src);
       }

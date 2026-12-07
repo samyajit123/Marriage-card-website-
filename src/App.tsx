@@ -89,13 +89,13 @@ export default function App() {
     WEDDING_MUSIC_VIDEO_ID
   );
 
-  // Preload wooden door audio, web fonts, and GPU-decode every invitation image before revealing the doors
+  // Preload wooden door audio, web fonts, and entrance textures before revealing the doors
   useEffect(() => {
     preloadDoorSound();
 
     const { promise, cancel } = preloadInvitationAssets({
       minDisplayMs: 1200,
-      maxTimeoutMs: 5000,
+      maxTimeoutMs: 2500,
       onProgress: (pct) => {
         setPreloadProgress((prev) => Math.max(prev, pct));
       },
@@ -146,6 +146,10 @@ export default function App() {
   const handlePatrikaPageChange = useCallback((nextPage: number) => {
     patrikaPageRef.current = nextPage;
     setPatrikaPage(nextPage);
+    pauseTourForInteractionRef.current?.();
+  }, []);
+
+  const handlePatrikaInteraction = useCallback(() => {
     pauseTourForInteractionRef.current?.();
   }, []);
 
@@ -556,6 +560,9 @@ export default function App() {
 
   return (
     <div className="relative w-full h-[100svh] overflow-hidden flex items-center justify-center bg-surface-container-low desktop-stage-backdrop text-on-surface scrollbar-none">
+      {/* Full-viewport Royal Parchment Preloader Curtain (fixed z-[9999]) strictly above every layer */}
+      <RoyalPreloader visible={isPreloading} progress={preloadProgress} />
+
       {/* Hidden pre-initialized 200x200 YouTube IFrame Player for iOS-safe background wedding music */}
       <div
         ref={ytMusicHostRef}
@@ -587,9 +594,6 @@ export default function App() {
 
       {/* Centered Vertical Royal Card Viewport (exact 9:18 vertical aspect ratio on desktop & full-bleed on mobile) */}
       <div className="relative z-10 w-full max-w-[430px] h-[100svh] sm:h-[850px] sm:max-h-[92vh] mx-auto my-auto overflow-hidden sm:rounded-[28px] sm:border sm:border-[#D4AF37]/45 sm:shadow-[0_25px_80px_rgba(0,0,0,0.65)] bg-surface paper-texture-ivory">
-        {/* Royal Parchment Preloader Curtain (z-50) above the actively rasterizing invitation app */}
-        <RoyalPreloader visible={isPreloading} progress={preloadProgress} />
-
         {/* Ambient 60fps rose petals & golden sparkles clipped cleanly inside the royal card on lower sections */}
         {phase === 'arrived' && scrolledPastEntrance && (
           <FallingPetalsCanvas
@@ -627,6 +631,7 @@ export default function App() {
               <TraditionalPatrikaSection
                 currentPage={patrikaPage}
                 onPageChange={handlePatrikaPageChange}
+                onUserInteraction={handlePatrikaInteraction}
                 frameRef={frame3Ref}
               />
               <HeroScratchSection

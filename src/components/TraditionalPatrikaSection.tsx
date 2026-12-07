@@ -27,7 +27,6 @@ interface PageLeafProps {
   pageNumber: number;
   isFlipped: boolean;
   zIndex: number;
-  onPageClick?: () => void;
 }
 
 function PageLeaf({
@@ -36,13 +35,11 @@ function PageLeaf({
   pageNumber,
   isFlipped,
   zIndex,
-  onPageClick,
 }: PageLeafProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
-      onClick={onPageClick}
       initial={false}
       animate={{
         rotateY: prefersReducedMotion ? 0 : isFlipped ? -180 : 0,
@@ -57,7 +54,7 @@ function PageLeaf({
         transformStyle: 'preserve-3d',
         zIndex: isFlipped ? 10 + pageNumber : zIndex,
       }}
-      className="absolute inset-0 w-full h-full cursor-pointer will-change-transform"
+      className="absolute inset-0 w-full h-full will-change-transform"
     >
       {/* Front Face of the Leaf */}
       <div
@@ -115,12 +112,14 @@ function PageLeaf({
 interface TraditionalPatrikaSectionProps {
   currentPage?: number;
   onPageChange?: (page: number) => void;
+  onUserInteraction?: () => void;
   frameRef?: React.Ref<HTMLElement>;
 }
 
 export function TraditionalPatrikaSection({
   currentPage: controlledPage,
   onPageChange,
+  onUserInteraction,
   frameRef,
 }: TraditionalPatrikaSectionProps = {}) {
   const prefersReducedMotion = useReducedMotion();
@@ -138,13 +137,20 @@ export function TraditionalPatrikaSection({
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
 
-  const touchStartXRef = useRef<number | null>(null);
-  const touchStartYRef = useRef<number | null>(null);
+  const bookRef = useRef<HTMLDivElement | null>(null);
+  const gestureStartRef = useRef<{ x: number; y: number; type: 'touch' | 'mouse' } | null>(null);
+  const lastTouchTimeRef = useRef(0);
+  const currentPageRef = useRef(currentPage);
+
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+  }, [currentPage]);
 
   const totalPages = 3;
 
   const setPage = (nextPage: number) => {
-    if (nextPage === currentPage || nextPage < 0 || nextPage >= totalPages) return;
+    onUserInteraction?.();
+    if (nextPage === currentPageRef.current || nextPage < 0 || nextPage >= totalPages) return;
     playPaperTurnSound();
     if (onPageChange) {
       onPageChange(nextPage);
@@ -154,14 +160,56 @@ export function TraditionalPatrikaSection({
   };
 
   const handleNext = () => {
-    if (currentPage < totalPages - 1) {
-      setPage(currentPage + 1);
+    onUserInteraction?.();
+    if (currentPageRef.current < totalPages - 1) {
+      setPage(currentPageRef.current + 1);
     }
   };
 
   const handlePrev = () => {
-    if (currentPage > 0) {
-      setPage(currentPage - 1);
+    onUserInteraction?.();
+    if (currentPageRef.current > 0) {
+      setPage(currentPageRef.current - 1);
+    }
+  };
+
+  const completeBookGesture = (endX: number, endY: number) => {
+    const start = gestureStartRef.current;
+    if (!start) return;
+    gestureStartRef.current = null;
+
+    const deltaX = endX - start.x;
+    const deltaY = endY - start.y;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+    const distance = Math.hypot(deltaX, deltaY);
+
+    onUserInteraction?.();
+
+    // Horizontal swipe / drag: only intercept when clearly more horizontal than vertical
+    // so vertical scrolling up/down the invitation stays effortless on touchscreens.
+    if (absX > 35 && absX > absY * 1.2) {
+      if (deltaX < -35) {
+        handleNext();
+      } else if (deltaX > 35) {
+        handlePrev();
+      }
+      return;
+    }
+
+    // Simple tap / click (< 10px movement): right side flips forward, left spine side flips backward
+    if (distance < 10) {
+      const rect = bookRef.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        const relativeX = endX - rect.left;
+        if (relativeX < rect.width * 0.4) {
+          handlePrev();
+        } else {
+          handleNext();
+        }
+      } else {
+        handleNext();
+      }
     }
   };
 
@@ -176,29 +224,58 @@ export function TraditionalPatrikaSection({
     }
   };
 
-  // Touch swipe support
+  // Touch swipe & tap support
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    const touch = e.touches[0];
+    if (!touch) return;
+    lastTouchTimeRef.current = Date.now();
+    gestureStartRef.current = { x: touch.clientX, y: touch.clientY, type: 'touch' };
+    onUserInteraction?.();
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-    const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
-    const dx = touchStartXRef.current - endX;
-    const dy = Math.abs(touchStartYRef.current - endY);
-
-    if (Math.abs(dx) > 36 && Math.abs(dx) > dy * 1.1) {
-      if (dx > 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
+    lastTouchTimeRef.current = Date.now();
+    if (gestureStartRef.current?.type !== 'touch') return;
+    const touch = e.changedTouches[0];
+    if (!touch) {
+      gestureStartRef.current = null;
+      return;
     }
-    touchStartXRef.current = null;
-    touchStartYRef.current = null;
+    completeBookGesture(touch.clientX, touch.clientY);
   };
+
+  const handleTouchCancel = () => {
+    if (gestureStartRef.current?.type === 'touch') {
+      gestureStartRef.current = null;
+    }
+  };
+
+  // Desktop mouse drag & click support (ignores synthetic mouse events right after touch)
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0 || Date.now() - lastTouchTimeRef.current < 650) return;
+    gestureStartRef.current = { x: e.clientX, y: e.clientY, type: 'mouse' };
+    onUserInteraction?.();
+  };
+
+  const handleMouseUp = (e: React.MouseEvent) => {
+    if (Date.now() - lastTouchTimeRef.current < 650) return;
+    if (gestureStartRef.current?.type !== 'mouse') return;
+    completeBookGesture(e.clientX, e.clientY);
+  };
+
+  const completeBookGestureRef = useRef(completeBookGesture);
+  completeBookGestureRef.current = completeBookGesture;
+
+  // Complete a desktop drag even if the user releases the mouse button outside the book frame
+  useEffect(() => {
+    const onWindowMouseUp = (e: MouseEvent) => {
+      if (Date.now() - lastTouchTimeRef.current < 650) return;
+      if (gestureStartRef.current?.type !== 'mouse') return;
+      completeBookGestureRef.current(e.clientX, e.clientY);
+    };
+    window.addEventListener('mouseup', onWindowMouseUp);
+    return () => window.removeEventListener('mouseup', onWindowMouseUp);
+  }, []);
 
   // Lightbox key controls & scroll locking
   useEffect(() => {
@@ -301,14 +378,19 @@ export function TraditionalPatrikaSection({
       <div className="flex-1 w-full min-h-0 my-2 flex items-center justify-center">
         {/* Book Container spans full frame cleanly while keeping bottom ornate borders 100% visible */}
         <div
+          ref={bookRef}
           role="region"
           aria-label={`Wedding Patrika page ${currentPage + 1} of ${totalPages}`}
           tabIndex={0}
           onKeyDown={handleKeyDown}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchCancel}
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          onDragStart={(e) => e.preventDefault()}
           style={{ perspective: '1600px' }}
-          className="relative w-full h-full max-h-full max-w-[460px] [perspective:1600px] select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6923A] rounded-r-lg sm:rounded-r-xl"
+          className="relative w-full h-full max-h-full max-w-[460px] [perspective:1600px] touch-pan-y select-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6923A] rounded-r-lg sm:rounded-r-xl"
         >
           {/* Subtle Outer Book Shadow / Stack Depth */}
           <div
@@ -318,14 +400,12 @@ export function TraditionalPatrikaSection({
 
           {/* BASE LAYER: Page 3 (Family & Blessings — Left half of Image 2) */}
           <div className="absolute inset-0 w-full h-full patrika-paper-surface patrika-page-bevel patrika-gold-border rounded-r-lg sm:rounded-r-xl overflow-hidden z-10">
-            <div
-              onClick={() => handlePrev()}
-              className="relative w-full h-full p-1.5 sm:p-2 flex items-center justify-center overflow-hidden cursor-pointer [container-type:size]"
-            >
+            <div className="relative w-full h-full p-1.5 sm:p-2 flex items-center justify-center overflow-hidden [container-type:size]">
               <div className="relative overflow-hidden w-[min(100cqw,calc(100cqh*800/1062))] h-[min(100cqh,calc(100cqw*1062/800))]">
                 <img
                   src={WEDDING_IMAGES.patrikaSpread}
                   alt="Kannada Wedding Invitation - Family names and elders' blessings"
+                  draggable={false}
                   className="absolute inset-y-0 left-0 w-[200%] max-w-none h-full object-fill patrika-ink-filter pointer-events-none"
                 />
               </div>
@@ -342,10 +422,6 @@ export function TraditionalPatrikaSection({
             pageNumber={2}
             isFlipped={currentPage >= 2}
             zIndex={20}
-            onPageClick={() => {
-              if (currentPage === 1) handleNext();
-              else if (currentPage === 2) handlePrev();
-            }}
             backContent={
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none opacity-45">
                 <span className="font-kannada text-[24px] text-[#8C5C1C]">|| ಶುಭಮಸ್ತು ||</span>
@@ -360,6 +436,7 @@ export function TraditionalPatrikaSection({
                 <img
                   src={WEDDING_IMAGES.patrikaSpread}
                   alt="Kannada Wedding Invitation - Pooja and Prashad ceremony details"
+                  draggable={false}
                   className="absolute inset-y-0 right-0 w-[200%] max-w-none h-full object-fill patrika-ink-filter pointer-events-none"
                 />
               </div>
@@ -371,10 +448,6 @@ export function TraditionalPatrikaSection({
             pageNumber={1}
             isFlipped={currentPage >= 1}
             zIndex={30}
-            onPageClick={() => {
-              if (currentPage === 0) handleNext();
-              else if (currentPage === 1) handlePrev();
-            }}
             backContent={
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none opacity-40">
                 <span className="font-kannada text-[22px] text-[#8C5C1C]">卐</span>
@@ -390,6 +463,7 @@ export function TraditionalPatrikaSection({
                   src={WEDDING_IMAGES.patrikaCover}
                   alt="Traditional Kannada Wedding Invitation Cover - Yankanchi Bandhugala Vivaha Aamantrana"
                   referrerPolicy="no-referrer"
+                  draggable={false}
                   className="w-full h-full object-contain patrika-ink-filter pointer-events-none"
                 />
 
@@ -404,6 +478,7 @@ export function TraditionalPatrikaSection({
                   src={WEDDING_IMAGES.patrikaGanesha}
                   alt="Traditional South Indian engraving of Lord Ganesha"
                   referrerPolicy="no-referrer"
+                  draggable={false}
                   className="pointer-events-none absolute top-[3.6%] left-[3.6%] w-[20.8%] aspect-square object-contain patrika-ganesha-ink"
                 />
               </div>
@@ -412,21 +487,40 @@ export function TraditionalPatrikaSection({
         </div>
       </div>
 
-      {/* Compact fixed-height hint slot so the book never shifts when turning pages */}
-      <div className="shrink-0 h-5 flex items-center justify-center select-none">
-        {currentPage === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: [0.65, 1, 0.65], y: 0 }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="flex items-center gap-1.5 text-[#8C5C1C]"
-          >
-            <span className="font-royal text-[10.5px] leading-none tracking-[0.16em] uppercase font-semibold">
-              Tap or swipe to turn pages
-            </span>
-            <span aria-hidden="true" className="font-display text-[14px]">→</span>
-          </motion.div>
-        )}
+      {/* Subtle Antique-Gold Page Indicator Dots & Micro-Hint directly beneath the book */}
+      <div className="relative z-10 shrink-0 flex flex-col items-center justify-center gap-1 pt-0.5 select-none">
+        <div
+          role="tablist"
+          aria-label="Patrika pages"
+          className="flex items-center justify-center gap-1.5"
+        >
+          {[0, 1, 2].map((pageIdx) => {
+            const isActive = currentPage === pageIdx;
+            return (
+              <button
+                key={pageIdx}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View Patrika page ${pageIdx + 1} of ${totalPages}`}
+                onClick={() => setPage(pageIdx)}
+                className="p-1 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#9A6B26] rounded-full"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-300 ${
+                    isActive
+                      ? 'w-5 h-1.5 bg-[#9A6B26]'
+                      : 'w-1.5 h-1.5 bg-[#C6923A]/40 hover:bg-[#C6923A]/70'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="font-royal text-[8.5px] leading-none tracking-[0.22em] pl-[0.22em] uppercase text-[#8A5A2B]/80">
+          SWIPE OR TAP TO TURN PAGES
+        </span>
       </div>
 
       {/* FULLSCREEN DARK-PARCHMENT LIGHTBOX WITH PINCH/ZOOM/PAN */}

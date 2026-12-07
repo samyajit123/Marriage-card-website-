@@ -23,24 +23,24 @@ export function RoyalPreloader({ visible, progress }: RoyalPreloaderProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{
-            duration: prefersReducedMotion ? 0.2 : 0.65,
-            ease: [0.22, 1, 0.36, 1],
+            duration: prefersReducedMotion ? 0.15 : 0.4,
+            ease: 'easeOut',
           }}
-          className="absolute inset-0 z-50 h-full w-full flex flex-col items-center justify-center px-6 select-none overflow-hidden"
+          className="fixed inset-0 z-[9999] bg-[#F5EBD6] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
           style={{
-            backgroundColor: '#F5EBD6',
             backgroundImage:
               'radial-gradient(circle at center, rgba(212, 175, 55, 0.16) 0%, transparent 70%)',
+            willChange: 'opacity',
           }}
         >
           {/* Delicate inner antique-gold hairline border framing the curtain */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-3.5 rounded-2xl border border-[#C6923A]/30"
+            className="pointer-events-none absolute inset-3.5 sm:inset-6 rounded-2xl border border-[#C6923A]/30"
           />
 
           <div className="relative z-10 flex flex-col items-center text-center gap-4">
-            {/* Rotating Antique-Gold Filigree Lotus/Mandala Ring + Glowing Golden Om Emblem */}
+            {/* Rotating Antique-Gold Filigree Lotus/Mandala Ring + Sacred Om Emblem */}
             <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
               {/* Soft golden radial aura behind crest */}
               <div
@@ -57,7 +57,7 @@ export function RoyalPreloader({ visible, progress }: RoyalPreloaderProps) {
                 viewBox="0 0 120 120"
                 fill="none"
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full gpu-layer ${
+                className={`absolute inset-0 w-full h-full ${
                   prefersReducedMotion ? '' : 'animate-emblem-slow-spin'
                 }`}
               >
@@ -114,10 +114,10 @@ export function RoyalPreloader({ visible, progress }: RoyalPreloaderProps) {
                 ))}
               </svg>
 
-              {/* Glowing Golden Sacred ॐ Emblem at Center */}
+              {/* Sacred ॐ Emblem at Center */}
               <span
                 aria-hidden="true"
-                className="relative z-10 font-kannada text-[30px] sm:text-[34px] leading-none font-semibold text-[#9A651E] drop-shadow-[0_0_12px_rgba(212,175,55,0.6)]"
+                className="relative z-10 font-kannada text-[30px] sm:text-[34px] leading-none font-semibold text-[#9A651E]"
               >
                 ॐ
               </span>
