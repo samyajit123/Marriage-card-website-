@@ -300,7 +300,7 @@ function GaneshaMandalaCrest({
         duration: prefersReducedMotion ? 0.25 : 1.0,
         ease: LUXURY_EASE,
       }}
-      className="relative flex items-center justify-center w-[62px] h-[62px] sm:w-[78px] sm:h-[78px] mb-1.5 sm:mb-2 shrink-0 gpu-layer"
+      className="relative flex items-center justify-center w-[52px] h-[52px] sm:w-[66px] sm:h-[66px] mb-1 sm:mb-1.5 shrink-0 gpu-layer"
     >
       {/* Soft warm golden sun-aura pulsing gently behind the Ganesha mandala */}
       <span
@@ -881,10 +881,10 @@ export function PalaceDoorEntrance({
           prefersReducedMotion={prefersReducedMotion}
         />
 
-        {/* Centered Archway Typography & Ganesha Mandala Choreography */}
+        {/* Centered Archway Typography & Ganesha Mandala Choreography (35dvh to 74dvh open cream parchment zone) */}
         <div
           aria-hidden={!isArrived}
-          className={`absolute inset-x-0 top-[10.5%] sm:top-[11.5%] bottom-[30%] sm:bottom-[32.5%] z-20 max-w-xl mx-auto flex flex-col items-center justify-center text-center px-8 sm:px-14 ${
+          className={`absolute inset-x-0 top-[35dvh] bottom-[26dvh] z-20 max-w-xl mx-auto flex flex-col items-center justify-center text-center px-4 sm:px-8 overflow-visible ${
             phase === 'closed' ? 'opacity-0 invisible pointer-events-none' : ''
           }`}
         >
@@ -897,7 +897,7 @@ export function PalaceDoorEntrance({
           {/* 1.3s -> 2.2s: Kannada Ganesha Shloka fading in line-by-line (#6E4720, Noto Serif Kannada) */}
           <div
             lang="kn"
-            className="flex flex-col items-center gap-[2px] sm:gap-1 font-kannada text-[10.5px] sm:text-[13px] md:text-[13.5px] leading-[1.42] tracking-[0.02em] text-[#6E4720] font-medium"
+            className="w-full max-w-[76%] mx-auto text-center flex flex-col items-center gap-[1px] sm:gap-0.5 font-kannada text-[10.5px] sm:text-xs leading-relaxed tracking-[0.015em] text-[#6E4720] font-medium"
           >
             {GANESHA_SHLOKA_LINES.map((line, index) => (
               <motion.p
@@ -944,7 +944,7 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.25 : 0.48,
               ease: LUXURY_EASE,
             }}
-            className="mt-2.5 sm:mt-3.5 font-royal text-[10px] sm:text-[12px] tracking-[0.28em] pl-[0.28em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
+            className="mt-1.5 sm:mt-2.5 font-royal text-[9.5px] sm:text-[11.5px] tracking-[0.26em] pl-[0.26em] uppercase text-[#8A5A2B] font-semibold gpu-layer"
           >
             WEDDING INVITATION
           </motion.p>
@@ -952,27 +952,27 @@ export function PalaceDoorEntrance({
           {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal — Pooja / & / Prashad */}
           <h1
             aria-label="Pooja and Prashad"
-            className="mt-1 sm:mt-1.5 flex flex-col items-center justify-center"
+            className="flex flex-col items-center justify-center overflow-visible"
           >
             <motion.span
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.3 : 0,
                 duration: prefersReducedMotion ? 0.25 : 0.54,
                 ease: LUXURY_EASE,
               }}
-              className="block px-4 font-script text-[42px] sm:text-[58px] md:text-[64px] leading-[0.98] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
+              className="block pt-3 pb-1 px-2 -mt-2 sm:-mt-2.5 overflow-visible font-script text-[36px] sm:text-[50px] md:text-[54px] leading-[1.45] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
             >
               Pooja
             </motion.span>
@@ -981,21 +981,21 @@ export function PalaceDoorEntrance({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.66 : 0,
                 duration: prefersReducedMotion ? 0.2 : 0.34,
                 ease: LUXURY_EASE,
               }}
-              className="block px-3 -my-1 sm:-my-1.5 font-script text-[24px] sm:text-[32px] md:text-[34px] leading-none text-[#A86524] gpu-layer"
+              className="block px-3 -my-3.5 sm:-my-4.5 overflow-visible font-script text-[22px] sm:text-[28px] md:text-[30px] leading-[1.2] text-[#A86524] gpu-layer"
             >
               &amp;
             </motion.span>
@@ -1004,21 +1004,21 @@ export function PalaceDoorEntrance({
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               animate={
                 isArrived
-                  ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+                  ? { opacity: 1, clipPath: 'inset(-25% -5% -15% 0)' }
                   : prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }
+                  : { opacity: 0, clipPath: 'inset(-25% 100% -15% 0)' }
               }
               transition={{
                 delay: isArrived && !prefersReducedMotion ? 2.82 : 0,
                 duration: prefersReducedMotion ? 0.25 : 0.56,
                 ease: LUXURY_EASE,
               }}
-              className="block px-4 font-script text-[42px] sm:text-[58px] md:text-[64px] leading-[0.98] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
+              className="block pt-3 pb-1 px-2 -mt-2 sm:-mt-2.5 -mb-1.5 overflow-visible font-script text-[36px] sm:text-[50px] md:text-[54px] leading-[1.45] text-[#9E3B1E] drop-shadow-[0_1px_1px_rgba(245,235,214,0.85)] gpu-layer"
             >
               Prashad
             </motion.span>
@@ -1042,11 +1042,11 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.42,
               ease: LUXURY_EASE,
             }}
-            className="flex items-center gap-2.5 my-1.5 sm:my-2 origin-center gpu-layer"
+            className="flex items-center gap-2.5 my-1 sm:my-1.5 origin-center gpu-layer"
           >
-            <span className="w-9 sm:w-14 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-12 h-px bg-gradient-to-r from-transparent via-[#B47E30] to-[#8A5A2B]" />
             <span className="w-1.5 h-1.5 rotate-45 bg-[#B47E30] ring-1 ring-[#C89336]/55" />
-            <span className="w-9 sm:w-14 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
+            <span className="w-8 sm:w-12 h-px bg-gradient-to-l from-transparent via-[#B47E30] to-[#8A5A2B]" />
           </motion.div>
 
           {/* 3.15s -> 3.5s: Crisp tracked date & location footer (#5C3A1E) */}
@@ -1064,7 +1064,7 @@ export function PalaceDoorEntrance({
               duration: prefersReducedMotion ? 0.2 : 0.36,
               ease: LUXURY_EASE,
             }}
-            className="font-display font-semibold text-[11px] sm:text-[14px] leading-snug tracking-[0.17em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
+            className="font-display font-semibold text-[10.5px] sm:text-[13px] leading-snug tracking-[0.16em] text-[#5C3A1E] uppercase tabular-nums gpu-layer"
           >
             24TH – 27TH DECEMBER 2026
             <span aria-hidden="true" className="mx-1.5 sm:mx-2 text-[#9A6826]">
