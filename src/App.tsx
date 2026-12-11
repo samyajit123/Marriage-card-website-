@@ -1,3 +1,4 @@
+import { Volume2, VolumeX } from 'lucide-react';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { FallingPetalsCanvas } from './components/FallingPetalsCanvas';
 import { HeroScratchSection } from './components/HeroScratchSection';
@@ -12,7 +13,7 @@ import { RsvpSection } from './components/RsvpSection';
 import { TraditionalPatrikaSection } from './components/TraditionalPatrikaSection';
 import { WatercolorMonogramSection } from './components/WatercolorMonogramSection';
 import { type CeremonyId } from './data/weddingData';
-import { useYouTubeMusic } from './hooks/useYouTubeMusic';
+import { useWeddingMusic } from './hooks/useWeddingMusic';
 import { preloadInvitationAssets } from './utils/preloadAssets';
 import {
   playDoorCreakSound,
@@ -21,7 +22,8 @@ import {
   unlockSoundEffects,
 } from './utils/soundEffects';
 
-const WEDDING_MUSIC_VIDEO_ID = '-gyK8nKuUOA';
+const WEDDING_MUSIC_SRC =
+  '/assets/aistudio/WhatsApp_Video_2026-12-09_at_11.38.22_PM_e816606b.mp4';
 
 // 18 slow-drifting ambient golden bokeh light motes floating outside the centered royal card on desktop (> 640px)
 const DESKTOP_BOKEH_MOTES = [
@@ -85,9 +87,13 @@ export default function App() {
   const frame6CRef = useRef<HTMLElement | null>(null);
   const frame7Ref = useRef<HTMLElement | null>(null);
 
-  const { hostRef: ytMusicHostRef, startMusic } = useYouTubeMusic(
-    WEDDING_MUSIC_VIDEO_ID
-  );
+  const {
+    audioRef: weddingAudioRef,
+    isMuted,
+    startMusic,
+    toggleMute,
+    handleEndedFallback,
+  } = useWeddingMusic(WEDDING_MUSIC_SRC);
 
   // Preload wooden door audio, web fonts, and entrance textures before revealing the doors
   useEffect(() => {
@@ -563,11 +569,16 @@ export default function App() {
       {/* Full-viewport Royal Parchment Preloader Curtain (fixed z-[9999]) strictly above every layer */}
       <RoyalPreloader visible={isPreloading} progress={preloadProgress} />
 
-      {/* Hidden pre-initialized 200x200 YouTube IFrame Player for iOS-safe background wedding music */}
-      <div
-        ref={ytMusicHostRef}
+      {/* Persistent HTML5 audio track ("Seetha Kalyana Vaibhogame") looping directly from uploaded MP4 without video */}
+      <audio
+        ref={weddingAudioRef}
+        src={WEDDING_MUSIC_SRC}
+        preload="auto"
+        loop
+        playsInline
+        onEnded={handleEndedFallback}
         aria-hidden="true"
-        className="yt-hidden-audio-host"
+        className="hidden"
       />
 
       {/* 18 slow-drifting ambient golden bokeh light motes floating outside the centered royal card on desktop */}
@@ -594,6 +605,27 @@ export default function App() {
 
       {/* Centered Vertical Royal Card Viewport (exact 9:18 vertical aspect ratio on desktop & full-bleed on mobile) */}
       <div className="relative z-10 w-full max-w-[430px] h-[100svh] sm:h-[850px] sm:max-h-[92vh] mx-auto my-auto overflow-hidden sm:rounded-[28px] sm:border sm:border-[#D4AF37]/45 sm:shadow-[0_25px_80px_rgba(0,0,0,0.65)] bg-surface paper-texture-ivory">
+        {/* Subtle circular antique-gold Mute/Unmute toggle once the Peacock Doors are open */}
+        {phase === 'arrived' && (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMute();
+            }}
+            aria-label={isMuted ? 'Unmute wedding music' : 'Mute wedding music'}
+            aria-pressed={isMuted}
+            className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 z-40 w-8 h-8 rounded-full bg-[#F5EBD6]/80 border border-[#C6923A]/60 text-[#5C3419] flex items-center justify-center backdrop-blur-xs shadow-sm transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6923A]"
+          >
+            {isMuted ? (
+              <VolumeX className="w-3.5 h-3.5" strokeWidth={2} />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" strokeWidth={2} />
+            )}
+          </button>
+        )}
+
         {/* Ambient 60fps rose petals & golden sparkles clipped cleanly inside the royal card on lower sections */}
         {phase === 'arrived' && scrolledPastEntrance && (
           <FallingPetalsCanvas

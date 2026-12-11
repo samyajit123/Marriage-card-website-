@@ -426,7 +426,7 @@ export function TraditionalPatrikaSection({
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center select-none opacity-45">
                 <span className="font-kannada text-[24px] text-[#8C5C1C]">|| ಶುಭಮಸ್ತು ||</span>
                 <p className="font-display italic text-[14px] text-[#8C5C1C] mt-2">
-                  Pooja &amp; Prashad
+                  Pooja &amp; Prasad
                 </p>
               </div>
             }
@@ -435,7 +435,7 @@ export function TraditionalPatrikaSection({
               <div className="relative overflow-hidden w-[min(100cqw,calc(100cqh*800/1062))] h-[min(100cqh,calc(100cqw*1062/800))]">
                 <img
                   src={WEDDING_IMAGES.patrikaSpread}
-                  alt="Kannada Wedding Invitation - Pooja and Prashad ceremony details"
+                  alt="Kannada Wedding Invitation - Pooja and Prasad ceremony details"
                   draggable={false}
                   className="absolute inset-y-0 right-0 w-[200%] max-w-none h-full object-fill patrika-ink-filter pointer-events-none"
                 />

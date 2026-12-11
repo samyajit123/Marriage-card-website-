@@ -19,6 +19,7 @@ import splashWatercolorImg from '../assets/images/watercolor_couple_splash_17965
 import curtainLeftImg from '../assets/images/watercolor_curtain_left_1796594513062.jpg';
 import curtainRightImg from '../assets/images/watercolor_curtain_right_1796594513473.jpg';
 import sandstoneArchImg from '../assets/images/watercolor_sandstone_arch_1796595487085.jpg';
+import templePillarCorridorImg from '../assets/images/temple_pillar_corridor_1797001850160.jpg';
 import toranGarlandImg from '../assets/images/watercolor_toran_garland_1796594854064.jpg';
 import vineTopRightImg from '../assets/images/watercolor_vine_topright_1796594854862.jpg';
 
@@ -39,6 +40,7 @@ export const WEDDING_IMAGES = {
   panoramaLeft: panoramaLeftImg,
   panoramaRight: panoramaRightImg,
   sandstoneArch: sandstoneArchImg,
+  templePillarCorridor: templePillarCorridorImg,
   chhatriPavilion: chhatriPavilionImg,
   saveTheDateTemple: '/assets/aistudio/image_9afcad78.png',
   haldiArch: haldiArchImg,
@@ -67,7 +69,7 @@ export const COUPLE_DETAILS = {
     hometown: 'Handiganur, Sindagi',
   },
   groom: {
-    name: 'Prashad',
+    name: 'Prasad',
     degree: 'B.E.',
     parents: 'Smt. Kalpana & Sri Hanumantha',
     hometown: 'Sindagi, Vijayapura',
@@ -92,7 +94,7 @@ export const STORY_MOMENTS = [
     id: 'laughter-by-water',
     image: WEDDING_IMAGES.momentLaughterWater,
     imageClassName: 'object-cover object-[center_18%]',
-    alt: 'Prashad and Pooja laughing warmly at each other beside the water in ivory and emerald attire',
+    alt: 'Prasad and Pooja laughing warmly at each other beside the water in ivory and emerald attire',
     caption: 'Laughter by the Water',
     detail: 'Every glance, a quiet promise',
   },
@@ -100,7 +102,7 @@ export const STORY_MOMENTS = [
     id: 'heritage-steps',
     image: WEDDING_IMAGES.momentHeritageSteps,
     imageClassName: 'object-cover object-[center_18%]',
-    alt: 'Prashad and Pooja seated together on grey granite steps holding hands and smiling',
+    alt: 'Prasad and Pooja seated together on grey granite steps holding hands and smiling',
     caption: 'On Heritage Steps',
     detail: 'Hand in hand, step by step',
   },
@@ -108,7 +110,7 @@ export const STORY_MOMENTS = [
     id: 'bound-by-grace',
     image: WEDDING_IMAGES.momentBoundByGrace,
     imageClassName: 'object-cover object-[center_18%]',
-    alt: 'Prashad and Pooja standing full-length by the water holding hands in traditional ivory attire',
+    alt: 'Prasad and Pooja standing full-length by the water holding hands in traditional ivory attire',
     caption: 'Bound by Grace',
     detail: 'Rooted in tradition, stepping into forever',
   },
@@ -183,16 +185,16 @@ export function downloadWeddingCalendarEvent(): void {
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Pooja and Prashad Wedding//Invitation//EN',
+    'PRODID:-//Pooja and Prasad Wedding//Invitation//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:pooja-prashad-muhurtham-20261227@shubhavivah.in',
+    'UID:pooja-prasad-muhurtham-20261227@shubhavivah.in',
     'DTSTAMP:20261206T080000Z',
     'DTSTART:20261227T064500Z',
     'DTEND:20261227T094500Z',
-    'SUMMARY:Pooja & Prashad — Wedding Muhurtham',
-    'DESCRIPTION:Shubha Vivah of Pooja (M.Sc.) & Prashad (B.E.). Sunday, 27 December 2026 at 12:15 PM IST (Abhijit Lagna). Directions: https://maps.app.goo.gl/t6GfrNst8Tk5ZQ7SA?g_st=aw',
+    'SUMMARY:Pooja & Prasad Wedding — Muhurtham',
+    'DESCRIPTION:Pooja & Prasad Wedding — Shubha Vivah of Pooja (M.Sc.) & Prasad (B.E.). Sunday, 27 December 2026 at 12:15 PM IST (Abhijit Lagna). Directions: https://maps.app.goo.gl/t6GfrNst8Tk5ZQ7SA?g_st=aw',
     'LOCATION:Gundagi Function Hall, Mortagi Road, Sindagi, Vijayapura - 586128',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -202,7 +204,7 @@ export function downloadWeddingCalendarEvent(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Pooja-Prashad-Wedding-27Dec2026.ics';
+  link.download = 'Pooja-Prasad-Wedding-27Dec2026.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

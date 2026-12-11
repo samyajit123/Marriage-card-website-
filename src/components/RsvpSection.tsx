@@ -4,10 +4,8 @@ import { useState } from 'react';
 import {
   COUPLE_DETAILS,
   downloadWeddingCalendarEvent,
-  WEDDING_IMAGES,
 } from '../data/weddingData';
 import { useInViewVisible } from '../hooks/useInViewVisible';
-import { ResilientImage } from './ResilientImage';
 
 interface RsvpSectionProps {
   frameRef?: Ref<HTMLElement>;
@@ -146,34 +144,23 @@ export function RsvpSection({ frameRef }: RsvpSectionProps = {}) {
         </div>
       </div>
 
-      {/* Edge-to-Edge Watercolor Lotus Pond, Temple & Tropical Foliage Footer pinned flush to bottom-0 */}
-      <footer className="pointer-events-none absolute bottom-0 left-0 right-0 w-full m-0 p-0 leading-none overflow-hidden z-10">
-        <div className="relative w-full h-[calc(var(--frame-h)*0.24)] min-h-[150px] max-h-[225px] temple-blend-mask mix-blend-multiply overflow-hidden">
-          {/* 1. Rock-solid static base layer (protects stone gopurams & temple towers) */}
-          <ResilientImage
-            src={WEDDING_IMAGES.rsvpTempleFooter}
-            alt="Illustrated South Indian temple domes and lush green banana leaves"
-            fallbackLabel="Gundagi Function Hall, Sindagi"
-            className="block w-full h-full object-cover object-bottom transform-none"
-          />
-
-          {/* 2a. Left & Center Banana Trees — feathered lower-foliage sway (5.5s) */}
-          <img
-            src={WEDDING_IMAGES.rsvpTempleFooter}
-            alt=""
+      {/* Subtle Gold Lotus Emblem & Warm Closing Blessing Note pinned to bottom */}
+      <footer className="pointer-events-none absolute bottom-0 left-0 right-0 w-full m-0 p-0 overflow-hidden z-10">
+        <div className="relative w-full h-[calc(var(--frame-h)*0.24)] min-h-[150px] max-h-[225px] flex flex-col items-center justify-center pb-[env(safe-area-inset-bottom)]">
+          <svg
+            viewBox="0 0 48 48"
+            className="w-8 h-8 text-[#C8A24A] mb-2 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
             aria-hidden="true"
-            referrerPolicy="no-referrer"
-            className="pointer-events-none select-none block absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-left"
-          />
-
-          {/* 2b. Right Palm Fronds — offset breeze sway (6.8s) */}
-          <img
-            src={WEDDING_IMAGES.rsvpTempleFooter}
-            alt=""
-            aria-hidden="true"
-            referrerPolicy="no-referrer"
-            className="pointer-events-none select-none block absolute inset-0 w-full h-full object-cover object-bottom footer-foliage-right"
-          />
+          >
+            <path d="M24 6C19 14 14 20 14 28a10 10 0 0 0 20 0c0-8-5-14-10-22Z" />
+            <path d="M12 36c4-3 8-3 12 0 4-3 8-3 12 0" />
+          </svg>
+          <p className="font-serif italic text-[11.5px] leading-relaxed tracking-[0.06em] text-[#7A5226] text-center px-6">
+            You All Are Warmly Welcome • Your Presence Is Our Greatest Blessing
+          </p>
         </div>
 
         {/* 3. Subtle warm-gold fireflies drifting softly among the swaying leaves and lotus pond */}

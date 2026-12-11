@@ -28,7 +28,7 @@ export const CRITICAL_INVITATION_IMAGES: readonly string[] = [
   // 1. Peacock Doors, Archway Frame & 3D Corridor Pillars (highest priority)
   WEDDING_IMAGES.carvedDoors,
   WEDDING_IMAGES.palaceFacade,
-  WEDDING_IMAGES.sandstoneArch,
+  WEDDING_IMAGES.templePillarCorridor,
 
   // 2. Section 1 — Royal Palace Archway Hero
   WEDDING_IMAGES.heroRoyalArchway,
@@ -104,7 +104,7 @@ export interface PreloadOptions {
 const ENTRANCE_PRIORITY_URLS = new Set<string>([
   WEDDING_IMAGES.palaceFacade,
   WEDDING_IMAGES.carvedDoors,
-  WEDDING_IMAGES.sandstoneArch,
+  WEDDING_IMAGES.templePillarCorridor,
   WEDDING_IMAGES.heroRoyalArchway,
   WEDDING_IMAGES.heroElephantsLotus,
 ]);

@@ -133,7 +133,7 @@ export function RoyalPreloader({ visible, progress }: RoyalPreloaderProps) {
 
             {/* Couple Title */}
             <h1 className="font-royal text-[22px] sm:text-[25px] leading-tight tracking-[0.18em] pl-[0.18em] font-semibold uppercase text-[#7E2B18]">
-              POOJA &amp; PRASHAD
+              POOJA &amp; PRASAD
             </h1>
 
             {/* Subtle ornamental gold divider */}

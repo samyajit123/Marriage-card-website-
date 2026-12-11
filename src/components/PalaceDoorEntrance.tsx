@@ -3,10 +3,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from 're
 import { WEDDING_IMAGES } from '../data/weddingData';
 import { useInViewVisible } from '../hooks/useInViewVisible';
 import { extractHollowArchPng, extractWhiteBgPng } from '../utils/hollowArchPng';
-import {
-  PALACE_FACADE_CUTOUT_OPTIONS,
-  SANDSTONE_PILLAR_CUTOUT_OPTIONS,
-} from '../utils/preloadAssets';
+import { PALACE_FACADE_CUTOUT_OPTIONS } from '../utils/preloadAssets';
 
 export type EntrancePhase = 'closed' | 'flying' | 'arrived';
 
@@ -20,35 +17,40 @@ interface PalaceDoorEntranceProps {
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const GLIDE_EASE: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
+const CORRIDOR_WALK_EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 
-// 4 concentric carved sandstone temple pillar & scalloped arch depth planes behind the Peacock Doors.
-// Sized with transformOrigin 50% 60% so the inner pillars & scalloped arch sit right inside the 26.2%-73.8% doorway opening at t=0.0s.
-const PILLAR_CORRIDOR_LAYERS = [
-  {
-    id: 'deep',
-    scale: 0.44,
-    brightness: 'brightness-[0.82]',
-    zClass: 'z-10',
+// Stable animation targets so mid-flight parent re-renders never restart or stall the corridor zoom
+const CORRIDOR_CLOSED_ANIMATE = { scale: 1, opacity: 1 };
+const CORRIDOR_OPEN_ANIMATE = {
+  scale: [1, 1.4, 2.1, 2.9, 3.5],
+  opacity: [1, 1, 0],
+};
+const CORRIDOR_REDUCED_OPEN_ANIMATE = {
+  scale: 1.15,
+  opacity: 0,
+};
+const CORRIDOR_OPEN_TRANSITION = {
+  scale: {
+    duration: 2.6,
+    times: [0, 0.9 / 2.6, 1.5 / 2.6, 2.1 / 2.6, 1],
+    ease: ['easeIn', 'linear', 'linear', CORRIDOR_WALK_EASE] as [
+      'easeIn',
+      'linear',
+      'linear',
+      [number, number, number, number],
+    ],
   },
-  {
-    id: 'mid-deep',
-    scale: 0.58,
-    brightness: 'brightness-[0.88]',
-    zClass: 'z-20',
+  opacity: {
+    duration: 2.6,
+    times: [0, 2.1 / 2.6, 1],
+    ease: ['linear', 'easeOut'] as ['linear', 'easeOut'],
   },
-  {
-    id: 'midground',
-    scale: 0.76,
-    brightness: 'brightness-[0.94]',
-    zClass: 'z-30',
-  },
-  {
-    id: 'foreground',
-    scale: 1.02,
-    brightness: 'brightness-[1.0]',
-    zClass: 'z-40',
-  },
-] as const;
+};
+const CORRIDOR_REDUCED_TRANSITION = {
+  scale: { duration: 0.35, ease: CORRIDOR_WALK_EASE },
+  opacity: { delay: 0.2, duration: 0.25, ease: 'easeOut' as const },
+};
+const CORRIDOR_RESET_TRANSITION = { duration: 0 };
 
 // 6 symmetrical antique-brass temple bells curving smoothly along the upper scalloped palace arch (0.6s -> 1.5s)
 const ARCH_TEMPLE_BELLS = [
@@ -684,9 +686,9 @@ export function PalaceDoorEntrance({
   const prefersReducedMotion = useReducedMotion();
   const { ref: mergedFrameRef, isVisible: isHeroVisible } =
     useInViewVisible<HTMLElement>(frameRef, 0.15, true);
-  const [hollowArchUrl, setHollowArchUrl] = useState<string | null>(null);
   const [hollowPalaceUrl, setHollowPalaceUrl] = useState<string | null>(null);
   const [elephantsPondUrl, setElephantsPondUrl] = useState<string | null>(null);
+  const [heroRevealStarted, setHeroRevealStarted] = useState(false);
   const [leftDoorFailed, setLeftDoorFailed] = useState(false);
   const [rightDoorFailed, setRightDoorFailed] = useState(false);
 
@@ -735,8 +737,7 @@ export function PalaceDoorEntrance({
     verifyDoorImagesDecoded();
   }, [verifyDoorImagesDecoded]);
 
-  // Extract true alpha-transparent hollow center PNGs & elephants foreground cutout
-  // so doorway opening & carved sandstone pillar arches are ready before the user taps.
+  // Extract true alpha-transparent hollow doorway PNG & elephants foreground cutout
   useEffect(() => {
     let active = true;
 
@@ -750,15 +751,6 @@ export function PalaceDoorEntrance({
     }, 40);
 
     const t2 = window.setTimeout(() => {
-      void extractHollowArchPng(
-        WEDDING_IMAGES.sandstoneArch,
-        SANDSTONE_PILLAR_CUTOUT_OPTIONS
-      ).then((url) => {
-        if (active) setHollowArchUrl(url);
-      });
-    }, 90);
-
-    const t3 = window.setTimeout(() => {
       // Clear the pure-white upper backdrop and pale off-white sky behind the ceremonial elephants & bridge arch
       // while keeping warm sandstone bridge tones and blooming pink lotuses 100% opaque.
       void extractWhiteBgPng(
@@ -776,29 +768,40 @@ export function PalaceDoorEntrance({
       active = false;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      window.clearTimeout(t3);
     };
   }, []);
 
-  // Unmount Door + 3D Temple Pillars cleanly at 1.82s right after the 1.5s fly-through & 0.4s dissolve finish
+  // Sequence Hero reveal at 1.9s (as corridor begins 0.6s cross-dissolve) and unmount overlays cleanly at 2.55s
   useEffect(() => {
+    if (phase === 'closed') {
+      setHeroRevealStarted(false);
+      return;
+    }
+
     if (phase !== 'flying') return;
 
     if (prefersReducedMotion) {
-      const t = window.setTimeout(() => onArrived(), 450);
+      setHeroRevealStarted(true);
+      const t = window.setTimeout(() => onArrived(), 480);
       return () => window.clearTimeout(t);
     }
 
+    const revealTimer = window.setTimeout(() => {
+      setHeroRevealStarted(true);
+    }, 2100);
+
     const arriveTimer = window.setTimeout(() => {
       onArrived();
-    }, 1820);
+    }, 2650);
 
     return () => {
+      window.clearTimeout(revealTimer);
       window.clearTimeout(arriveTimer);
     };
   }, [phase, prefersReducedMotion, onArrived]);
 
-  const isArrived = phase === 'arrived';
+  const isDoorOpen = phase !== 'closed';
+  const isArrived = phase === 'arrived' || heroRevealStarted;
   const showEntranceOverlays = phase !== 'arrived';
   const tapTriggeredRef = useRef(false);
 
@@ -824,7 +827,7 @@ export function PalaceDoorEntrance({
     >
       {/* =====================================================================
           LAYER 1 (ROYAL PALACE ARCHWAY HERO — Z-INDEX 10)
-          Strictly behind Layer 2 (z-20 3D Temple Pillars) and Layer 3 (z-30 Peacock Doors).
+          Strictly behind Layer 2 (z-20 Temple Corridor) and Layer 3 (z-30 Peacock Doors).
       ===================================================================== */}
       <div className="absolute inset-0 z-10 h-full w-full overflow-hidden bg-[#F5EBD6]">
         {/* 0.0s -> 1.4s: Royal Palace Archway & Chhatri Dome panning smoothly upward into frame */}
@@ -988,7 +991,7 @@ export function PalaceDoorEntrance({
 
           {/* 2.3s -> 3.4s: Flowing romantic calligraphy script L->R ink-wipe reveal with clean vertical separation */}
           <h1
-            aria-label="Pooja and Prashad"
+            aria-label="Pooja and Prasad"
             className="mt-1 flex flex-col items-center justify-center gap-1.5 overflow-visible"
           >
             <motion.span
@@ -1063,7 +1066,7 @@ export function PalaceDoorEntrance({
                 prefersReducedMotion ? 'text-[#9E3B1E]' : 'hero-script-gold-shimmer'
               }`}
             >
-              Prashad
+              Prasad
             </motion.span>
           </h1>
 
@@ -1119,101 +1122,93 @@ export function PalaceDoorEntrance({
       </div>
 
       {/* =====================================================================
-          LAYER 2 (3D CARVED SANDSTONE TEMPLE ARCHWAY CORRIDOR — Z-INDEX 20)
-          Mounted directly behind Layer 3 Peacock Doors (z-30) and in front of
-          Layer 1 Royal Palace Archway Hero (z-10) as one single, unbroken
-          full-width element.
-          0.3s -> 1.75s: pure forward camera fly-through zoom (scale 1 -> 2.65
-          over 1.45s cubic-bezier(0.22, 1, 0.36, 1) from 50% 52%) while opacity
-          fades smoothly 1 -> 0 during the final 0.45s (1.0s - 1.45s of zoom).
+          LAYER 2 (SINGLE FULL-BLEED 3D CARVED TEMPLE PILLAR CORRIDOR — Z-INDEX 20)
+          Inline SVG objectBoundingBox mask cuts out the center arch opening
+          (x 0.35..0.65, y 0.39..0.85, arched top rx 0.15 ry 0.14, soft blur 0.012)
+          so the z-10 Royal Palace Archway Hero shines straight through the pillars.
+          Bound directly to isDoorOpen for a continuous 0.0s -> 2.6s walk-through:
+          - scale3d: 1.0x (0.0s) -> 1.4x (0.9s) -> 2.1x (1.5s) -> 2.9x (2.1s) -> 3.5x (2.6s)
+          - opacity: holds 1 (0.0s -> 2.1s), then cross-dissolves 1 -> 0 (2.1s -> 2.6s)
       ===================================================================== */}
       {showEntranceOverlays && (
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: phase === 'flying' ? 0 : 1 }}
-          transition={{
-            delay: phase === 'flying' ? (prefersReducedMotion ? 0.15 : 1.3) : 0,
-            duration: prefersReducedMotion ? 0.25 : 0.45,
-            ease: 'easeOut',
-          }}
-          className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
-          style={{ perspective: '1200px' }}
-        >
-          {/* Warm backlit recessed sandstone corridor depth behind outer pillars (leaves center arch clear for Hero glow) */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-85"
-            style={{
-              background:
-                'radial-gradient(ellipse 32% 42% at 50% 54%, rgba(255, 244, 214, 0.14) 0%, rgba(168, 122, 72, 0.42) 52%, rgba(74, 46, 22, 0.72) 100%)',
-            }}
-          />
-
-          {/* Single Unified Unbroken Archway Fly-Through Zoom Wrapper */}
-          <motion.div
-            initial={{ scale: 1 }}
-            animate={{
-              scale:
-                phase === 'flying'
-                  ? prefersReducedMotion
-                    ? 1.15
-                    : 2.65
-                  : 1,
-            }}
-            transition={{
-              delay: phase === 'flying' ? (prefersReducedMotion ? 0.05 : 0.3) : 0,
-              duration: prefersReducedMotion ? 0.35 : 1.45,
-              ease: LUXURY_EASE,
-            }}
-            style={{ transformOrigin: '50% 52%' }}
-            className="absolute inset-0 w-full h-full will-change-transform gpu-layer"
+        <>
+          <svg
+            aria-hidden="true"
+            width="0"
+            height="0"
+            className="pointer-events-none absolute overflow-hidden"
           >
-            {PILLAR_CORRIDOR_LAYERS.map((layer) => {
-              const archSrc = hollowArchUrl ?? WEDDING_IMAGES.sandstoneArch;
-              const imgBlendClass = hollowArchUrl ? '' : 'mix-blend-multiply';
-              return (
-                <div
-                  key={layer.id}
-                  style={{
-                    transform: `scale3d(${layer.scale}, ${layer.scale}, 1)`,
-                    transformOrigin: '50% 60%',
-                  }}
-                  className={`absolute inset-0 w-full h-full ${layer.zClass}`}
-                >
-                  <img
-                    src={archSrc}
-                    alt=""
-                    loading="eager"
-                    decoding="sync"
-                    className={`w-full h-full object-fill border-0 outline-none ${layer.brightness} ${imgBlendClass}`}
-                  />
-                </div>
-              );
-            })}
-          </motion.div>
+            <defs>
+              <filter
+                id="templeCorridorArchBlur"
+                filterUnits="objectBoundingBox"
+                primitiveUnits="objectBoundingBox"
+                x="-0.1"
+                y="-0.1"
+                width="1.2"
+                height="1.2"
+              >
+                <feGaussianBlur stdDeviation="0.012" />
+              </filter>
+              <mask
+                id="templeCorridorArchMask"
+                maskUnits="objectBoundingBox"
+                maskContentUnits="objectBoundingBox"
+              >
+                <rect x="0" y="0" width="1" height="1" fill="white" />
+                <path
+                  d="M 0.35 0.85 L 0.35 0.53 A 0.15 0.14 0 0 1 0.65 0.53 L 0.65 0.85 Z"
+                  fill="black"
+                  filter="url(#templeCorridorArchBlur)"
+                />
+              </mask>
+            </defs>
+          </svg>
 
-          {/* Warm golden sunbeams glowing through the carved sandstone corridor */}
           <motion.div
-            initial={{ opacity: 0.22, scale: 0.85 }}
+            aria-hidden="true"
+            initial={CORRIDOR_CLOSED_ANIMATE}
             animate={
-              phase === 'flying'
-                ? { opacity: [0.22, 0.78, 0], scale: [0.85, 1.35, 1.8] }
-                : { opacity: 0.22, scale: 0.85 }
+              isDoorOpen
+                ? prefersReducedMotion
+                  ? CORRIDOR_REDUCED_OPEN_ANIMATE
+                  : CORRIDOR_OPEN_ANIMATE
+                : CORRIDOR_CLOSED_ANIMATE
             }
-            transition={{
-              delay: phase === 'flying' ? (prefersReducedMotion ? 0.05 : 0.3) : 0,
-              duration: prefersReducedMotion ? 0.35 : 1.45,
-              ease: LUXURY_EASE,
+            transition={
+              isDoorOpen
+                ? prefersReducedMotion
+                  ? CORRIDOR_REDUCED_TRANSITION
+                  : CORRIDOR_OPEN_TRANSITION
+                : CORRIDOR_RESET_TRANSITION
+            }
+            style={{
+              transformOrigin: '50% 58%',
+              visibility: 'visible',
+              willChange: 'transform, opacity',
+              maskImage: 'url(#templeCorridorArchMask)',
+              WebkitMaskImage: 'url(#templeCorridorArchMask)',
+              mask: 'url(#templeCorridorArchMask)',
+              WebkitMask: 'url(#templeCorridorArchMask)',
             }}
-            className="pointer-events-none absolute inset-0 z-50 corridor-sunbeams"
-          />
-        </motion.div>
+            className="pointer-events-none absolute inset-0 z-20 w-full h-full overflow-hidden"
+          >
+            <img
+              src={WEDDING_IMAGES.templePillarCorridor}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              className="w-full h-full object-cover border-0 outline-none block"
+            />
+          </motion.div>
+        </>
       )}
 
       {/* =====================================================================
           LAYER 3 (PEACOCK ARCHWAY & 3D SWINGING WOODEN DOORS — Z-INDEX 30)
-          Instant 0ms door swing on pointerup/click: rotateY(0deg -> -105deg / +105deg)
-          over 1.1s inside perspective: 1200px, revealing Layer 2 pillars at z-20.
+          0.0s -> 0.9s: Left/Right doors swing open (rotateY -105deg / +105deg)
+          and archway fades out (0.6s -> 0.9s), revealing the z-20 pillar corridor.
       ===================================================================== */}
       {showEntranceOverlays && (
         <motion.div
@@ -1221,22 +1216,28 @@ export function PalaceDoorEntrance({
           animate={
             phase === 'flying'
               ? {
-                  scale: prefersReducedMotion ? 1.08 : 2.35,
+                  scale: prefersReducedMotion ? 1.08 : 2.15,
                   opacity: 0,
                 }
               : { scale: 1, opacity: 1 }
           }
           transition={{
-            delay: phase === 'flying' && !prefersReducedMotion ? 0.38 : 0,
-            duration: prefersReducedMotion ? 0.3 : 0.72,
-            ease: GLIDE_EASE,
+            scale: {
+              delay: phase === 'flying' && !prefersReducedMotion ? 0.3 : 0,
+              duration: prefersReducedMotion ? 0.3 : 0.6,
+              ease: GLIDE_EASE,
+            },
+            opacity: {
+              delay: phase === 'flying' && !prefersReducedMotion ? 0.6 : 0,
+              duration: prefersReducedMotion ? 0.25 : 0.3,
+              ease: 'easeOut',
+            },
           }}
           style={{
             perspective: '1200px',
-            opacity: 1,
             visibility: 'visible',
           }}
-          className={`absolute inset-0 z-30 flex items-center justify-center origin-center opacity-100 visible ${
+          className={`absolute inset-0 z-30 flex items-center justify-center origin-center visible ${
             phase === 'flying' ? 'pointer-events-none gpu-layer' : ''
           }`}
         >
@@ -1285,13 +1286,13 @@ export function PalaceDoorEntrance({
                     handleTapDoors();
                   }
                 }}
-                aria-label="Tap the palace doors to open Pooja and Prashad's wedding invitation"
+                aria-label="Tap the palace doors to open Pooja and Prasad's wedding invitation"
                 style={{ perspective: '1200px' }}
                 className={`relative w-full h-full flex gap-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-t-[16%] ${
                   phase === 'flying' ? '[transform-style:preserve-3d]' : ''
                 }`}
               >
-                {/* Left Carved Wooden Door Leaf: rotateY(0deg) -> rotateY(-105deg) on left hinge over 1.1s */}
+                {/* Left Carved Wooden Door Leaf: rotateY(0deg) -> rotateY(-105deg) on left hinge over 0.9s */}
                 <motion.div
                   initial={{ rotateY: 0 }}
                   animate={{
@@ -1303,7 +1304,7 @@ export function PalaceDoorEntrance({
                         : 0,
                   }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.3 : 1.1,
+                    duration: prefersReducedMotion ? 0.3 : 0.9,
                     ease: LUXURY_EASE,
                   }}
                   style={{
@@ -1335,7 +1336,7 @@ export function PalaceDoorEntrance({
                   )}
                 </motion.div>
 
-                {/* Right Carved Wooden Door Leaf: rotateY(0deg) -> rotateY(105deg) on right hinge over 1.1s */}
+                {/* Right Carved Wooden Door Leaf: rotateY(0deg) -> rotateY(105deg) on right hinge over 0.9s */}
                 <motion.div
                   initial={{ rotateY: 0 }}
                   animate={{
@@ -1347,7 +1348,7 @@ export function PalaceDoorEntrance({
                         : 0,
                   }}
                   transition={{
-                    duration: prefersReducedMotion ? 0.3 : 1.1,
+                    duration: prefersReducedMotion ? 0.3 : 0.9,
                     ease: LUXURY_EASE,
                   }}
                   style={{

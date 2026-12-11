@@ -101,7 +101,7 @@ export function HeroScratchSection({
       <section
         ref={mergedPortraitRef}
         id="invitation-portrait-top"
-        aria-label="Save the Date watercolor portrait of Pooja and Prashad"
+        aria-label="Save the Date watercolor portrait of Pooja and Prasad"
         className={`relative h-[var(--frame-h)] min-h-[var(--frame-h)] shrink-0 w-full overflow-hidden py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] px-5 paper-texture-parchment flex flex-col items-center justify-center gap-5 sm:gap-6 border-b border-[#C6923A]/25 snap-start ${
           !isPortraitVisible ? 'section-anim-paused' : ''
         }`}
@@ -143,7 +143,7 @@ export function HeroScratchSection({
           </span>
 
           <h2 className="font-royal text-[26px] sm:text-[32px] leading-[1.2] tracking-[0.14em] font-semibold text-[#2D1810] uppercase text-balance">
-            POOJA <span className="font-display italic text-[#C6923A] font-normal">&amp;</span> PRASHAD
+            POOJA <span className="font-display italic text-[#C6923A] font-normal">&amp;</span> PRASAD
           </h2>
         </header>
 
@@ -152,8 +152,8 @@ export function HeroScratchSection({
           <div className="relative inline-block w-fit max-w-full mx-auto p-0 overflow-hidden rounded-[14px] border-[1.5px] border-[#C6923A] shadow-[0_10px_28px_rgba(74,40,17,0.14)]">
             <ResilientImage
               src={WEDDING_IMAGES.heroWatercolorPortrait}
-              alt="Watercolor portrait of Pooja and Prashad framed by soft golden bokeh"
-              fallbackLabel="Pooja & Prashad"
+              alt="Watercolor portrait of Pooja and Prasad framed by soft golden bokeh"
+              fallbackLabel="Pooja & Prasad"
               className={`w-auto h-auto max-w-full max-h-[54vh] block object-contain gpu-layer ${
                 prefersReducedMotion ? '' : 'animate-ken-burns'
               }`}
