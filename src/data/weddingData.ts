@@ -84,7 +84,7 @@ export const COUPLE_DETAILS = {
   venueAddress: 'Moratagi Road, Sindagi, Vijayapura – 586128',
   mapsUrl: 'https://maps.app.goo.gl/t6GfrNst8Tk5ZQ7SA?g_st=aw',
   contacts: [
-    { label: '+91 86601 78025', tel: '+918660178025' },
+    { label: '+91 91872 03797', tel: '+919187203797' },
     { label: '+91 86602 11028', tel: '+918660211028' },
   ],
 } as const;
